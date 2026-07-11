@@ -20,6 +20,7 @@ class FlightParameter extends Model
             'flight_end' => 'decimal:2',
             'fuel_before' => 'decimal:2',
             'fuel_after' => 'decimal:2',
+            'fuel_consumed' => 'decimal:2',
         ];
     }
 

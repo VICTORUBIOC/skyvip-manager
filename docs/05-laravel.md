@@ -30,6 +30,8 @@
 - Horas, Hobbs, Flight y combustible en `decimal`.
 - Estados como `string` con casts a enums PHP.
 
+`CLOSE-002` usa `config/skyvip.php` para marcar como provisional el redondeo de minutos desde contadores decimales.
+
 ## Seguridad
 
 Toda restricción debe existir en navegación, Policies, Actions, consultas, endpoints y acceso directo por URL.
@@ -54,6 +56,9 @@ Permisos base:
 - `flights.view`
 - `flights.create`
 - `flights.update`
+- `flights.change-status`
+- `flights.record-parameters`
+- `checklists.execute`
 - `quotes.view`
 - `quotes.create`
 - `quotes.update`

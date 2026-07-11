@@ -94,6 +94,8 @@ El vuelo queda como entidad central de la operacion. `flight_parameters` mantien
 
 `CLOSE-001` actualiza `flights.actual_departure_at`, `flights.actual_arrival_at` y hace upsert de `flight_parameters` por vuelo. Los campos `flight_minutes` y `hobbs_minutes` no se calculan en esta tarea.
 
+`CLOSE-002` agrega `flight_parameters.fuel_consumed` y calcula los derivados de parametros sin escribir movimientos de combustible. Los movimientos quedan para `FUEL-001` y `FUEL-002`.
+
 ## Checklist
 
 `DATA-005` crea las tablas:

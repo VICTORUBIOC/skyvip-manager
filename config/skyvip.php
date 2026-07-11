@@ -24,4 +24,9 @@ return [
             ],
         ],
     ],
+
+    'flight_parameters' => [
+        'provisional' => true,
+        'counter_minute_rounding' => 'round',
+    ],
 ];

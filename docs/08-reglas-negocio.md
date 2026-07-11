@@ -71,6 +71,7 @@ El cierre de vuelo no puede duplicar:
 
 Hobbs y Flight son contadores separados. Nunca se combinan en un único horómetro.
 `CLOSE-001` registra parametros reales desde `RecordFlightParameters`: salida/llegada real, Hobbs, Flight, combustible antes/despues y notas. No calcula minutos ni consumo; esos derivados quedan para `CLOSE-002`.
+`CLOSE-002` calcula `hobbs_minutes`, `flight_minutes` y `fuel_consumed` desde `CalculateFlightParameters`. El redondeo de minutos desde contadores decimales queda provisional y configurable en `config/skyvip.php`.
 
 ## Demo
 

@@ -51,6 +51,7 @@ test('flight tables exist with expected columns', function (string $table, array
             'hobbs_minutes',
             'fuel_before',
             'fuel_after',
+            'fuel_consumed',
             'notes',
             'created_at',
             'updated_at',
@@ -77,6 +78,9 @@ test('flight parameters keep hobbs and flight counters separated', function () {
         'flight_end' => '16.30',
         'hobbs_minutes' => 78,
         'flight_minutes' => 65,
+        'fuel_before' => '40.00',
+        'fuel_after' => '30.00',
+        'fuel_consumed' => '10.00',
         'created_at' => now(),
         'updated_at' => now(),
     ]);
@@ -89,6 +93,7 @@ test('flight parameters keep hobbs and flight counters separated', function () {
     expect((string) $parameters->flight_end)->toBe('16.3');
     expect($parameters->hobbs_minutes)->toBe(78);
     expect($parameters->flight_minutes)->toBe(65);
+    expect((string) $parameters->fuel_consumed)->toBe('10');
 });
 
 function insertMinimalFlight(): int

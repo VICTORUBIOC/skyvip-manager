@@ -4,6 +4,7 @@ namespace App\Actions\Flights;
 
 use App\Models\Flight;
 use App\Models\User;
+use App\ValueObjects\DecimalQuantity;
 use App\ValueObjects\Flights\FlightParameterData;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -55,25 +56,16 @@ class RecordFlightParameters
 
     private function assertCounterPair(string $label, ?string $start, ?string $end): void
     {
-        $this->assertDecimal("{$label} start", $start);
-        $this->assertDecimal("{$label} end", $end);
+        $startDecimal = DecimalQuantity::fromNullable($start, "{$label} start");
+        $endDecimal = DecimalQuantity::fromNullable($end, "{$label} end");
 
-        if ($start !== null && $end !== null && $this->decimalCents($end) < $this->decimalCents($start)) {
+        if ($startDecimal !== null && $endDecimal !== null && $endDecimal->isLowerThan($startDecimal)) {
             throw new InvalidArgumentException("{$label} end cannot be lower than {$label} start.");
         }
     }
 
     private function assertDecimal(string $label, ?string $value): void
     {
-        if ($value !== null && preg_match('/^\d{1,8}(\.\d{1,2})?$/', $value) !== 1) {
-            throw new InvalidArgumentException("{$label} must be a non-negative decimal with up to two decimals.");
-        }
-    }
-
-    private function decimalCents(string $value): int
-    {
-        [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '0');
-
-        return ((int) $whole * 100) + (int) str_pad(substr($fraction, 0, 2), 2, '0');
+        DecimalQuantity::fromNullable($value, $label);
     }
 }

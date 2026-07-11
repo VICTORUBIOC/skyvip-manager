@@ -2,18 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: CLOSE-001 - Registrar parámetros reales
+- Ultima tarea completada: CLOSE-002 - Calcular Hobbs, Flight y consumo
 - Tarea actual: Ciclo 5 en progreso
-- Siguiente tarea: CLOSE-002 - Calcular Hobbs, Flight y consumo
+- Siguiente tarea: CLOSE-003 - Implementar cierre operacional
 
 ## Plan actual
 
-1. Marcar CLOSE-001 en progreso. Hecho.
-2. Crear Value Object y Action para registrar parametros reales sin calculos derivados. Hecho.
-3. Proteger el registro con permiso granular y Policy. Hecho.
-4. Cubrir upsert, validaciones de contadores y permisos con pruebas. Hecho.
-5. Ejecutar pruebas, Pint y build. Hecho.
-6. Marcar CLOSE-001 como DONE y promover CLOSE-002. Hecho.
+1. Marcar CLOSE-002 en progreso. Hecho.
+2. Agregar configuracion provisional de redondeo de minutos. Hecho.
+3. Persistir consumo calculado en parametros de vuelo. Hecho.
+4. Crear Action de calculo idempotente para Hobbs, Flight y consumo. Hecho.
+5. Cubrir calculo, validaciones y esquema con pruebas. Hecho.
+6. Ejecutar pruebas, Pint, build y migracion. Hecho.
+7. Marcar CLOSE-002 como DONE y promover CLOSE-003. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -168,6 +169,13 @@
 - CLOSE-001: `./vendor/bin/pint --test` - passed.
 - CLOSE-001: `npm run build` - passed.
 - CLOSE-001: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
+- CLOSE-002: `php artisan test tests/Feature/Flights/CalculateFlightParametersTest.php` - 4 passed, 13 assertions.
+- CLOSE-002: `php artisan test tests/Feature/Flights/FlightParameterActionsTest.php tests/Feature/Database/FlightSchemaTest.php` - 9 passed, 33 assertions.
+- CLOSE-002: `php artisan migrate` - `2026_07_11_222000_add_fuel_consumed_to_flight_parameters_table` migrated.
+- CLOSE-002: `php artisan test` - 132 passed, 477 assertions.
+- CLOSE-002: `./vendor/bin/pint --test` - passed.
+- CLOSE-002: `npm run build` - passed.
+- CLOSE-002: `php artisan migrate:status` - all migrations ran through `2026_07_11_222000_add_fuel_consumed_to_flight_parameters_table`.
 
 ## Commits
 
@@ -201,6 +209,7 @@
 - `feat(checklists): block critical checklist items` - CHECK-004.
 - `feat(checklists): add flight checklist interface` - CHECK-005.
 - `feat(flights): record actual flight parameters` - CLOSE-001.
+- `feat(flights): calculate flight parameter totals` - CLOSE-002.
 
 ## Bloqueos
 

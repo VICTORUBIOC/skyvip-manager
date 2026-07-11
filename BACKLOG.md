@@ -280,8 +280,8 @@ Para demo usar una plantilla ficticia resumida. No inventar parámetros técnico
 | ID | Estado | Dependencias | Tarea |
 |---|---|---|---|
 | CLOSE-001 | DONE | CHECK-004 | Registrar parámetros reales |
-| CLOSE-002 | READY | CLOSE-001 | Calcular Hobbs, Flight y consumo |
-| CLOSE-003 | PENDING | CLOSE-002 | Implementar cierre operacional |
+| CLOSE-002 | DONE | CLOSE-001 | Calcular Hobbs, Flight y consumo |
+| CLOSE-003 | READY | CLOSE-002 | Implementar cierre operacional |
 | CLOSE-004 | PENDING | CLOSE-003 | Implementar cierre administrativo |
 | CLOSE-005 | PENDING | CLOSE-004 | Probar idempotencia y rollback |
 | CLOSE-006 | PENDING | CLOSE-005 | Crear UI de confirmación y resumen |
