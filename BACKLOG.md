@@ -21,8 +21,8 @@ El agente toma únicamente la primera tarea `READY` cuyas dependencias estén `D
 | GOV-001 | DONE | BASE-001 | Incorporar AGENTS.md, BACKLOG.md y `/docs` al repositorio |
 | GIT-001 | DONE | GOV-001 | Crear rama `codex/mvp-demo` y commit de gobierno |
 | STACK-001 | DONE | GIT-001 | Instalar Filament compatible con Laravel 12 |
-| STACK-002 | READY | STACK-001 | Instalar y configurar roles/permisos |
-| STACK-003 | PENDING | STACK-002 | Configurar zona horaria, locale y entorno de pruebas separado |
+| STACK-002 | DONE | STACK-001 | Instalar y configurar roles/permisos |
+| STACK-003 | READY | STACK-002 | Configurar zona horaria, locale y entorno de pruebas separado |
 
 ---
 

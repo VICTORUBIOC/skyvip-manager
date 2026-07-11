@@ -27,3 +27,7 @@ Filament se instaló en `STACK-001`.
 ## Panel
 
 El panel debe priorizar operación diaria, detalle de vuelo y dashboards por rol. Las pantallas críticas no deben parecer CRUD genéricos.
+
+## Acceso
+
+Desde `STACK-002`, el panel `/admin` usa `User::canAccessPanel()` y requiere el permiso `admin.panel.access`. La navegación por rol se implementará en `UI-002`.

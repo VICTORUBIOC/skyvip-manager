@@ -1,0 +1,66 @@
+<?php
+
+use App\Enums\Access\PermissionName;
+use App\Enums\Access\RoleName;
+use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+
+test('roles and permissions are seeded', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    foreach (RoleName::values() as $role) {
+        $this->assertDatabaseHas('roles', ['name' => $role, 'guard_name' => 'web']);
+    }
+
+    foreach (PermissionName::values() as $permission) {
+        $this->assertDatabaseHas('permissions', ['name' => $permission, 'guard_name' => 'web']);
+    }
+});
+
+test('demo user victor rubio is seeded as administrator', function () {
+    $this->seed();
+
+    $user = User::query()
+        ->where('email', 'victor.rubio@skyvip.test')
+        ->firstOrFail();
+
+    expect($user->name)->toBe('Victor Rubio');
+    expect($user->hasRole(RoleName::Administrator->value))->toBeTrue();
+});
+
+test('admin panel requires explicit panel access permission', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get('/admin')
+        ->assertForbidden();
+});
+
+test('administrator can access filament dashboard', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $user = User::factory()->create();
+    $user->assignRole(RoleName::Administrator->value);
+
+    $this->actingAs($user)
+        ->get('/admin')
+        ->assertOk();
+});
+
+test('user policy delegates to granular permissions', function () {
+    $permission = Permission::findOrCreate(PermissionName::ViewUsers->value);
+    $role = Role::findOrCreate(RoleName::Management->value);
+    $role->syncPermissions([$permission]);
+
+    $manager = User::factory()->create();
+    $manager->assignRole($role);
+
+    $regularUser = User::factory()->create();
+
+    expect($manager->can('viewAny', User::class))->toBeTrue();
+    expect($regularUser->can('viewAny', User::class))->toBeFalse();
+});

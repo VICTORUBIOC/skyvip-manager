@@ -1,0 +1,65 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\Access\PermissionName;
+use App\Enums\Access\RoleName;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+
+class RolesAndPermissionsSeeder extends Seeder
+{
+    public function run(): void
+    {
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        foreach (PermissionName::cases() as $permission) {
+            Permission::findOrCreate($permission->value);
+        }
+
+        $this->syncRole(RoleName::Administrator, PermissionName::values());
+        $this->syncRole(RoleName::Management, [
+            PermissionName::AccessAdminPanel->value,
+            PermissionName::ViewUsers->value,
+        ]);
+        $this->syncRole(RoleName::Operations, [
+            PermissionName::AccessAdminPanel->value,
+            PermissionName::ViewUsers->value,
+        ]);
+        $this->syncRole(RoleName::Pilot, [
+            PermissionName::AccessAdminPanel->value,
+        ]);
+        $this->syncRole(RoleName::Instructor, [
+            PermissionName::AccessAdminPanel->value,
+        ]);
+        $this->syncRole(RoleName::Maintenance, [
+            PermissionName::AccessAdminPanel->value,
+        ]);
+
+        $demoUser = User::query()->updateOrCreate(
+            ['email' => 'victor.rubio@skyvip.test'],
+            [
+                'name' => 'Victor Rubio',
+                'password' => Hash::make('password'),
+                'email_verified_at' => now(),
+            ],
+        );
+
+        $demoUser->syncRoles([RoleName::Administrator->value]);
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+    }
+
+    /**
+     * @param  list<string>  $permissions
+     */
+    private function syncRole(RoleName $roleName, array $permissions): void
+    {
+        Role::findOrCreate($roleName->value)
+            ->syncPermissions($permissions);
+    }
+}

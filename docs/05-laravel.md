@@ -32,6 +32,29 @@
 
 Toda restricción debe existir en navegación, Policies, Actions, consultas, endpoints y acceso directo por URL.
 
+## Permisos iniciales
+
+`STACK-002` configura `spatie/laravel-permission` con roles y permisos base.
+
+Roles:
+
+- Administrador.
+- Gerencia.
+- Operaciones.
+- Piloto.
+- Instructor.
+- Mantenimiento.
+
+Permisos base:
+
+- `admin.panel.access`
+- `users.view`
+- `users.create`
+- `users.update`
+- `users.delete`
+
+El acceso al panel Filament requiere `admin.panel.access`. El usuario demo ficticio es `Victor Rubio` con correo `victor.rubio@skyvip.test` y rol `Administrador`.
+
 ## Migraciones
 
 - Mantener claves foráneas, índices y restricciones.
