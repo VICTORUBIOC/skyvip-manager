@@ -132,6 +132,7 @@ Los campos de mantenimiento y finanzas permiten datos demo/provisionales. Esta t
 `FUEL-002` agrega `fuel_movements.source` para identificar movimientos derivados. La combinacion `flight_id` y `source` es unica para evitar duplicar consumo de combustible cuando el cierre operacional se reintenta.
 
 `MAINT-001` actualiza `aircraft.current_hobbs_hours` y `aircraft.current_flight_hours` desde `flight_parameters.hobbs_end` y `flight_parameters.flight_end`. No agrega una tabla de movimientos de contador en el MVP; la trazabilidad del valor aplicado permanece en los parametros del vuelo cerrado.
+`MAINT-002` escribe o actualiza un evento abierto en `maintenance_events` por regla activa y aeronave. La idempotencia se mantiene en la Action buscando `maintenance_rule_id`, `aircraft_id` y estado `open`; no se agrega una restriccion nueva porque la tabla demo ya existe y puede recibir reglas reales despues.
 
 ## Datos demo
 

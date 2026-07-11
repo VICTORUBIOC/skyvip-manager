@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\Access\PermissionName;
+use App\Enums\Maintenance\MaintenanceEventStatus;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\MaintenanceEvent;
 use App\Models\MaintenanceRule;
@@ -41,7 +42,7 @@ class MaintenanceHub extends Page
     {
         return [
             ['label' => 'Reglas demo', 'value' => MaintenanceRule::where('is_active', true)->count()],
-            ['label' => 'Eventos abiertos', 'value' => MaintenanceEvent::where('status', 'open')->count()],
+            ['label' => 'Eventos abiertos', 'value' => MaintenanceEvent::where('status', MaintenanceEventStatus::Open->value)->count()],
         ];
     }
 }

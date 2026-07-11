@@ -32,6 +32,7 @@
 
 `CLOSE-002` usa `config/skyvip.php` para marcar como provisional el redondeo de minutos desde contadores decimales.
 `STUDENT-001` usa `config/skyvip.php` para marcar como provisional el redondeo de minutos `Flight` a horas acreditadas de estudiante.
+`MAINT-002` usa enums PHP para base de contador y estado de evento de mantenimiento; las reglas sin intervalo configurado no generan eventos.
 
 ## Seguridad
 

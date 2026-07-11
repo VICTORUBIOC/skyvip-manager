@@ -2,19 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: MAINT-001 - Actualizar contadores de aeronave
-- Tarea actual: MAINT-002 - Calcular proximos mantenimientos y bloqueos demo
-- Siguiente tarea: FIN-001 - Registrar costos directos
+- Ultima tarea completada: MAINT-002 - Calcular proximos mantenimientos y bloqueos demo
+- Tarea actual: FIN-001 - Registrar costos directos
+- Siguiente tarea: FIN-002 - Calcular margen directo
 
 ## Plan actual
 
-1. Marcar MAINT-002 en progreso.
-2. Revisar reglas demo existentes de mantenimiento sin inventar frecuencias reales.
-3. Crear Action idempotente para generar proximos eventos demo desde reglas configuradas.
-4. Integrar calculo de mantenimiento al cierre operacional despues de actualizar contadores.
-5. Cubrir idempotencia, bloqueo demo y ausencia de reglas con pruebas.
+1. Marcar FIN-001 en progreso.
+2. Revisar estructuras financieras existentes y snapshots de cotizacion.
+3. Crear Action idempotente para registrar costos directos demo configurables.
+4. Integrar costos directos al cierre administrativo.
+5. Cubrir idempotencia y reglas provisionales con pruebas.
 6. Ejecutar pruebas, Pint y build.
-7. Marcar MAINT-002 como DONE y promover FIN-001.
+7. Marcar FIN-001 como DONE y promover FIN-002.
 
 ## Pruebas ejecutadas
 
@@ -228,6 +228,11 @@
 - MAINT-001: `php artisan test` - 158 passed, 591 assertions.
 - MAINT-001: `./vendor/bin/pint --test` - passed.
 - MAINT-001: `npm run build` - passed.
+- MAINT-002: `php artisan test tests/Feature/Maintenance/MaintenanceEventGenerationTest.php tests/Feature/Maintenance/AircraftCounterUpdateTest.php` - 6 passed, 26 assertions.
+- MAINT-002: `php artisan test tests/Feature/Flights/OperationalClosureTest.php tests/Feature/Flights/ClosureIdempotencyRollbackTest.php tests/Feature/Filament/PanelNavigationTest.php` - 12 passed, 35 assertions.
+- MAINT-002: `php artisan test` - 161 passed, 605 assertions.
+- MAINT-002: `./vendor/bin/pint --test` - passed.
+- MAINT-002: `npm run build` - passed.
 
 ## Commits
 
@@ -270,6 +275,7 @@
 - `feat(fuel): record fuel ledger movements` - FUEL-001.
 - `feat(fuel): issue flight fuel consumption` - FUEL-002.
 - `feat(maintenance): update aircraft counters on closure` - MAINT-001.
+- `feat(maintenance): generate maintenance events on closure` - MAINT-002.
 
 ## Bloqueos
 
