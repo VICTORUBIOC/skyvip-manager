@@ -2,17 +2,17 @@
 
 ## Estado
 
-- Ultima tarea completada: CHECK-003 - Implementar ejecución por etapas
+- Ultima tarea completada: CHECK-004 - Implementar bloqueos críticos
 - Tarea actual: Ciclo 4 en progreso
-- Siguiente tarea: CHECK-004 - Implementar bloqueos críticos
+- Siguiente tarea: CHECK-005 - Implementar UI responsive y pruebas
 
 ## Plan actual
 
-1. Marcar CHECK-003 en progreso. Hecho.
-2. Crear Actions de inicio y completado de items. Hecho.
-3. Probar avance de estados. Hecho.
+1. Marcar CHECK-004 en progreso. Hecho.
+2. Crear Action de bloqueo de item. Hecho.
+3. Probar bloqueo de checklist por item critico. Hecho.
 4. Ejecutar pruebas, Pint y build. Hecho.
-5. Marcar CHECK-003 como DONE y promover CHECK-004. Hecho.
+5. Marcar CHECK-004 como DONE y promover CHECK-005. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -148,6 +148,12 @@
 - CHECK-003: `php artisan test` - 121 passed, 418 assertions.
 - CHECK-003: `./vendor/bin/pint --test` - passed.
 - CHECK-003: `npm run build` - passed.
+- CHECK-004: `php artisan test tests/Feature/Checklists/CriticalChecklistBlockTest.php` - 2 passed, 5 assertions.
+- CHECK-004: `php artisan test tests/Feature/Checklists/ExecuteFlightChecklistTest.php` - 2 passed, 6 assertions.
+- CHECK-004: `php artisan test` - first full attempt failed because checklist completion read a stale items relation; fixed by reloading items after item completion.
+- CHECK-004: `php artisan test` - 123 passed, 423 assertions.
+- CHECK-004: `./vendor/bin/pint --test` - passed.
+- CHECK-004: `npm run build` - passed.
 
 ## Commits
 
@@ -178,6 +184,7 @@
 - `feat(checklists): add checklist template action` - CHECK-001.
 - `feat(checklists): generate flight checklists` - CHECK-002.
 - `feat(checklists): execute checklist items` - CHECK-003.
+- `feat(checklists): block critical checklist items` - CHECK-004.
 
 ## Bloqueos
 

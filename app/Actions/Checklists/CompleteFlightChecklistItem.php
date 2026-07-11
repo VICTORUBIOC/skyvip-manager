@@ -6,12 +6,19 @@ use App\Enums\Checklists\ChecklistStatus;
 use App\Models\FlightChecklistItem;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class CompleteFlightChecklistItem
 {
     public function handle(User $actor, FlightChecklistItem $item, ?string $notes = null): FlightChecklistItem
     {
         return DB::transaction(function () use ($actor, $item, $notes): FlightChecklistItem {
+            $checklist = $item->flightChecklist()->with(['items'])->firstOrFail();
+
+            if ($checklist->status === ChecklistStatus::Blocked) {
+                throw new RuntimeException('Blocked checklist items cannot be completed until the checklist is reviewed.');
+            }
+
             $item->forceFill([
                 'status' => ChecklistStatus::Completed,
                 'completed_by_user_id' => $actor->id,
@@ -19,7 +26,7 @@ class CompleteFlightChecklistItem
                 'notes' => $notes,
             ])->save();
 
-            $checklist = $item->flightChecklist()->with(['items'])->firstOrFail();
+            $checklist->load(['items']);
 
             if ($checklist->items->every(fn (FlightChecklistItem $item): bool => $item->status === ChecklistStatus::Completed)) {
                 $checklist->forceFill([

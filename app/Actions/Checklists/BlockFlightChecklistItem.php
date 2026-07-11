@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Actions\Checklists;
+
+use App\Enums\Checklists\ChecklistStatus;
+use App\Models\FlightChecklistItem;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+class BlockFlightChecklistItem
+{
+    public function handle(User $actor, FlightChecklistItem $item, ?string $notes = null): FlightChecklistItem
+    {
+        return DB::transaction(function () use ($actor, $item, $notes): FlightChecklistItem {
+            $item->forceFill([
+                'status' => ChecklistStatus::Blocked,
+                'completed_by_user_id' => $actor->id,
+                'completed_at' => now(),
+                'notes' => $notes,
+            ])->save();
+
+            if ($item->is_critical_snapshot) {
+                $item->flightChecklist()->update([
+                    'status' => ChecklistStatus::Blocked,
+                    'notes' => $notes,
+                ]);
+            }
+
+            return $item->refresh();
+        });
+    }
+}
