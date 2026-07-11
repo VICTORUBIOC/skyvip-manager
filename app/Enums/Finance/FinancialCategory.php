@@ -6,6 +6,7 @@ enum FinancialCategory: string
 {
     case Revenue = 'revenue';
     case DirectCost = 'direct_cost';
+    case DirectMargin = 'direct_margin';
     case Adjustment = 'adjustment';
 
     /**

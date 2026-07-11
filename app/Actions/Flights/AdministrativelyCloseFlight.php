@@ -2,6 +2,7 @@
 
 namespace App\Actions\Flights;
 
+use App\Actions\Finance\CalculateDirectFlightMargin;
 use App\Actions\Finance\RecordDirectFlightCosts;
 use App\Enums\Flights\FlightStatus;
 use App\Models\Flight;
@@ -12,7 +13,10 @@ use InvalidArgumentException;
 
 class AdministrativelyCloseFlight
 {
-    public function __construct(private readonly RecordDirectFlightCosts $recordDirectFlightCosts) {}
+    public function __construct(
+        private readonly RecordDirectFlightCosts $recordDirectFlightCosts,
+        private readonly CalculateDirectFlightMargin $calculateDirectFlightMargin,
+    ) {}
 
     public function handle(User $actor, Flight $flight, ?string $notes = null): Flight
     {
@@ -44,6 +48,7 @@ class AdministrativelyCloseFlight
             ]);
 
             $this->recordDirectFlightCosts->handle($flight->refresh());
+            $this->calculateDirectFlightMargin->handle($flight->refresh());
 
             return $flight->refresh()->load(['statusHistory']);
         });

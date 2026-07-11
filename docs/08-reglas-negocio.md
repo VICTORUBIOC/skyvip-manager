@@ -99,6 +99,7 @@ Cuando una regla real falte, usar una configuración provisional claramente marc
 ## Finanzas
 
 `FIN-001` registra costos directos al cierre administrativo mediante `RecordDirectFlightCosts`. Usa valores demo configurables para combustible y reserva de mantenimiento por hora Flight; no define costos reales ni rentabilidad final. Las entradas son idempotentes por vuelo, categoria y fuente.
+`FIN-002` calcula margen directo provisional mediante `CalculateDirectFlightMargin` solo cuando existe ingreso de cotizacion. El calculo demo es ingreso menos costos directos registrados; no representa rentabilidad final, impuestos ni reglas contables definitivas.
 
 ## Checklist
 

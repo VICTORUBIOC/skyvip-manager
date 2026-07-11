@@ -2,19 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: FIN-001 - Registrar costos directos
-- Tarea actual: FIN-002 - Calcular margen directo
-- Siguiente tarea: ALERT-001 - Generar alertas operativas
+- Ultima tarea completada: FIN-002 - Calcular margen directo
+- Tarea actual: ALERT-001 - Generar alertas operativas
+- Siguiente tarea: DASH-001 - Panel principal por rol
 
 ## Plan actual
 
-1. Marcar FIN-002 en progreso.
-2. Definir calculo provisional de margen directo desde ingresos y costos existentes.
-3. Crear Action idempotente para registrar ingreso/margen directo provisional.
-4. Integrar margen al cierre administrativo despues de costos directos.
-5. Cubrir idempotencia y ausencia de ingreso con pruebas.
+1. Marcar ALERT-001 en progreso.
+2. Revisar severidades y datos existentes de alertas.
+3. Crear Action idempotente para generar alertas operativas desde mantenimiento y combustible.
+4. Integrar alertas al cierre operacional.
+5. Cubrir idempotencia, severidad y ausencia de condiciones con pruebas.
 6. Ejecutar pruebas, Pint y build.
-7. Marcar FIN-002 como DONE y promover ALERT-001.
+7. Marcar ALERT-001 como DONE y promover DASH-001.
 
 ## Pruebas ejecutadas
 
@@ -241,6 +241,12 @@
 - FIN-001: `./vendor/bin/pint --test` - passed.
 - FIN-001: `npm run build` - passed.
 - FIN-001: `php artisan migrate:status` - all migrations ran through `2026_07_11_222200_add_source_to_flight_financial_entries_table`.
+- FIN-002: `php artisan test tests/Feature/Finance/DirectFlightMarginTest.php tests/Feature/Finance/DirectFlightCostTest.php` - 6 passed, 26 assertions.
+- FIN-002: `php artisan test tests/Feature/Flights/AdministrativeClosureTest.php tests/Feature/Flights/ClosureIdempotencyRollbackTest.php` - 6 passed, 23 assertions.
+- FIN-002: `php artisan test tests/Unit/Enums/BaseEnumsTest.php` - 6 passed, 6 assertions.
+- FIN-002: `php artisan test` - 167 passed, 631 assertions.
+- FIN-002: `./vendor/bin/pint --test` - passed.
+- FIN-002: `npm run build` - passed.
 
 ## Commits
 
@@ -285,6 +291,7 @@
 - `feat(maintenance): update aircraft counters on closure` - MAINT-001.
 - `feat(maintenance): generate maintenance events on closure` - MAINT-002.
 - `feat(finance): record direct flight costs` - FIN-001.
+- `feat(finance): calculate direct flight margin` - FIN-002.
 
 ## Bloqueos
 

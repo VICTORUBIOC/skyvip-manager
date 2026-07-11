@@ -34,6 +34,7 @@
 `STUDENT-001` usa `config/skyvip.php` para marcar como provisional el redondeo de minutos `Flight` a horas acreditadas de estudiante.
 `MAINT-002` usa enums PHP para base de contador y estado de evento de mantenimiento; las reglas sin intervalo configurado no generan eventos.
 `FIN-001` usa `config/skyvip.php` para costos directos demo y enums PHP para fuentes de entradas financieras.
+`FIN-002` agrega la categoria financiera `direct_margin` para no guardar margen como ajuste generico.
 
 ## Seguridad
 

@@ -40,6 +40,6 @@ test('base enums expose stable string values', function (string $enum, array $va
     ],
     'financial categories' => [
         FinancialCategory::class,
-        ['revenue', 'direct_cost', 'adjustment'],
+        ['revenue', 'direct_cost', 'direct_margin', 'adjustment'],
     ],
 ]);
