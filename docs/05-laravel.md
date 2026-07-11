@@ -73,6 +73,7 @@ El acceso al panel Filament requiere `admin.panel.access`. El usuario demo ficti
 `QUOTE-002` agrega `QuotePolicy` y permisos granulares para crear y editar cotizaciones. `QUOTE-003` agrega permisos separados para cambiar estado y aprobar.
 Administrador recibe todos los permisos; Gerencia puede crear, editar, cambiar estado, aprobar y convertir cotizaciones; Operaciones puede crear, editar, cambiar estado y convertir, pero no aprobar; Piloto, Instructor y Mantenimiento no reciben permisos de escritura sobre cotizaciones.
 `FLIGHT-001` agrega `FlightPolicy`; Gerencia y Operaciones pueden crear/editar vuelos programados.
+`FLIGHT-002` agrega `flights.change-status`; Gerencia, Operaciones, Piloto e Instructor pueden ejecutar transiciones operativas permitidas.
 
 ## Migraciones
 

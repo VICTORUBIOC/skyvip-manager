@@ -43,6 +43,10 @@ Conflictos de agenda, piloto e instructor quedan para `FLIGHT-003`.
 `FLIGHT-001` crea y edita vuelos programados desde Actions. La edicion se limita a vuelos `scheduled`.
 Estados e historial formal quedan para `FLIGHT-002`; conflictos de aeronave, piloto e instructor quedan para `FLIGHT-003`.
 
+`FLIGHT-002` centraliza transiciones operativas en `ChangeFlightStatus` y registra `flight_status_history`.
+Transiciones MVP permitidas antes del cierre: `scheduled` a `confirmed` o `cancelled`; `confirmed` a `in_progress` o `cancelled`; `in_progress` a `completed` o `cancelled`.
+Los pasos `operationally_closed` y `administratively_closed` quedan reservados para las tareas CLOSE.
+
 ## Cierre
 
 El cierre de vuelo no puede duplicar:

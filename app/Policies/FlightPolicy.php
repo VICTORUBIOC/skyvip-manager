@@ -29,4 +29,10 @@ class FlightPolicy
         return $user->can(PermissionName::UpdateFlights->value)
             && $flight->status === FlightStatus::Scheduled;
     }
+
+    public function changeStatus(User $user, Flight $flight): bool
+    {
+        return $user->can(PermissionName::ChangeFlightStatus->value)
+            && $flight->status !== FlightStatus::AdministrativelyClosed;
+    }
 }

@@ -88,6 +88,8 @@ El vuelo queda como entidad central de la operacion. `flight_parameters` mantien
 
 `FLIGHT-001` persiste vuelos desde Actions dedicadas y conserva las relaciones principales: cliente, estudiante opcional, aeronave, ruta, tipo de vuelo, piloto e instructor.
 
+`FLIGHT-002` escribe historial de estado en `flight_status_history` mediante el modelo `FlightStatusHistory`, con casts a enum para `from_status` y `to_status`.
+
 ## Checklist
 
 `DATA-005` crea las tablas:

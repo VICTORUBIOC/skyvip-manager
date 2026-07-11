@@ -40,6 +40,7 @@ test('operational navigation permissions are assigned by role', function () {
     expect($operations->can(PermissionName::ViewQuotes->value))->toBeTrue();
     expect($operations->can(PermissionName::CreateFlights->value))->toBeTrue();
     expect($operations->can(PermissionName::UpdateFlights->value))->toBeTrue();
+    expect($operations->can(PermissionName::ChangeFlightStatus->value))->toBeTrue();
     expect($operations->can(PermissionName::CreateQuotes->value))->toBeTrue();
     expect($operations->can(PermissionName::UpdateQuotes->value))->toBeTrue();
     expect($operations->can(PermissionName::ChangeQuoteStatus->value))->toBeTrue();
