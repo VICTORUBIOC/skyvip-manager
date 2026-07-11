@@ -6,6 +6,7 @@ use App\Enums\Checklists\ChecklistStatus;
 use App\Models\FlightChecklistItem;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use RuntimeException;
 
 class CompleteFlightChecklistItem
@@ -14,6 +15,8 @@ class CompleteFlightChecklistItem
     {
         return DB::transaction(function () use ($actor, $item, $notes): FlightChecklistItem {
             $checklist = $item->flightChecklist()->with(['items'])->firstOrFail();
+
+            Gate::forUser($actor)->authorize('execute', $checklist);
 
             if ($checklist->status === ChecklistStatus::Blocked) {
                 throw new RuntimeException('Blocked checklist items cannot be completed until the checklist is reviewed.');

@@ -2,17 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: CHECK-004 - Implementar bloqueos críticos
-- Tarea actual: Ciclo 4 en progreso
-- Siguiente tarea: CHECK-005 - Implementar UI responsive y pruebas
+- Ultima tarea completada: CHECK-005 - Implementar UI responsive y pruebas
+- Tarea actual: Ciclo 5 en progreso
+- Siguiente tarea: CLOSE-001 - Registrar parámetros reales
 
 ## Plan actual
 
-1. Marcar CHECK-004 en progreso. Hecho.
-2. Crear Action de bloqueo de item. Hecho.
-3. Probar bloqueo de checklist por item critico. Hecho.
-4. Ejecutar pruebas, Pint y build. Hecho.
-5. Marcar CHECK-004 como DONE y promover CHECK-005. Hecho.
+1. Marcar CHECK-005 en progreso. Hecho.
+2. Integrar checklist táctil en detalle de vuelo. Hecho.
+3. Conectar acciones de iniciar, completar y bloquear con permisos. Hecho.
+4. Agregar pruebas de UI responsive y ejecución. Hecho.
+5. Ejecutar pruebas, Pint y build. Hecho.
+6. Marcar CHECK-005 como DONE y promover CLOSE-001. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -154,6 +155,13 @@
 - CHECK-004: `php artisan test` - 123 passed, 423 assertions.
 - CHECK-004: `./vendor/bin/pint --test` - passed.
 - CHECK-004: `npm run build` - passed.
+- CHECK-005: `php artisan test tests/Feature/Filament/FlightChecklistUiTest.php` - first attempt failed because eager-load closures typed `Builder` while Laravel passed `HasMany`; fixed by removing the relation closure type.
+- CHECK-005: `php artisan test tests/Feature/Filament/FlightChecklistUiTest.php` - 1 passed, 13 assertions.
+- CHECK-005: `php artisan test tests/Feature/Checklists/ExecuteFlightChecklistTest.php tests/Feature/Checklists/CriticalChecklistBlockTest.php tests/Feature/Permissions/RoleAccessTest.php` - 10 passed, 60 assertions.
+- CHECK-005: `php artisan test` - 124 passed, 440 assertions.
+- CHECK-005: `./vendor/bin/pint --test` - passed.
+- CHECK-005: `npm run build` - passed.
+- CHECK-005: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
 
 ## Commits
 
@@ -185,6 +193,7 @@
 - `feat(checklists): generate flight checklists` - CHECK-002.
 - `feat(checklists): execute checklist items` - CHECK-003.
 - `feat(checklists): block critical checklist items` - CHECK-004.
+- `feat(checklists): add flight checklist interface` - CHECK-005.
 
 ## Bloqueos
 

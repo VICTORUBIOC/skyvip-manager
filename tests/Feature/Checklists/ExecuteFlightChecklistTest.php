@@ -4,13 +4,17 @@ use App\Actions\Checklists\CompleteFlightChecklistItem;
 use App\Actions\Checklists\CreateChecklistTemplate;
 use App\Actions\Checklists\GenerateFlightChecklist;
 use App\Actions\Checklists\StartFlightChecklist;
+use App\Enums\Access\RoleName;
 use App\Enums\Checklists\ChecklistStatus;
 use App\Models\Flight;
 use App\Models\User;
 use App\ValueObjects\Checklists\ChecklistTemplateData;
 use App\ValueObjects\Checklists\ChecklistTemplateItemData;
+use Database\Seeders\RolesAndPermissionsSeeder;
 
 test('flight checklist can be started by a user', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
     [$user, $checklist] = executableChecklist();
 
     $started = app(StartFlightChecklist::class)->handle($user, $checklist);
@@ -21,6 +25,8 @@ test('flight checklist can be started by a user', function () {
 });
 
 test('completing all checklist items completes checklist', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
     [$user, $checklist] = executableChecklist();
 
     foreach ($checklist->items as $item) {
@@ -46,8 +52,11 @@ function executableChecklist(): array
         ],
     ));
 
+    $user = User::factory()->create();
+    $user->assignRole(RoleName::Operations->value);
+
     return [
-        User::factory()->create(),
+        $user,
         app(GenerateFlightChecklist::class)->handle(Flight::factory()->create(), $template),
     ];
 }

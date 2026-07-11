@@ -269,7 +269,7 @@ Criterios críticos:
 | CHECK-002 | DONE | CHECK-001 | Generar checklist por vuelo |
 | CHECK-003 | DONE | CHECK-002 | Implementar ejecución por etapas |
 | CHECK-004 | DONE | CHECK-003 | Implementar bloqueos críticos |
-| CHECK-005 | READY | CHECK-004 | Implementar UI responsive y pruebas |
+| CHECK-005 | DONE | CHECK-004 | Implementar UI responsive y pruebas |
 
 Para demo usar una plantilla ficticia resumida. No inventar parámetros técnicos reales.
 
@@ -279,7 +279,7 @@ Para demo usar una plantilla ficticia resumida. No inventar parámetros técnico
 
 | ID | Estado | Dependencias | Tarea |
 |---|---|---|---|
-| CLOSE-001 | PENDING | CHECK-004 | Registrar parámetros reales |
+| CLOSE-001 | READY | CHECK-004 | Registrar parámetros reales |
 | CLOSE-002 | PENDING | CLOSE-001 | Calcular Hobbs, Flight y consumo |
 | CLOSE-003 | PENDING | CLOSE-002 | Implementar cierre operacional |
 | CLOSE-004 | PENDING | CLOSE-003 | Implementar cierre administrativo |

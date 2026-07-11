@@ -29,6 +29,7 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::CreateFlights->value,
             PermissionName::UpdateFlights->value,
             PermissionName::ChangeFlightStatus->value,
+            PermissionName::ExecuteChecklists->value,
             PermissionName::ViewQuotes->value,
             PermissionName::CreateQuotes->value,
             PermissionName::UpdateQuotes->value,
@@ -45,6 +46,7 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::CreateFlights->value,
             PermissionName::UpdateFlights->value,
             PermissionName::ChangeFlightStatus->value,
+            PermissionName::ExecuteChecklists->value,
             PermissionName::ViewQuotes->value,
             PermissionName::CreateQuotes->value,
             PermissionName::UpdateQuotes->value,
@@ -57,12 +59,14 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::AccessAdminPanel->value,
             PermissionName::ViewFlights->value,
             PermissionName::ChangeFlightStatus->value,
+            PermissionName::ExecuteChecklists->value,
             PermissionName::ViewAlerts->value,
         ]);
         $this->syncRole(RoleName::Instructor, [
             PermissionName::AccessAdminPanel->value,
             PermissionName::ViewFlights->value,
             PermissionName::ChangeFlightStatus->value,
+            PermissionName::ExecuteChecklists->value,
             PermissionName::ViewStudents->value,
             PermissionName::ViewAlerts->value,
         ]);

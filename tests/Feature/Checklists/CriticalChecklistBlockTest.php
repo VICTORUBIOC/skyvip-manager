@@ -4,13 +4,17 @@ use App\Actions\Checklists\BlockFlightChecklistItem;
 use App\Actions\Checklists\CompleteFlightChecklistItem;
 use App\Actions\Checklists\CreateChecklistTemplate;
 use App\Actions\Checklists\GenerateFlightChecklist;
+use App\Enums\Access\RoleName;
 use App\Enums\Checklists\ChecklistStatus;
 use App\Models\Flight;
 use App\Models\User;
 use App\ValueObjects\Checklists\ChecklistTemplateData;
 use App\ValueObjects\Checklists\ChecklistTemplateItemData;
+use Database\Seeders\RolesAndPermissionsSeeder;
 
 test('blocking a critical item blocks the flight checklist', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
     [$user, $checklist] = criticalChecklist();
     $criticalItem = $checklist->items->firstWhere('is_critical_snapshot', true);
 
@@ -22,6 +26,8 @@ test('blocking a critical item blocks the flight checklist', function () {
 });
 
 test('blocked checklist cannot continue item completion', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
     [$user, $checklist] = criticalChecklist();
     $criticalItem = $checklist->items->firstWhere('is_critical_snapshot', true);
     $regularItem = $checklist->items->firstWhere('is_critical_snapshot', false);
@@ -43,8 +49,11 @@ function criticalChecklist(): array
         ],
     ));
 
+    $user = User::factory()->create();
+    $user->assignRole(RoleName::Operations->value);
+
     return [
-        User::factory()->create(),
+        $user,
         app(GenerateFlightChecklist::class)->handle(Flight::factory()->create(), $template),
     ];
 }
