@@ -13,6 +13,8 @@ Los KPIs del MVP deben apoyar decisiones operacionales y de demo, no sustituir c
 - Alertas críticas abiertas.
 - Disponibilidad de flota.
 
+`DASH-001` implementa estos KPIs en `OperationsDashboard` y agrega listas compactas de vuelos del dia y alertas criticas abiertas para la demo operacional.
+
 ## Gerencia
 
 - Ingresos operativos demo.

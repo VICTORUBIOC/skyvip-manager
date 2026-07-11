@@ -2,19 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: ALERT-001 - Generar alertas operativas
-- Tarea actual: DASH-001 - Dashboard Operaciones
-- Siguiente tarea: DASH-002 - Dashboard Gerencia
+- Ultima tarea completada: DASH-001 - Dashboard Operaciones
+- Tarea actual: DASH-002 - Dashboard Gerencia
+- Siguiente tarea: DASH-003 - Dashboard Piloto/Instructor
 
 ## Plan actual
 
-1. Marcar DASH-001 en progreso.
-2. Revisar docs/03-ui.md y docs/10-kpis.md para KPIs operativos.
-3. Reemplazar/ajustar dashboard de Operaciones con KPIs reales existentes.
-4. Mantener permisos y responsive mobile-first.
-5. Cubrir visibilidad y datos del dashboard con pruebas.
-6. Ejecutar pruebas, Pint y build.
-7. Marcar DASH-001 como DONE y promover DASH-002.
+1. Marcar DASH-002 en progreso.
+2. Implementar KPIs de Gerencia desde finanzas operativas demo.
+3. Mantener acceso por permisos existentes y responsive.
+4. Cubrir ingresos, costos y margen directo con pruebas.
+5. Ejecutar pruebas, Pint y build.
+6. Marcar DASH-002 como DONE y promover DASH-003.
 
 ## Pruebas ejecutadas
 
@@ -255,6 +254,13 @@
 - ALERT-001: `./vendor/bin/pint --test` - passed.
 - ALERT-001: `npm run build` - passed.
 - ALERT-001: `php artisan migrate:status` - all migrations ran through `2026_07_11_222300_add_source_to_alerts_table`.
+- DASH-001: `php artisan test tests/Feature/Filament/OperationsDashboardTest.php` - first attempt failed because the test assumed a route; adjusted to assert the dashboard fallback for pending route.
+- DASH-001: `php artisan test tests/Feature/Filament/OperationsDashboardTest.php` - 1 passed, 11 assertions.
+- DASH-001: `php artisan test tests/Feature/Filament/PanelNavigationTest.php tests/Feature/Filament/FlightBoardTest.php` - 7 passed, 22 assertions.
+- DASH-001: `php artisan test` - 170 passed, 649 assertions.
+- DASH-001: `./vendor/bin/pint --test` - first attempt failed on import ordering; fixed with Pint.
+- DASH-001: `./vendor/bin/pint --test` - passed.
+- DASH-001: `npm run build` - passed.
 
 ## Commits
 
@@ -301,6 +307,7 @@
 - `feat(finance): record direct flight costs` - FIN-001.
 - `feat(finance): calculate direct flight margin` - FIN-002.
 - `feat(alerts): generate operational alerts on closure` - ALERT-001.
+- `feat(dashboard): add operations dashboard` - DASH-001.
 
 ## Bloqueos
 

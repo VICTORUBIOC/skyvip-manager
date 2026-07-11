@@ -317,8 +317,8 @@ No bloquear la demo; usar configuración claramente provisional y datos ficticio
 
 | ID | Estado | Dependencias | Tarea |
 |---|---|---|---|
-| DASH-001 | READY | FIN-002, ALERT-001, UI-002 | Dashboard Operaciones |
-| DASH-002 | PENDING | DASH-001 | Dashboard Gerencia |
+| DASH-001 | DONE | FIN-002, ALERT-001, UI-002 | Dashboard Operaciones |
+| DASH-002 | READY | DASH-001 | Dashboard Gerencia |
 | DASH-003 | PENDING | STUDENT-001 | Dashboard Piloto/Instructor |
 | DASH-004 | PENDING | MAINT-002 | Dashboard Mantenimiento |
 | DASH-005 | PENDING | DASH-004 | Responsive y visualización final |
