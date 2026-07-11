@@ -42,6 +42,7 @@ test('operational navigation permissions are assigned by role', function () {
     expect($operations->can(PermissionName::UpdateQuotes->value))->toBeTrue();
     expect($operations->can(PermissionName::ChangeQuoteStatus->value))->toBeTrue();
     expect($operations->can(PermissionName::ApproveQuotes->value))->toBeFalse();
+    expect($operations->can(PermissionName::ConvertQuotes->value))->toBeTrue();
 });
 
 test('demo user victor rubio is seeded as administrator', function () {

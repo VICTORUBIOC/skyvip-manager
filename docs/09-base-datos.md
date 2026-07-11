@@ -74,6 +74,8 @@ Las cotizaciones guardan campos separados para base, descuento, IVA/impuesto, re
 
 `QUOTE-003` usa `quote_status_history` como tabla singular explicita en el modelo `QuoteStatusHistory`. El historial conserva trazabilidad de transiciones y usuario que ejecuta el cambio.
 
+`QUOTE-004` usa la restriccion unica `flights.quote_id` para reforzar que una cotizacion no cree mas de un vuelo. `FlightStatusHistory` tambien declara explicitamente su tabla singular `flight_status_history`.
+
 ## Vuelos y parámetros
 
 `DATA-004` crea las tablas:

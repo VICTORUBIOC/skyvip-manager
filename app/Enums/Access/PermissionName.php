@@ -12,6 +12,7 @@ enum PermissionName: string
     case UpdateQuotes = 'quotes.update';
     case ChangeQuoteStatus = 'quotes.change-status';
     case ApproveQuotes = 'quotes.approve';
+    case ConvertQuotes = 'quotes.convert';
     case ViewStudents = 'students.view';
     case ViewMaintenance = 'maintenance.view';
     case ViewAlerts = 'alerts.view';

@@ -1,0 +1,141 @@
+<?php
+
+use App\Actions\Quotes\ApproveQuote;
+use App\Actions\Quotes\ConvertQuoteToFlight;
+use App\Actions\Quotes\CreateQuote;
+use App\Enums\Access\PermissionName;
+use App\Enums\Access\RoleName;
+use App\Enums\Flights\FlightStatus;
+use App\Enums\Quotes\QuoteStatus;
+use App\Models\Aircraft;
+use App\Models\AircraftHourlyRate;
+use App\Models\AircraftRouteEstimate;
+use App\Models\Customer;
+use App\Models\FlightType;
+use App\Models\Route;
+use App\Models\TariffVersion;
+use App\Models\User;
+use App\ValueObjects\Quotes\QuoteConversionData;
+use App\ValueObjects\Quotes\QuoteData;
+use Carbon\CarbonImmutable;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Auth\Access\AuthorizationException;
+
+test('approved quotes can be converted to scheduled flights once', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $manager = User::factory()->create();
+    $manager->assignRole(RoleName::Management->value);
+
+    $operations = User::factory()->create();
+    $operations->assignRole(RoleName::Operations->value);
+
+    expect($operations->can(PermissionName::ConvertQuotes->value))->toBeTrue();
+    expect($operations->can(PermissionName::ApproveQuotes->value))->toBeFalse();
+
+    $quote = approvedConversionQuote($manager);
+
+    $flight = app(ConvertQuoteToFlight::class)->handle($operations, $quote, new QuoteConversionData(
+        scheduledDepartureAt: CarbonImmutable::parse('2026-08-01 09:00:00', 'America/Guayaquil'),
+        scheduledArrivalAt: CarbonImmutable::parse('2026-08-01 10:15:00', 'America/Guayaquil'),
+        passengerCount: 2,
+        dispatchNotes: 'Vuelo creado desde prueba de conversion.',
+    ));
+
+    expect($flight->status)->toBe(FlightStatus::Scheduled);
+    expect($flight->quote_id)->toBe($quote->id);
+    expect($flight->customer_id)->toBe($quote->customer_id);
+    expect($flight->aircraft_id)->toBe($quote->aircraft_id);
+    expect($flight->route_id)->toBe($quote->route_id);
+    expect($flight->flight_type_id)->toBe($quote->flight_type_id);
+    expect($flight->statusHistory)->toHaveCount(1);
+    expect($flight->statusHistory->first()->to_status)->toBe(FlightStatus::Scheduled);
+
+    $quote->refresh();
+
+    expect($quote->status)->toBe(QuoteStatus::Converted);
+    expect($quote->converted_at)->not->toBeNull();
+
+    $this->assertDatabaseHas('quote_status_history', [
+        'quote_id' => $quote->id,
+        'from_status' => QuoteStatus::Approved->value,
+        'to_status' => QuoteStatus::Converted->value,
+        'changed_by_user_id' => $operations->id,
+    ]);
+
+    $sameFlight = app(ConvertQuoteToFlight::class)->handle($operations, $quote->refresh(), new QuoteConversionData(
+        scheduledDepartureAt: CarbonImmutable::parse('2026-08-01 12:00:00', 'America/Guayaquil'),
+    ));
+
+    expect($sameFlight->id)->toBe($flight->id);
+    expect($quote->refresh()->statusHistory()->where('to_status', QuoteStatus::Converted->value)->count())->toBe(1);
+    expect($quote->flight()->count())->toBe(1);
+});
+
+test('draft quotes cannot be converted to flights', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $operations = User::factory()->create();
+    $operations->assignRole(RoleName::Operations->value);
+
+    [$customer, $aircraft, $route, $flightType] = quoteConversionFixture();
+
+    $quote = app(CreateQuote::class)->handle($operations, new QuoteData(
+        customerId: $customer->id,
+        aircraftId: $aircraft->id,
+        routeId: $route->id,
+        flightTypeId: $flightType->id,
+    ));
+
+    app(ConvertQuoteToFlight::class)->handle($operations, $quote, new QuoteConversionData(
+        scheduledDepartureAt: CarbonImmutable::parse('2026-08-01 09:00:00', 'America/Guayaquil'),
+    ));
+})->throws(AuthorizationException::class);
+
+function approvedConversionQuote(User $manager)
+{
+    [$customer, $aircraft, $route, $flightType] = quoteConversionFixture();
+
+    $quote = app(CreateQuote::class)->handle($manager, new QuoteData(
+        customerId: $customer->id,
+        aircraftId: $aircraft->id,
+        routeId: $route->id,
+        flightTypeId: $flightType->id,
+    ));
+
+    return app(ApproveQuote::class)->handle($manager, $quote);
+}
+
+/**
+ * @return array{0: Customer, 1: Aircraft, 2: Route, 3: FlightType}
+ */
+function quoteConversionFixture(): array
+{
+    $customer = Customer::factory()->create();
+    $aircraft = Aircraft::factory()->create();
+    $route = Route::factory()->create();
+    $flightType = FlightType::factory()->create();
+    $tariff = TariffVersion::query()->create([
+        'name' => 'Tarifario conversion provisional',
+        'starts_on' => now()->subDay()->toDateString(),
+        'currency' => 'USD',
+        'is_active' => true,
+    ]);
+
+    AircraftHourlyRate::query()->create([
+        'tariff_version_id' => $tariff->id,
+        'aircraft_id' => $aircraft->id,
+        'hourly_rate' => '100.00',
+        'minimum_hours' => '0.00',
+        'currency' => 'USD',
+    ]);
+
+    AircraftRouteEstimate::query()->create([
+        'tariff_version_id' => $tariff->id,
+        'aircraft_id' => $aircraft->id,
+        'route_id' => $route->id,
+        'estimated_flight_minutes' => 60,
+    ]);
+
+    return [$customer, $aircraft, $route, $flightType];
+}

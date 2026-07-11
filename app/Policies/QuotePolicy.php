@@ -48,4 +48,13 @@ class QuotePolicy
                 QuoteStatus::Sent,
             ], true);
     }
+
+    public function convert(User $user, Quote $quote): bool
+    {
+        return $user->can(PermissionName::ConvertQuotes->value)
+            && in_array($quote->status, [
+                QuoteStatus::Approved,
+                QuoteStatus::Converted,
+            ], true);
+    }
 }

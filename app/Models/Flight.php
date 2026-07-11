@@ -40,6 +40,26 @@ class Flight extends Model
         return $this->belongsTo(Customer::class);
     }
 
+    public function route()
+    {
+        return $this->belongsTo(Route::class);
+    }
+
+    public function flightType()
+    {
+        return $this->belongsTo(FlightType::class);
+    }
+
+    public function pilot()
+    {
+        return $this->belongsTo(Pilot::class);
+    }
+
+    public function instructor()
+    {
+        return $this->belongsTo(Pilot::class, 'instructor_id');
+    }
+
     public function parameters()
     {
         return $this->hasOne(FlightParameter::class);

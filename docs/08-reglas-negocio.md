@@ -26,6 +26,11 @@ Cada cambio escribe `quote_status_history` con estado origen, destino, usuario y
 La aprobacion fija `approved_at`; la conversion a vuelo queda pendiente para `QUOTE-004`.
 Transiciones MVP permitidas: `draft` a `sent`, `approved`, `cancelled` o `expired`; `sent` a `approved`, `rejected`, `cancelled` o `expired`; `approved` a `converted` o `cancelled`.
 
+`QUOTE-004` convierte cotizaciones aprobadas en vuelos desde `ConvertQuoteToFlight`.
+La conversion es transaccional e idempotente: si la cotizacion ya esta convertida, retorna el vuelo existente y no duplica registros.
+La tarea crea el vuelo en estado `scheduled`, escribe historial inicial del vuelo y marca la cotizacion como `converted`.
+Conflictos de agenda, piloto e instructor quedan para `FLIGHT-003`.
+
 ## Vuelos
 
 - Controlar conflictos de aeronave, piloto e instructor.

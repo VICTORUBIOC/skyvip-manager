@@ -2,19 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: QUOTE-003 - Implementar estados, aprobación e historial
+- Ultima tarea completada: QUOTE-004 - Convertir cotización a vuelo
 - Tarea actual: Ciclo 2 en progreso
-- Siguiente tarea: QUOTE-004 - Convertir cotización a vuelo
+- Siguiente tarea: QUOTE-005 - Crear pantallas y pruebas de flujo
 
 ## Plan actual
 
-1. Marcar QUOTE-003 en progreso. Hecho.
-2. Agregar permisos separados para cambio de estado y aprobacion. Hecho.
-3. Implementar Action central de cambio de estado con historial. Hecho.
-4. Implementar Action explicita de aprobacion. Hecho.
-5. Probar transiciones, historial, aprobacion y permisos. Hecho.
+1. Marcar QUOTE-004 en progreso. Hecho.
+2. Agregar permiso granular de conversion. Hecho.
+3. Crear Action transaccional e idempotente de conversion. Hecho.
+4. Crear vuelo programado e historiales de cotizacion/vuelo. Hecho.
+5. Probar conversion, idempotencia y bloqueo de no aprobadas. Hecho.
 6. Ejecutar pruebas, Pint y build. Hecho.
-7. Marcar QUOTE-003 como DONE y promover QUOTE-004. Hecho.
+7. Marcar QUOTE-004 como DONE y promover QUOTE-005. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -98,6 +98,12 @@
 - QUOTE-003: `./vendor/bin/pint --test` - passed.
 - QUOTE-003: `npm run build` - passed.
 - QUOTE-003: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
+- QUOTE-004: `php artisan test tests/Feature/Quotes/QuoteConversionTest.php` - 2 passed, 17 assertions.
+- QUOTE-004: `php artisan test tests/Feature/Permissions/RoleAccessTest.php` - 6 passed, 39 assertions.
+- QUOTE-004: `php artisan test` - 100 passed, 342 assertions.
+- QUOTE-004: `./vendor/bin/pint --test` - passed.
+- QUOTE-004: `npm run build` - passed.
+- QUOTE-004: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
 
 ## Commits
 
@@ -117,6 +123,7 @@
 - `feat(quotes): add pricing calculation service` - QUOTE-001.
 - `feat(quotes): add quote create and update actions` - QUOTE-002.
 - `feat(quotes): add quote approval workflow` - QUOTE-003.
+- `feat(quotes): convert approved quotes to flights` - QUOTE-004.
 
 ## Bloqueos
 
