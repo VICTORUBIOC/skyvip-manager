@@ -44,11 +44,72 @@
         <section class="grid gap-4 lg:grid-cols-2">
             <div class="rounded-lg border border-slate-700/70 bg-slate-950/70 p-4">
                 <h2 class="text-base font-semibold text-slate-100">Parametros</h2>
-                <div class="mt-4 text-sm text-slate-400">Hobbs y Flight pendientes de registro.</div>
+                @if ($flight->parameters)
+                    <dl class="mt-4 grid gap-3 text-sm text-slate-300">
+                        <div class="flex justify-between gap-4"><dt>Hobbs</dt><dd>{{ $flight->parameters->hobbs_start ?? 'Pendiente' }} / {{ $flight->parameters->hobbs_end ?? 'Pendiente' }}</dd></div>
+                        <div class="flex justify-between gap-4"><dt>Hobbs min</dt><dd>{{ $flight->parameters->hobbs_minutes ?? 'Pendiente' }}</dd></div>
+                        <div class="flex justify-between gap-4"><dt>Flight</dt><dd>{{ $flight->parameters->flight_start ?? 'Pendiente' }} / {{ $flight->parameters->flight_end ?? 'Pendiente' }}</dd></div>
+                        <div class="flex justify-between gap-4"><dt>Flight min</dt><dd>{{ $flight->parameters->flight_minutes ?? 'Pendiente' }}</dd></div>
+                        <div class="flex justify-between gap-4"><dt>Combustible</dt><dd>{{ $flight->parameters->fuel_before ?? 'Pendiente' }} / {{ $flight->parameters->fuel_after ?? 'Pendiente' }}</dd></div>
+                        <div class="flex justify-between gap-4"><dt>Consumo</dt><dd>{{ $flight->parameters->fuel_consumed ?? 'Pendiente' }}</dd></div>
+                    </dl>
+                @else
+                    <div class="mt-4 text-sm text-slate-400">Hobbs y Flight pendientes de registro.</div>
+                @endif
             </div>
             <div class="rounded-lg border border-slate-700/70 bg-slate-950/70 p-4">
                 <h2 class="text-base font-semibold text-slate-100">Historial</h2>
                 <div class="mt-4 text-sm text-slate-400">{{ $flight->statusHistory->count() }} cambios de estado.</div>
+            </div>
+        </section>
+
+        <section class="rounded-lg border border-slate-700/70 bg-slate-950/70 p-4">
+            <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-base font-semibold text-slate-100">Cierre</h2>
+                        <span class="rounded-md border px-2 py-1 text-xs {{ $this->flightStatusClass($flight->status) }}">{{ $flight->status->value }}</span>
+                    </div>
+                    <dl class="mt-4 grid gap-3 text-sm text-slate-300 sm:grid-cols-2 lg:grid-cols-3">
+                        <div>
+                            <dt class="text-xs uppercase tracking-normal text-slate-500">Parametros</dt>
+                            <dd class="mt-1">{{ $this->calculatedParametersReady() ? 'Calculados' : 'Pendientes' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs uppercase tracking-normal text-slate-500">Checklist</dt>
+                            <dd class="mt-1">{{ $this->completedChecklistsCount() }}/{{ $flight->checklists->count() }} completos</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs uppercase tracking-normal text-slate-500">Bloqueos</dt>
+                            <dd class="mt-1">{{ $this->blockedChecklistsCount() }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs uppercase tracking-normal text-slate-500">Operacional</dt>
+                            <dd class="mt-1">{{ $flight->operationally_closed_at?->timezone('America/Guayaquil')->format('Y-m-d H:i') ?? 'Pendiente' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs uppercase tracking-normal text-slate-500">Administrativo</dt>
+                            <dd class="mt-1">{{ $flight->administratively_closed_at?->timezone('America/Guayaquil')->format('Y-m-d H:i') ?? 'Pendiente' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs uppercase tracking-normal text-slate-500">Historial</dt>
+                            <dd class="mt-1">{{ $flight->statusHistory->count() }} eventos</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="flex flex-col gap-2 sm:flex-row lg:flex-col">
+                    @if ($this->canCloseOperationally())
+                        <button type="button" wire:click="closeOperationally" wire:confirm="Confirmar cierre operacional del vuelo?" class="min-h-10 rounded-md border border-cyan-500/60 px-3 py-2 text-sm font-semibold text-cyan-100">
+                            Cierre operacional
+                        </button>
+                    @endif
+                    @if ($this->canCloseAdministratively())
+                        <button type="button" wire:click="closeAdministratively" wire:confirm="Confirmar cierre administrativo del vuelo?" class="min-h-10 rounded-md border border-emerald-500/60 px-3 py-2 text-sm font-semibold text-emerald-100">
+                            Cierre administrativo
+                        </button>
+                    @endif
+                </div>
             </div>
         </section>
 

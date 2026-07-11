@@ -2,18 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: CLOSE-005 - Probar idempotencia y rollback
-- Tarea actual: Ciclo 5 en progreso
-- Siguiente tarea: CLOSE-006 - Crear UI de confirmación y resumen
+- Ultima tarea completada: CLOSE-006 - Crear UI de confirmación y resumen
+- Tarea actual: Alcance solicitado completado
+- Siguiente tarea: STUDENT-001 - Acreditar horas de estudiante
 
 ## Plan actual
 
-1. Marcar CLOSE-005 en progreso. Hecho.
-2. Agregar pruebas de idempotencia combinada de cierre operacional y administrativo. Hecho.
-3. Agregar pruebas de rollback si falla el historial de estado. Hecho.
-4. Corregir errores reales si las pruebas exponen problemas. No requerido.
-5. Ejecutar pruebas, Pint y build. Hecho.
-6. Marcar CLOSE-005 como DONE y promover CLOSE-006. Hecho.
+1. Marcar CLOSE-006 en progreso. Hecho.
+2. Agregar resumen de cierre en detalle de vuelo. Hecho.
+3. Conectar acciones confirmadas de cierre operacional y administrativo. Hecho.
+4. Mostrar parametros calculados e historial relevante. Hecho.
+5. Cubrir UI y acciones con pruebas. Hecho.
+6. Ejecutar pruebas, Pint y build. Hecho.
+7. Marcar CLOSE-006 como DONE. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -193,6 +194,13 @@
 - CLOSE-005: `php artisan test` - 144 passed, 527 assertions.
 - CLOSE-005: `./vendor/bin/pint --test` - passed.
 - CLOSE-005: `npm run build` - passed.
+- CLOSE-006: `php artisan test tests/Feature/Filament/FlightClosureUiTest.php` - first attempt failed because Operaciones correctly does not see the administrative closure action; test adjusted to assert it as Gerencia.
+- CLOSE-006: `php artisan test tests/Feature/Filament/FlightClosureUiTest.php` - 1 passed, 13 assertions.
+- CLOSE-006: `php artisan test` - 145 passed, 540 assertions.
+- CLOSE-006: `./vendor/bin/pint --test` - first attempt failed on `FlightDetail` formatting; fixed with Pint.
+- CLOSE-006: `./vendor/bin/pint --test` - passed.
+- CLOSE-006: `php artisan test` - 145 passed, 540 assertions after formatting.
+- CLOSE-006: `npm run build` - passed.
 
 ## Commits
 
@@ -230,6 +238,7 @@
 - `feat(flights): add operational closure` - CLOSE-003.
 - `feat(flights): add administrative closure` - CLOSE-004.
 - `test(flights): cover closure idempotency and rollback` - CLOSE-005.
+- `feat(flights): add closure confirmation UI` - CLOSE-006.
 
 ## Bloqueos
 

@@ -5,8 +5,11 @@ namespace App\Filament\Pages;
 use App\Actions\Checklists\BlockFlightChecklistItem;
 use App\Actions\Checklists\CompleteFlightChecklistItem;
 use App\Actions\Checklists\StartFlightChecklist;
+use App\Actions\Flights\AdministrativelyCloseFlight;
+use App\Actions\Flights\OperationallyCloseFlight;
 use App\Enums\Access\PermissionName;
 use App\Enums\Checklists\ChecklistStatus;
+use App\Enums\Flights\FlightStatus;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\Flight;
 use App\Models\FlightChecklist;
@@ -62,6 +65,28 @@ class FlightDetail extends Page
         $this->reloadFlight();
     }
 
+    public function closeOperationally(): void
+    {
+        app(OperationallyCloseFlight::class)->handle(
+            $this->actor(),
+            $this->flight,
+            'Cierre operacional desde detalle de vuelo.',
+        );
+
+        $this->reloadFlight();
+    }
+
+    public function closeAdministratively(): void
+    {
+        app(AdministrativelyCloseFlight::class)->handle(
+            $this->actor(),
+            $this->flight,
+            'Cierre administrativo desde detalle de vuelo.',
+        );
+
+        $this->reloadFlight();
+    }
+
     public function canExecuteChecklist(FlightChecklist $checklist): bool
     {
         return auth()->user()?->can('execute', $checklist) ?? false;
@@ -88,6 +113,51 @@ class FlightDetail extends Page
     {
         return $this->canExecuteChecklist($checklist)
             && ! in_array($checklist->status, [ChecklistStatus::Completed, ChecklistStatus::Blocked], true);
+    }
+
+    public function canCloseOperationally(): bool
+    {
+        return $this->flight->status === FlightStatus::Completed
+            && (auth()->user()?->can('operationallyClose', $this->flight) ?? false);
+    }
+
+    public function canCloseAdministratively(): bool
+    {
+        return $this->flight->status === FlightStatus::OperationallyClosed
+            && (auth()->user()?->can('administrativelyClose', $this->flight) ?? false);
+    }
+
+    public function calculatedParametersReady(): bool
+    {
+        return $this->flight->parameters !== null
+            && $this->flight->parameters->hobbs_minutes !== null
+            && $this->flight->parameters->flight_minutes !== null
+            && $this->flight->parameters->fuel_consumed !== null;
+    }
+
+    public function completedChecklistsCount(): int
+    {
+        return $this->flight->checklists
+            ->filter(fn (FlightChecklist $checklist): bool => $checklist->status === ChecklistStatus::Completed)
+            ->count();
+    }
+
+    public function blockedChecklistsCount(): int
+    {
+        return $this->flight->checklists
+            ->filter(fn (FlightChecklist $checklist): bool => $checklist->status === ChecklistStatus::Blocked)
+            ->count();
+    }
+
+    public function flightStatusClass(FlightStatus $status): string
+    {
+        return match ($status) {
+            FlightStatus::AdministrativelyClosed => 'border-emerald-500/50 bg-emerald-500/10 text-emerald-200',
+            FlightStatus::OperationallyClosed => 'border-cyan-500/50 bg-cyan-500/10 text-cyan-200',
+            FlightStatus::Completed => 'border-amber-500/50 bg-amber-500/10 text-amber-200',
+            FlightStatus::Cancelled => 'border-red-500/50 bg-red-500/10 text-red-200',
+            default => 'border-slate-600 bg-slate-800 text-slate-200',
+        };
     }
 
     protected static function requiredPermission(): string

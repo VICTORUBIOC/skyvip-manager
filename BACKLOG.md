@@ -284,7 +284,7 @@ Para demo usar una plantilla ficticia resumida. No inventar parámetros técnico
 | CLOSE-003 | DONE | CLOSE-002 | Implementar cierre operacional |
 | CLOSE-004 | DONE | CLOSE-003 | Implementar cierre administrativo |
 | CLOSE-005 | DONE | CLOSE-004 | Probar idempotencia y rollback |
-| CLOSE-006 | READY | CLOSE-005 | Crear UI de confirmación y resumen |
+| CLOSE-006 | DONE | CLOSE-005 | Crear UI de confirmación y resumen |
 
 ---
 
@@ -292,7 +292,7 @@ Para demo usar una plantilla ficticia resumida. No inventar parámetros técnico
 
 | ID | Estado | Dependencias | Tarea |
 |---|---|---|---|
-| STUDENT-001 | PENDING | CLOSE-003 | Acreditar horas de estudiante |
+| STUDENT-001 | READY | CLOSE-003 | Acreditar horas de estudiante |
 | FUEL-001 | PENDING | CLOSE-003 | Crear libro de combustible |
 | FUEL-002 | PENDING | FUEL-001 | Vincular abastecimiento con vuelo |
 | MAINT-001 | PENDING | CLOSE-003 | Actualizar contadores de aeronave |
