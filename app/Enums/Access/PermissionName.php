@@ -7,6 +7,8 @@ enum PermissionName: string
     case AccessAdminPanel = 'admin.panel.access';
     case ViewOperations = 'operations.view';
     case ViewFlights = 'flights.view';
+    case CreateFlights = 'flights.create';
+    case UpdateFlights = 'flights.update';
     case ViewQuotes = 'quotes.view';
     case CreateQuotes = 'quotes.create';
     case UpdateQuotes = 'quotes.update';

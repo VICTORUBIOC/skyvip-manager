@@ -2,18 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: QUOTE-005 - Crear pantallas y pruebas de flujo
-- Tarea actual: Ciclo 2 terminado
-- Siguiente tarea: FLIGHT-001 - Implementar creación y edición de vuelo
+- Ultima tarea completada: FLIGHT-001 - Implementar creación y edición de vuelo
+- Tarea actual: Ciclo 3 en progreso
+- Siguiente tarea: FLIGHT-002 - Implementar estados e historial
 
 ## Plan actual
 
-1. Marcar QUOTE-005 en progreso. Hecho.
-2. Crear pantalla operacional de cotizaciones. Hecho.
-3. Conectar formulario y acciones a Actions existentes. Hecho.
-4. Agregar pruebas Livewire/Filament del flujo. Hecho.
+1. Marcar FLIGHT-001 en progreso. Hecho.
+2. Agregar permisos y policy para crear/editar vuelos. Hecho.
+3. Crear Actions de creacion y edicion. Hecho.
+4. Probar creacion, edicion y bloqueo de edicion no programada. Hecho.
 5. Ejecutar pruebas, Pint y build. Hecho.
-6. Marcar QUOTE-005 como DONE y promover FLIGHT-001. Hecho.
+6. Marcar FLIGHT-001 como DONE y promover FLIGHT-002. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -107,6 +107,12 @@
 - QUOTE-005: `php artisan test` - 102 passed, 352 assertions.
 - QUOTE-005: `./vendor/bin/pint --test` - passed.
 - QUOTE-005: `npm run build` - passed.
+- FLIGHT-001: `php artisan test tests/Feature/Flights/FlightActionsTest.php` - 3 passed, 9 assertions.
+- FLIGHT-001: `php artisan test tests/Feature/Permissions/RoleAccessTest.php` - 6 passed, 43 assertions.
+- FLIGHT-001: `php artisan test` - 105 passed, 365 assertions.
+- FLIGHT-001: `./vendor/bin/pint --test` - passed.
+- FLIGHT-001: `npm run build` - passed.
+- FLIGHT-001: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
 
 ## Commits
 
@@ -128,6 +134,7 @@
 - `feat(quotes): add quote approval workflow` - QUOTE-003.
 - `feat(quotes): convert approved quotes to flights` - QUOTE-004.
 - `feat(quotes): add operational quote flow screen` - QUOTE-005.
+- `feat(flights): add flight create and update actions` - FLIGHT-001.
 
 ## Bloqueos
 

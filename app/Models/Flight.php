@@ -40,6 +40,11 @@ class Flight extends Model
         return $this->belongsTo(Customer::class);
     }
 
+    public function student()
+    {
+        return $this->belongsTo(Student::class);
+    }
+
     public function route()
     {
         return $this->belongsTo(Route::class);

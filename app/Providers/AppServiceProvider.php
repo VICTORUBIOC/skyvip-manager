@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Flight;
 use App\Models\Quote;
 use App\Models\User;
+use App\Policies\FlightPolicy;
 use App\Policies\QuotePolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Support\Facades\Gate;
@@ -24,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::policy(Flight::class, FlightPolicy::class);
         Gate::policy(Quote::class, QuotePolicy::class);
         Gate::policy(User::class, UserPolicy::class);
     }

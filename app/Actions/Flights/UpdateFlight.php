@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Actions\Flights;
+
+use App\Models\Flight;
+use App\Models\User;
+use App\ValueObjects\Flights\FlightData;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+
+class UpdateFlight
+{
+    public function handle(User $actor, Flight $flight, FlightData $data): Flight
+    {
+        Gate::forUser($actor)->authorize('update', $flight);
+
+        return DB::transaction(function () use ($flight, $data): Flight {
+            $flight->update([
+                'quote_id' => $data->quoteId,
+                'customer_id' => $data->customerId,
+                'student_id' => $data->studentId,
+                'aircraft_id' => $data->aircraftId,
+                'route_id' => $data->routeId,
+                'flight_type_id' => $data->flightTypeId,
+                'pilot_id' => $data->pilotId,
+                'instructor_id' => $data->instructorId,
+                'scheduled_departure_at' => $this->utc($data->scheduledDepartureAt),
+                'scheduled_arrival_at' => $data->scheduledArrivalAt === null ? null : $this->utc($data->scheduledArrivalAt),
+                'passenger_count' => $data->passengerCount,
+                'dispatch_notes' => $data->dispatchNotes,
+            ]);
+
+            return $flight->refresh();
+        });
+    }
+
+    private function utc($date): CarbonImmutable
+    {
+        return CarbonImmutable::instance($date)->utc();
+    }
+}

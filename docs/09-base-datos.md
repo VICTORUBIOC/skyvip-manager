@@ -86,6 +86,8 @@ Las cotizaciones guardan campos separados para base, descuento, IVA/impuesto, re
 
 El vuelo queda como entidad central de la operacion. `flight_parameters` mantiene Hobbs y Flight en columnas separadas, tanto en contadores como en minutos derivados.
 
+`FLIGHT-001` persiste vuelos desde Actions dedicadas y conserva las relaciones principales: cliente, estudiante opcional, aeronave, ruta, tipo de vuelo, piloto e instructor.
+
 ## Checklist
 
 `DATA-005` crea las tablas:

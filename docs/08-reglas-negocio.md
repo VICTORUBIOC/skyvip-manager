@@ -40,6 +40,9 @@ Conflictos de agenda, piloto e instructor quedan para `FLIGHT-003`.
 - Vuelos cerrados no se eliminan.
 - El detalle del vuelo es la pantalla operacional principal.
 
+`FLIGHT-001` crea y edita vuelos programados desde Actions. La edicion se limita a vuelos `scheduled`.
+Estados e historial formal quedan para `FLIGHT-002`; conflictos de aeronave, piloto e instructor quedan para `FLIGHT-003`.
+
 ## Cierre
 
 El cierre de vuelo no puede duplicar:
