@@ -2,18 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: FLIGHT-004 - Implementar agenda diaria/semanal
+- Ultima tarea completada: FLIGHT-005 - Implementar detalle integral del vuelo
 - Tarea actual: Ciclo 3 en progreso
-- Siguiente tarea: FLIGHT-005 - Implementar detalle integral del vuelo
+- Siguiente tarea: FLIGHT-006 - Implementar permisos por rol
 
 ## Plan actual
 
-1. Marcar FLIGHT-004 en progreso. Hecho.
-2. Crear consulta de agenda diaria/semanal. Hecho.
-3. Reemplazar shell generico de Vuelos por tablero de agenda. Hecho.
-4. Probar render y filtros. Hecho.
+1. Marcar FLIGHT-005 en progreso. Hecho.
+2. Crear pagina de detalle de vuelo. Hecho.
+3. Enlazar agenda con detalle. Hecho.
+4. Probar acceso directo y render de datos integrales. Hecho.
 5. Ejecutar pruebas, Pint y build. Hecho.
-6. Marcar FLIGHT-004 como DONE y promover FLIGHT-005. Hecho.
+6. Marcar FLIGHT-005 como DONE y promover FLIGHT-006. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -128,6 +128,11 @@
 - FLIGHT-004: `php artisan test` - 113 passed, 387 assertions.
 - FLIGHT-004: `./vendor/bin/pint --test` - passed.
 - FLIGHT-004: `npm run build` - passed.
+- FLIGHT-005: `php artisan test tests/Feature/Filament/FlightBoardTest.php` - first attempt failed because dynamic detail page registered navigation without a record; fixed.
+- FLIGHT-005: `php artisan test tests/Feature/Filament/FlightBoardTest.php` - 3 passed, 12 assertions.
+- FLIGHT-005: `php artisan test` - 114 passed, 394 assertions.
+- FLIGHT-005: `./vendor/bin/pint --test` - passed.
+- FLIGHT-005: `npm run build` - passed.
 
 ## Commits
 
@@ -153,6 +158,7 @@
 - `feat(flights): add flight status workflow` - FLIGHT-002.
 - `feat(flights): prevent scheduling conflicts` - FLIGHT-003.
 - `feat(flights): add flight agenda board` - FLIGHT-004.
+- `feat(flights): add integral flight detail page` - FLIGHT-005.
 
 ## Bloqueos
 

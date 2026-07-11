@@ -2,6 +2,7 @@
 
 use App\Enums\Access\RoleName;
 use App\Filament\Pages\FlightBoard;
+use App\Filament\Pages\FlightDetail;
 use App\Models\Aircraft;
 use App\Models\Customer;
 use App\Models\Flight;
@@ -59,6 +60,34 @@ test('flight board can switch to weekly agenda', function () {
         ->call('setViewMode', 'week')
         ->assertSet('viewMode', 'week')
         ->assertSee($aircraft->registration);
+});
+
+test('flight detail renders integral operational data', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $user = User::factory()->create();
+    $user->assignRole(RoleName::Operations->value);
+
+    [$customer, $aircraft, $route, $flightType] = flightBoardFixture();
+
+    $flight = Flight::factory()->create([
+        'customer_id' => $customer->id,
+        'aircraft_id' => $aircraft->id,
+        'route_id' => $route->id,
+        'flight_type_id' => $flightType->id,
+        'scheduled_departure_at' => '2026-08-15 14:00:00',
+        'scheduled_arrival_at' => '2026-08-15 15:00:00',
+    ]);
+
+    $this->actingAs($user)
+        ->get(FlightDetail::getUrl(['record' => $flight->id], panel: 'admin', isAbsolute: false))
+        ->assertOk()
+        ->assertSee($aircraft->registration)
+        ->assertSee($customer->name)
+        ->assertSee($route->name)
+        ->assertSee('Parametros')
+        ->assertSee('Checklist')
+        ->assertSee('Historial');
 });
 
 /**

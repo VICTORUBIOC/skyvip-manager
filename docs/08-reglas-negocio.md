@@ -52,6 +52,8 @@ Se bloquean conflictos por aeronave, piloto e instructor en vuelos no cancelados
 
 `FLIGHT-004` muestra agenda diaria/semanal sin introducir nuevas reglas de programacion. La consulta filtra por salida programada.
 
+`FLIGHT-005` expone el detalle integral del vuelo como pantalla operacional principal. No calcula cierre, parametros ni derivados; solo presenta relaciones, programacion, tripulacion, checklist, parametros e historial disponible.
+
 ## Cierre
 
 El cierre de vuelo no puede duplicar:

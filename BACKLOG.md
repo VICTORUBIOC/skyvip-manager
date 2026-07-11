@@ -248,8 +248,8 @@ Reglas:
 | FLIGHT-002 | DONE | FLIGHT-001 | Implementar estados e historial |
 | FLIGHT-003 | DONE | FLIGHT-002 | Implementar conflictos de aeronave, piloto e instructor |
 | FLIGHT-004 | DONE | FLIGHT-003 | Implementar agenda diaria/semanal |
-| FLIGHT-005 | READY | FLIGHT-004 | Implementar detalle integral del vuelo |
-| FLIGHT-006 | PENDING | FLIGHT-005 | Implementar permisos por rol |
+| FLIGHT-005 | DONE | FLIGHT-004 | Implementar detalle integral del vuelo |
+| FLIGHT-006 | READY | FLIGHT-005 | Implementar permisos por rol |
 
 Criterios críticos:
 

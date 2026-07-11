@@ -28,7 +28,7 @@
                 <div>Cliente</div>
                 <div>Ruta</div>
                 <div>Estado</div>
-                <div>Tripulacion</div>
+                <div>Detalle</div>
             </div>
 
             <div class="divide-y divide-slate-800 bg-slate-950/70">
@@ -39,7 +39,11 @@
                         <div>{{ $flight->customer?->name }}</div>
                         <div>{{ $flight->route?->name ?? 'Sin ruta' }}</div>
                         <div><span class="rounded-md border border-cyan-400/30 px-2 py-1 text-xs text-cyan-200">{{ $flight->status->value }}</span></div>
-                        <div>{{ $flight->pilot?->name ?? 'Sin piloto' }}</div>
+                        <div>
+                            <a href="{{ \App\Filament\Pages\FlightDetail::getUrl(['record' => $flight->id], panel: 'admin') }}" class="rounded-md border border-cyan-500/50 px-2 py-1 text-xs text-cyan-200">
+                                Abrir
+                            </a>
+                        </div>
                     </div>
                 @empty
                     <div class="px-4 py-8 text-sm text-slate-400">No hay vuelos en el rango seleccionado.</div>
