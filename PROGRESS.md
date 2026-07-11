@@ -2,18 +2,17 @@
 
 ## Estado
 
-- Ultima tarea completada: FLIGHT-006 - Implementar permisos por rol
-- Tarea actual: Ciclo 3 terminado
-- Siguiente tarea: CHECK-001 - Implementar plantillas
+- Ultima tarea completada: CHECK-001 - Implementar plantillas
+- Tarea actual: Ciclo 4 en progreso
+- Siguiente tarea: CHECK-002 - Generar checklist por vuelo
 
 ## Plan actual
 
-1. Marcar FLIGHT-006 en progreso. Hecho.
-2. Restringir detalle por policy de vuelo. Hecho.
-3. Filtrar agenda por usuario/rol. Hecho.
-4. Probar acceso directo por rol. Hecho.
-5. Ejecutar pruebas, Pint y build. Hecho.
-6. Marcar FLIGHT-006 como DONE y promover CHECK-001. Hecho.
+1. Marcar CHECK-001 en progreso. Hecho.
+2. Crear Action de plantilla de checklist. Hecho.
+3. Probar items, orden y marca provisional. Hecho.
+4. Ejecutar pruebas, Pint y build. Hecho.
+5. Marcar CHECK-001 como DONE y promover CHECK-002. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -137,6 +136,10 @@
 - FLIGHT-006: `php artisan test` - 115 passed, 398 assertions.
 - FLIGHT-006: `./vendor/bin/pint --test` - passed.
 - FLIGHT-006: `npm run build` - passed.
+- CHECK-001: `php artisan test tests/Feature/Checklists/ChecklistTemplateActionsTest.php` - 2 passed, 6 assertions.
+- CHECK-001: `php artisan test` - 117 passed, 404 assertions.
+- CHECK-001: `./vendor/bin/pint --test` - passed.
+- CHECK-001: `npm run build` - passed.
 
 ## Commits
 
@@ -164,6 +167,7 @@
 - `feat(flights): add flight agenda board` - FLIGHT-004.
 - `feat(flights): add integral flight detail page` - FLIGHT-005.
 - `feat(flights): enforce role based flight visibility` - FLIGHT-006.
+- `feat(checklists): add checklist template action` - CHECK-001.
 
 ## Bloqueos
 

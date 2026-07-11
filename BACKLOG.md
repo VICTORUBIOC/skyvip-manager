@@ -265,8 +265,8 @@ Criterios críticos:
 
 | ID | Estado | Dependencias | Tarea |
 |---|---|---|---|
-| CHECK-001 | READY | FLIGHT-005 | Implementar plantillas |
-| CHECK-002 | PENDING | CHECK-001 | Generar checklist por vuelo |
+| CHECK-001 | DONE | FLIGHT-005 | Implementar plantillas |
+| CHECK-002 | READY | CHECK-001 | Generar checklist por vuelo |
 | CHECK-003 | PENDING | CHECK-002 | Implementar ejecución por etapas |
 | CHECK-004 | PENDING | CHECK-003 | Implementar bloqueos críticos |
 | CHECK-005 | PENDING | CHECK-004 | Implementar UI responsive y pruebas |
