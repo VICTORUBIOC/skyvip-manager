@@ -2,19 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: MAINT-002 - Calcular proximos mantenimientos y bloqueos demo
-- Tarea actual: FIN-001 - Registrar costos directos
-- Siguiente tarea: FIN-002 - Calcular margen directo
+- Ultima tarea completada: FIN-001 - Registrar costos directos
+- Tarea actual: FIN-002 - Calcular margen directo
+- Siguiente tarea: ALERT-001 - Generar alertas operativas
 
 ## Plan actual
 
-1. Marcar FIN-001 en progreso.
-2. Revisar estructuras financieras existentes y snapshots de cotizacion.
-3. Crear Action idempotente para registrar costos directos demo configurables.
-4. Integrar costos directos al cierre administrativo.
-5. Cubrir idempotencia y reglas provisionales con pruebas.
+1. Marcar FIN-002 en progreso.
+2. Definir calculo provisional de margen directo desde ingresos y costos existentes.
+3. Crear Action idempotente para registrar ingreso/margen directo provisional.
+4. Integrar margen al cierre administrativo despues de costos directos.
+5. Cubrir idempotencia y ausencia de ingreso con pruebas.
 6. Ejecutar pruebas, Pint y build.
-7. Marcar FIN-001 como DONE y promover FIN-002.
+7. Marcar FIN-002 como DONE y promover ALERT-001.
 
 ## Pruebas ejecutadas
 
@@ -233,6 +233,14 @@
 - MAINT-002: `php artisan test` - 161 passed, 605 assertions.
 - MAINT-002: `./vendor/bin/pint --test` - passed.
 - MAINT-002: `npm run build` - passed.
+- FIN-001: `php artisan migrate` - `2026_07_11_222200_add_source_to_flight_financial_entries_table` migrated.
+- FIN-001: `php artisan test tests/Feature/Finance/DirectFlightCostTest.php` - 3 passed, 13 assertions.
+- FIN-001: `php artisan test tests/Feature/Flights/AdministrativeClosureTest.php tests/Feature/Flights/ClosureIdempotencyRollbackTest.php tests/Feature/Filament/FlightClosureUiTest.php` - 7 passed, 36 assertions.
+- FIN-001: `php artisan test tests/Feature/Database/DerivedModulesSchemaTest.php` - 10 passed, 24 assertions.
+- FIN-001: `php artisan test` - 164 passed, 618 assertions.
+- FIN-001: `./vendor/bin/pint --test` - passed.
+- FIN-001: `npm run build` - passed.
+- FIN-001: `php artisan migrate:status` - all migrations ran through `2026_07_11_222200_add_source_to_flight_financial_entries_table`.
 
 ## Commits
 
@@ -276,6 +284,7 @@
 - `feat(fuel): issue flight fuel consumption` - FUEL-002.
 - `feat(maintenance): update aircraft counters on closure` - MAINT-001.
 - `feat(maintenance): generate maintenance events on closure` - MAINT-002.
+- `feat(finance): record direct flight costs` - FIN-001.
 
 ## Bloqueos
 

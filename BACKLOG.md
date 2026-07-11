@@ -297,8 +297,8 @@ Para demo usar una plantilla ficticia resumida. No inventar parámetros técnico
 | FUEL-002 | DONE | FUEL-001 | Vincular abastecimiento con vuelo |
 | MAINT-001 | DONE | CLOSE-003 | Actualizar contadores de aeronave |
 | MAINT-002 | DONE | MAINT-001 | Calcular próximos mantenimientos y bloqueos demo |
-| FIN-001 | READY | CLOSE-004 | Registrar costos directos |
-| FIN-002 | PENDING | FIN-001 | Calcular margen directo |
+| FIN-001 | DONE | CLOSE-004 | Registrar costos directos |
+| FIN-002 | READY | FIN-001 | Calcular margen directo |
 | ALERT-001 | PENDING | MAINT-002, FUEL-002 | Generar alertas operativas |
 
 ### Pendientes funcionales

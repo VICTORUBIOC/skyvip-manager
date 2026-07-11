@@ -96,6 +96,10 @@ Cuando una regla real falte, usar una configuración provisional claramente marc
 `MAINT-001` actualiza contadores actuales de aeronave al cierre operacional mediante `UpdateAircraftCountersFromFlight`. Usa los contadores finales registrados del vuelo como fuente y solo avanza valores; no suma deltas ni reduce contadores, para mantener idempotencia y separar Hobbs de Flight.
 `MAINT-002` genera eventos abiertos desde `GenerateMaintenanceEventsForFlight` solo para reglas activas que ya tengan intervalos configurados. No crea frecuencias por defecto. Las reglas marcadas como bloqueantes generan un evento de bloqueo demo, sin desactivar automaticamente la aeronave.
 
+## Finanzas
+
+`FIN-001` registra costos directos al cierre administrativo mediante `RecordDirectFlightCosts`. Usa valores demo configurables para combustible y reserva de mantenimiento por hora Flight; no define costos reales ni rentabilidad final. Las entradas son idempotentes por vuelo, categoria y fuente.
+
 ## Checklist
 
 `CHECK-001` crea plantillas desde `CreateChecklistTemplate` con items ordenados. Las plantillas demo deben marcarse como ficticias y no contener parametros tecnicos reales.

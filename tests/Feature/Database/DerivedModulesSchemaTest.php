@@ -92,7 +92,7 @@ test('derived module tables exist with expected columns', function (string $tabl
     ],
     'flight financial entries' => [
         'flight_financial_entries',
-        ['id', 'flight_id', 'category', 'description', 'amount', 'currency', 'snapshot', 'created_at', 'updated_at'],
+        ['id', 'flight_id', 'category', 'source', 'description', 'amount', 'currency', 'snapshot', 'created_at', 'updated_at'],
     ],
     'alerts' => [
         'alerts',

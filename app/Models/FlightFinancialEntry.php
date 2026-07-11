@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Finance\FinancialCategory;
+use App\Enums\Finance\FinancialEntrySource;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -16,6 +17,7 @@ class FlightFinancialEntry extends Model
     {
         return [
             'category' => FinancialCategory::class,
+            'source' => FinancialEntrySource::class,
             'amount' => 'decimal:2',
             'snapshot' => 'array',
         ];

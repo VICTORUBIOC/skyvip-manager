@@ -134,6 +134,8 @@ Los campos de mantenimiento y finanzas permiten datos demo/provisionales. Esta t
 `MAINT-001` actualiza `aircraft.current_hobbs_hours` y `aircraft.current_flight_hours` desde `flight_parameters.hobbs_end` y `flight_parameters.flight_end`. No agrega una tabla de movimientos de contador en el MVP; la trazabilidad del valor aplicado permanece en los parametros del vuelo cerrado.
 `MAINT-002` escribe o actualiza un evento abierto en `maintenance_events` por regla activa y aeronave. La idempotencia se mantiene en la Action buscando `maintenance_rule_id`, `aircraft_id` y estado `open`; no se agrega una restriccion nueva porque la tabla demo ya existe y puede recibir reglas reales despues.
 
+`FIN-001` agrega `flight_financial_entries.source` y una restriccion unica por `flight_id`, `category` y `source`. Los costos directos derivados del cierre administrativo se reintentan sin duplicar combustible ni reserva demo de mantenimiento.
+
 ## Datos demo
 
 `DATA-007` agrega modelos, relaciones, factories principales y seeders ficticios. El seeder demo incluye:

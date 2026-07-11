@@ -41,4 +41,13 @@ return [
         'flight_consumption_source' => 'flight_consumption',
         'default_location_strategy' => 'first_active',
     ],
+
+    'finance' => [
+        'provisional' => true,
+        'currency' => 'USD',
+        'direct_costs' => [
+            'fuel_unit_cost_usd' => '6.00',
+            'maintenance_reserve_per_flight_hour_usd' => '40.00',
+        ],
+    ],
 ];

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Flights;
 
+use App\Actions\Finance\RecordDirectFlightCosts;
 use App\Enums\Flights\FlightStatus;
 use App\Models\Flight;
 use App\Models\User;
@@ -11,6 +12,8 @@ use InvalidArgumentException;
 
 class AdministrativelyCloseFlight
 {
+    public function __construct(private readonly RecordDirectFlightCosts $recordDirectFlightCosts) {}
+
     public function handle(User $actor, Flight $flight, ?string $notes = null): Flight
     {
         Gate::forUser($actor)->authorize('administrativelyClose', $flight);
@@ -39,6 +42,8 @@ class AdministrativelyCloseFlight
                 'changed_by_user_id' => $actor->id,
                 'notes' => $notes,
             ]);
+
+            $this->recordDirectFlightCosts->handle($flight->refresh());
 
             return $flight->refresh()->load(['statusHistory']);
         });
