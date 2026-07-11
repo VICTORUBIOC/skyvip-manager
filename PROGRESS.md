@@ -2,18 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: DATA-007 - Crear modelos, relaciones, factories y seeders demo
-- Tarea actual: Pendiente de iniciar UI-001 - Crear theme y tokens SKY VIP
-- Siguiente tarea: UI-001 - Crear theme y tokens SKY VIP
+- Ultima tarea completada: UI-001 - Crear theme y tokens SKY VIP
+- Tarea actual: Pendiente de iniciar UI-002 - Crear shell, sidebar y navegación por rol
+- Siguiente tarea: UI-002 - Crear shell, sidebar y navegación por rol
 
 ## Plan actual
 
-1. Crear modelos Eloquent y relaciones del ciclo 1. Hecho.
-2. Crear factories para entidades demo principales. Hecho.
-3. Crear seeder demo ficticio e idempotente. Hecho.
-4. Verificar datos demo requeridos por el backlog. Hecho.
+1. Crear theme Filament del panel admin. Hecho.
+2. Definir tokens SKY VIP alineados con `docs/03-ui.md`. Hecho.
+3. Registrar theme en Vite y en `AdminPanelProvider`. Hecho.
+4. Agregar prueba de configuracion del theme. Hecho.
 5. Ejecutar pruebas, Pint y build. Hecho.
-6. Seed local y commitear DATA-007. En curso.
+6. Actualizar BACKLOG.md y commitear UI-001. En curso.
 
 ## Pruebas ejecutadas
 
@@ -65,6 +65,11 @@
 - `npm run build` - passed.
 - `php artisan db:seed --no-interaction` - roles and demo data seeded.
 - `php artisan migrate:status` - all migrations ran through derived module tables.
+- `php artisan test` - first UI-001 attempt failed because Vite manifest did not include the theme before build.
+- `npm run build` - first UI-001 attempt failed on missing Tailwind compatibility utilities `wrap-anywhere` and `wrap-break-word`.
+- `npm run build` - passed, generated Filament theme asset.
+- `php artisan test` - 85 passed, 214 assertions.
+- `./vendor/bin/pint --test` - passed.
 
 ## Commits
 
@@ -77,7 +82,8 @@
 - `efbd4c3` - `feat(data): add flight schema`
 - `2074bf3` - `feat(data): add checklist schema`
 - `7640435` - `feat(data): add derived module schema`
-- Pendiente de crear commit de DATA-007.
+- `ec06f67` - `feat(data): add demo models and seeders`
+- Pendiente de crear commit de UI-001.
 
 ## Bloqueos
 

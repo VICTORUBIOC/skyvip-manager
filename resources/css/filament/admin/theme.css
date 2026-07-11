@@ -1,0 +1,66 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+@utility wrap-anywhere {
+    overflow-wrap: anywhere;
+}
+
+@utility wrap-break-word {
+    overflow-wrap: break-word;
+}
+
+:root {
+    --skyvip-bg: #0b1117;
+    --skyvip-surface: #14202a;
+    --skyvip-surface-muted: #1d2b36;
+    --skyvip-text: #eef5f8;
+    --skyvip-text-muted: #9fb0bd;
+    --skyvip-primary: #22d3ee;
+    --skyvip-success: #22c55e;
+    --skyvip-warning: #f59e0b;
+    --skyvip-danger: #ef4444;
+    --skyvip-border: #2c3b47;
+}
+
+.fi-panel {
+    background: var(--skyvip-bg);
+    color: var(--skyvip-text);
+}
+
+.fi-sidebar,
+.fi-topbar nav,
+.fi-main-ctn {
+    background-color: var(--skyvip-bg);
+}
+
+.fi-section,
+.fi-ta,
+.fi-wi-widget,
+.fi-fo-field-wrp {
+    border-color: var(--skyvip-border);
+}
+
+.fi-section,
+.fi-ta-ctn,
+.fi-dropdown-panel {
+    background-color: var(--skyvip-surface);
+}
+
+.fi-sidebar-item-active a,
+.fi-tabs-item-active {
+    color: var(--skyvip-primary);
+}
+
+.fi-badge-color-success {
+    color: var(--skyvip-success);
+}
+
+.fi-badge-color-warning {
+    color: var(--skyvip-warning);
+}
+
+.fi-badge-color-danger {
+    color: var(--skyvip-danger);
+}
