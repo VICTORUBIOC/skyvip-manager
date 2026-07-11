@@ -2,19 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: STACK-002 - Instalar y configurar roles/permisos
-- Tarea actual: Pendiente de iniciar STACK-003 - Configurar zona horaria, locale y entorno de pruebas separado
-- Siguiente tarea: STACK-003 - Configurar zona horaria, locale y entorno de pruebas separado
+- Ultima tarea completada: STACK-003 - Configurar zona horaria, locale y entorno de pruebas separado
+- Tarea actual: Pendiente de iniciar DATA-001 - Crear enums base
+- Siguiente tarea: DATA-001 - Crear enums base
 
 ## Plan actual
 
-1. Publicar config y migraciones de Spatie. Hecho.
-2. Agregar enums/base de nombres para roles y permisos. Hecho.
-3. Configurar el modelo User para roles y acceso al panel. Hecho.
-4. Crear seeder de roles, permisos y usuario demo Victor Rubio. Hecho.
-5. Agregar policy base y pruebas de acceso. Hecho.
-6. Ejecutar pruebas, Pint y build. Hecho.
-7. Actualizar BACKLOG.md y commitear STACK-002. En curso.
+1. Configurar timezone visible `America/Guayaquil`. Hecho.
+2. Configurar locale/fallback/faker en español. Hecho.
+3. Separar la base de datos de testing de `skyvip`. Hecho.
+4. Agregar pruebas de configuracion. Hecho.
+5. Ejecutar pruebas, Pint y build. Hecho.
+6. Actualizar BACKLOG.md y commitear STACK-003. En curso.
 
 ## Pruebas ejecutadas
 
@@ -26,11 +25,16 @@
 - `npm run build` - passed.
 - `php artisan migrate` - permission tables migrated.
 - `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - roles, permissions and demo user seeded.
+- `php artisan test` - first STACK-003 attempt failed because local env overrode locale with `en`.
+- `php artisan test` - 36 passed, 89 assertions.
+- `./vendor/bin/pint --test` - passed.
+- `npm run build` - passed.
 
 ## Commits
 
 - `70d005c` - `feat(stack): install filament panel`
-- `0b40a80` - `feat(stack): configure roles and permissions`
+- `01d09ef` - `feat(stack): configure roles and permissions`
+- Pendiente de crear commit de STACK-003.
 
 ## Bloqueos
 

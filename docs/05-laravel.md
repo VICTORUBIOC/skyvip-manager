@@ -20,6 +20,8 @@
 
 - Zona visible: `America/Guayaquil`.
 - Almacenamiento UTC cuando sea viable.
+- La configuracion versionada fija `America/Guayaquil`.
+- Locale versionado: `es`; Faker: `es_ES`.
 
 ## Datos
 
@@ -60,3 +62,4 @@ El acceso al panel Filament requiere `admin.panel.access`. El usuario demo ficti
 - Mantener claves foráneas, índices y restricciones.
 - No usar cascadas que destruyan trazabilidad operacional.
 - No ejecutar `migrate:fresh`, `db:wipe`, `DROP` o equivalentes sobre `skyvip` sin aprobación explícita.
+- Las pruebas usan SQLite en memoria desde `phpunit.xml`, separado de la base local `skyvip`.

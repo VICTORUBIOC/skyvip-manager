@@ -22,7 +22,7 @@ El agente toma únicamente la primera tarea `READY` cuyas dependencias estén `D
 | GIT-001 | DONE | GOV-001 | Crear rama `codex/mvp-demo` y commit de gobierno |
 | STACK-001 | DONE | GIT-001 | Instalar Filament compatible con Laravel 12 |
 | STACK-002 | DONE | STACK-001 | Instalar y configurar roles/permisos |
-| STACK-003 | READY | STACK-002 | Configurar zona horaria, locale y entorno de pruebas separado |
+| STACK-003 | DONE | STACK-002 | Configurar zona horaria, locale y entorno de pruebas separado |
 
 ---
 
@@ -108,7 +108,7 @@ El agente toma únicamente la primera tarea `READY` cuyas dependencias estén `D
 
 | ID | Estado | Dependencias | Tarea |
 |---|---|---|---|
-| DATA-001 | PENDING | STACK-003 | Crear enums base |
+| DATA-001 | READY | STACK-003 | Crear enums base |
 | DATA-002 | PENDING | DATA-001 | Crear migraciones de catálogos y flota |
 | DATA-003 | PENDING | DATA-002 | Crear migraciones de tarifas y cotizaciones |
 | DATA-004 | PENDING | DATA-003 | Crear migraciones de vuelos y parámetros |

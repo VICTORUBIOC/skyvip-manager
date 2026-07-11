@@ -14,6 +14,13 @@ npm run build
 
 No usar `skyvip` para pruebas destructivas. El entorno de pruebas debe estar separado antes de introducir migraciones o flujos que puedan modificar datos reales.
 
+Configuracion actual:
+
+- `APP_ENV=testing`.
+- `DB_CONNECTION=sqlite`.
+- `DB_DATABASE=:memory:`.
+- La suite no usa la base local `skyvip`.
+
 ## Cobertura crítica
 
 - Estados y transiciones.

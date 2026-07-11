@@ -8,6 +8,10 @@ MySQL.
 
 `skyvip`.
 
+## Base de pruebas
+
+La suite automatizada usa SQLite en memoria (`DB_DATABASE=:memory:`) definida en `phpunit.xml`, separada de `skyvip`.
+
 ## Tipos
 
 - Dinero: `decimal`.
