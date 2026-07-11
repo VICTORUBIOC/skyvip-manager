@@ -2,18 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: DATA-005 - Crear migraciones de checklist
-- Tarea actual: Pendiente de iniciar DATA-006 - Crear migraciones de estudiantes, combustible, mantenimiento, finanzas y alertas
-- Siguiente tarea: DATA-006 - Crear migraciones de estudiantes, combustible, mantenimiento, finanzas y alertas
+- Ultima tarea completada: DATA-006 - Crear migraciones de estudiantes, combustible, mantenimiento, finanzas y alertas
+- Tarea actual: Pendiente de iniciar DATA-007 - Crear modelos, relaciones, factories y seeders demo
+- Siguiente tarea: DATA-007 - Crear modelos, relaciones, factories y seeders demo
 
 ## Plan actual
 
-1. Crear migracion de plantillas, items, checklist por vuelo e items ejecutados. Hecho.
-2. Usar estados de checklist como strings casteables a enum. Hecho.
-3. Guardar snapshots de items ejecutados sin inventar contenido tecnico. Hecho.
-4. Agregar pruebas de esquema y defaults. Hecho.
-5. Ejecutar pruebas, Pint y build. Hecho.
-6. Aplicar migracion local y commitear DATA-005. En curso.
+1. Crear migracion de programas/inscripciones/creditos de estudiante. Hecho.
+2. Crear libro de combustible y movimientos. Hecho.
+3. Crear reglas/eventos demo de mantenimiento sin frecuencias reales obligatorias. Hecho.
+4. Crear entradas financieras y alertas con decimales/enums base. Hecho.
+5. Agregar pruebas de esquema y defaults. Hecho.
+6. Ejecutar pruebas, Pint y build. Hecho.
+7. Aplicar migracion local y commitear DATA-006. En curso.
 
 ## Pruebas ejecutadas
 
@@ -55,6 +56,10 @@
 - `./vendor/bin/pint --test` - passed.
 - `npm run build` - passed.
 - `php artisan migrate` - checklist tables migrated.
+- `php artisan test` - 81 passed, 189 assertions.
+- `./vendor/bin/pint --test` - passed.
+- `npm run build` - passed.
+- `php artisan migrate` - derived module tables migrated.
 
 ## Commits
 
@@ -65,7 +70,8 @@
 - `0cd0975` - `feat(data): add catalog and fleet schema`
 - `e79a9bc` - `feat(data): add tariff and quote schema`
 - `efbd4c3` - `feat(data): add flight schema`
-- Pendiente de crear commit de DATA-005.
+- `2074bf3` - `feat(data): add checklist schema`
+- Pendiente de crear commit de DATA-006.
 
 ## Bloqueos
 

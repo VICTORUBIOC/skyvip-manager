@@ -89,6 +89,22 @@ El vuelo queda como entidad central de la operacion. `flight_parameters` mantien
 
 Los checklists ejecutados guardan snapshots de nombre, fase, version e items para preservar trazabilidad aunque cambie la plantilla.
 
+## Módulos derivados
+
+`DATA-006` crea las tablas:
+
+- `student_programs`
+- `student_enrollments`
+- `student_flight_credits`
+- `fuel_locations`
+- `fuel_movements`
+- `maintenance_rules`
+- `maintenance_events`
+- `flight_financial_entries`
+- `alerts`
+
+Los campos de mantenimiento y finanzas permiten datos demo/provisionales. Esta tarea no define frecuencias reales de mantenimiento, formulas de margen ni reglas tributarias.
+
 ## Seguridad
 
 No versionar `.env`. No exponer secretos ni datos reales sensibles.
