@@ -2,18 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: FLIGHT-003 - Implementar conflictos de aeronave, piloto e instructor
+- Ultima tarea completada: FLIGHT-004 - Implementar agenda diaria/semanal
 - Tarea actual: Ciclo 3 en progreso
-- Siguiente tarea: FLIGHT-004 - Implementar agenda diaria/semanal
+- Siguiente tarea: FLIGHT-005 - Implementar detalle integral del vuelo
 
 ## Plan actual
 
-1. Marcar FLIGHT-003 en progreso. Hecho.
-2. Crear servicio de deteccion de conflictos. Hecho.
-3. Integrar validacion en CreateFlight y UpdateFlight. Hecho.
-4. Probar conflictos de aeronave, piloto e instructor. Hecho.
+1. Marcar FLIGHT-004 en progreso. Hecho.
+2. Crear consulta de agenda diaria/semanal. Hecho.
+3. Reemplazar shell generico de Vuelos por tablero de agenda. Hecho.
+4. Probar render y filtros. Hecho.
 5. Ejecutar pruebas, Pint y build. Hecho.
-6. Marcar FLIGHT-003 como DONE y promover FLIGHT-004. Hecho.
+6. Marcar FLIGHT-004 como DONE y promover FLIGHT-005. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -124,6 +124,10 @@
 - FLIGHT-003: `./vendor/bin/pint --test` - first attempt failed on import order; fixed.
 - FLIGHT-003: `./vendor/bin/pint --test` - passed.
 - FLIGHT-003: `npm run build` - passed.
+- FLIGHT-004: `php artisan test tests/Feature/Filament/FlightBoardTest.php` - 2 passed, 5 assertions.
+- FLIGHT-004: `php artisan test` - 113 passed, 387 assertions.
+- FLIGHT-004: `./vendor/bin/pint --test` - passed.
+- FLIGHT-004: `npm run build` - passed.
 
 ## Commits
 
@@ -148,6 +152,7 @@
 - `feat(flights): add flight create and update actions` - FLIGHT-001.
 - `feat(flights): add flight status workflow` - FLIGHT-002.
 - `feat(flights): prevent scheduling conflicts` - FLIGHT-003.
+- `feat(flights): add flight agenda board` - FLIGHT-004.
 
 ## Bloqueos
 

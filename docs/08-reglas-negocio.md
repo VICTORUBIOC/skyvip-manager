@@ -50,6 +50,8 @@ Los pasos `operationally_closed` y `administratively_closed` quedan reservados p
 `FLIGHT-003` valida solapamientos en `FlightConflictDetector` antes de crear o editar vuelos.
 Se bloquean conflictos por aeronave, piloto e instructor en vuelos no cancelados ni administrativamente cerrados.
 
+`FLIGHT-004` muestra agenda diaria/semanal sin introducir nuevas reglas de programacion. La consulta filtra por salida programada.
+
 ## Cierre
 
 El cierre de vuelo no puede duplicar:

@@ -1,0 +1,75 @@
+<?php
+
+use App\Enums\Access\RoleName;
+use App\Filament\Pages\FlightBoard;
+use App\Models\Aircraft;
+use App\Models\Customer;
+use App\Models\Flight;
+use App\Models\FlightType;
+use App\Models\Route;
+use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Livewire\Livewire;
+
+test('flight board renders daily agenda for authorized users', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $user = User::factory()->create();
+    $user->assignRole(RoleName::Operations->value);
+
+    [$customer, $aircraft, $route, $flightType] = flightBoardFixture();
+
+    Flight::factory()->create([
+        'customer_id' => $customer->id,
+        'aircraft_id' => $aircraft->id,
+        'route_id' => $route->id,
+        'flight_type_id' => $flightType->id,
+        'scheduled_departure_at' => '2026-08-15 14:00:00',
+        'scheduled_arrival_at' => '2026-08-15 15:00:00',
+    ]);
+
+    Livewire::actingAs($user)
+        ->test(FlightBoard::class)
+        ->set('selectedDate', '2026-08-15')
+        ->assertSee($aircraft->registration)
+        ->assertSee($customer->name)
+        ->assertSee($route->name);
+});
+
+test('flight board can switch to weekly agenda', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $user = User::factory()->create();
+    $user->assignRole(RoleName::Operations->value);
+
+    [$customer, $aircraft, $route, $flightType] = flightBoardFixture();
+
+    Flight::factory()->create([
+        'customer_id' => $customer->id,
+        'aircraft_id' => $aircraft->id,
+        'route_id' => $route->id,
+        'flight_type_id' => $flightType->id,
+        'scheduled_departure_at' => '2026-08-16 14:00:00',
+        'scheduled_arrival_at' => '2026-08-16 15:00:00',
+    ]);
+
+    Livewire::actingAs($user)
+        ->test(FlightBoard::class)
+        ->set('selectedDate', '2026-08-15')
+        ->call('setViewMode', 'week')
+        ->assertSet('viewMode', 'week')
+        ->assertSee($aircraft->registration);
+});
+
+/**
+ * @return array{0: Customer, 1: Aircraft, 2: Route, 3: FlightType}
+ */
+function flightBoardFixture(): array
+{
+    return [
+        Customer::factory()->create(),
+        Aircraft::factory()->create(),
+        Route::factory()->create(),
+        FlightType::factory()->create(),
+    ];
+}

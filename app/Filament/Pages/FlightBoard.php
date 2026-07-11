@@ -6,8 +6,11 @@ use App\Enums\Access\PermissionName;
 use App\Enums\Flights\FlightStatus;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\Flight;
+use App\Services\Scheduling\FlightAgendaQuery;
 use BackedEnum;
+use Carbon\CarbonImmutable;
 use Filament\Pages\Page;
+use Illuminate\Support\Collection;
 use UnitEnum;
 
 class FlightBoard extends Page
@@ -22,7 +25,16 @@ class FlightBoard extends Page
 
     protected static ?int $navigationSort = 20;
 
-    protected string $view = 'filament.pages.section-shell';
+    public string $viewMode = 'day';
+
+    public string $selectedDate = '';
+
+    protected string $view = 'filament.pages.flight-board';
+
+    public function mount(): void
+    {
+        $this->selectedDate = CarbonImmutable::now('America/Guayaquil')->toDateString();
+    }
 
     protected static function requiredPermission(): string
     {
@@ -44,5 +56,25 @@ class FlightBoard extends Page
             ['label' => 'En operacion', 'value' => Flight::where('status', FlightStatus::InProgress->value)->count()],
             ['label' => 'Cerrados', 'value' => Flight::where('status', FlightStatus::AdministrativelyClosed->value)->count()],
         ];
+    }
+
+    public function setViewMode(string $mode): void
+    {
+        if (in_array($mode, ['day', 'week'], true)) {
+            $this->viewMode = $mode;
+        }
+    }
+
+    /**
+     * @return Collection<int, Flight>
+     */
+    public function agendaFlights(): Collection
+    {
+        $date = CarbonImmutable::parse($this->selectedDate, 'America/Guayaquil');
+        $query = app(FlightAgendaQuery::class);
+
+        return $this->viewMode === 'week'
+            ? $query->forWeek($date)
+            : $query->forDay($date);
     }
 }
