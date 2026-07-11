@@ -78,6 +78,7 @@ Cuando una regla real falte, usar una configuración provisional claramente marc
 ## Checklist
 
 `CHECK-001` crea plantillas desde `CreateChecklistTemplate` con items ordenados. Las plantillas demo deben marcarse como ficticias y no contener parametros tecnicos reales.
+`CHECK-002` genera checklists por vuelo desde `GenerateFlightChecklist`, copiando snapshots de plantilla e items. La generacion es idempotente por vuelo y plantilla.
 
 ## Vocabulario base
 
