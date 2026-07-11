@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\Access\PermissionName;
+use App\Enums\Alerts\AlertStatus;
 use App\Enums\Flights\FlightStatus;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\Aircraft;
@@ -43,7 +44,7 @@ class OperationsDashboard extends Page
     {
         return [
             ['label' => 'Vuelos programados', 'value' => Flight::where('status', FlightStatus::Scheduled->value)->count()],
-            ['label' => 'Alertas abiertas', 'value' => Alert::where('status', 'open')->count()],
+            ['label' => 'Alertas abiertas', 'value' => Alert::where('status', AlertStatus::Open->value)->count()],
             ['label' => 'Aeronaves activas', 'value' => Aircraft::where('is_active', true)->count()],
         ];
     }

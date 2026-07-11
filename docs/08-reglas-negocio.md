@@ -101,6 +101,10 @@ Cuando una regla real falte, usar una configuración provisional claramente marc
 `FIN-001` registra costos directos al cierre administrativo mediante `RecordDirectFlightCosts`. Usa valores demo configurables para combustible y reserva de mantenimiento por hora Flight; no define costos reales ni rentabilidad final. Las entradas son idempotentes por vuelo, categoria y fuente.
 `FIN-002` calcula margen directo provisional mediante `CalculateDirectFlightMargin` solo cuando existe ingreso de cotizacion. El calculo demo es ingreso menos costos directos registrados; no representa rentabilidad final, impuestos ni reglas contables definitivas.
 
+## Alertas
+
+`ALERT-001` genera alertas operativas al cierre operacional mediante `GenerateOperationalAlertsForFlight`. Las fuentes iniciales son consumo de combustible sobre umbral demo configurable y eventos de mantenimiento vinculados al vuelo. Las alertas se reintentan por `source` sin duplicarse.
+
 ## Checklist
 
 `CHECK-001` crea plantillas desde `CreateChecklistTemplate` con items ordenados. Las plantillas demo deben marcarse como ficticias y no contener parametros tecnicos reales.

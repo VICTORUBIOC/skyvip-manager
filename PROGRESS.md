@@ -2,19 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: FIN-002 - Calcular margen directo
-- Tarea actual: ALERT-001 - Generar alertas operativas
-- Siguiente tarea: DASH-001 - Panel principal por rol
+- Ultima tarea completada: ALERT-001 - Generar alertas operativas
+- Tarea actual: DASH-001 - Dashboard Operaciones
+- Siguiente tarea: DASH-002 - Dashboard Gerencia
 
 ## Plan actual
 
-1. Marcar ALERT-001 en progreso.
-2. Revisar severidades y datos existentes de alertas.
-3. Crear Action idempotente para generar alertas operativas desde mantenimiento y combustible.
-4. Integrar alertas al cierre operacional.
-5. Cubrir idempotencia, severidad y ausencia de condiciones con pruebas.
+1. Marcar DASH-001 en progreso.
+2. Revisar docs/03-ui.md y docs/10-kpis.md para KPIs operativos.
+3. Reemplazar/ajustar dashboard de Operaciones con KPIs reales existentes.
+4. Mantener permisos y responsive mobile-first.
+5. Cubrir visibilidad y datos del dashboard con pruebas.
 6. Ejecutar pruebas, Pint y build.
-7. Marcar ALERT-001 como DONE y promover DASH-001.
+7. Marcar DASH-001 como DONE y promover DASH-002.
 
 ## Pruebas ejecutadas
 
@@ -247,6 +247,14 @@
 - FIN-002: `php artisan test` - 167 passed, 631 assertions.
 - FIN-002: `./vendor/bin/pint --test` - passed.
 - FIN-002: `npm run build` - passed.
+- ALERT-001: `php artisan migrate` - `2026_07_11_222300_add_source_to_alerts_table` migrated.
+- ALERT-001: `php artisan test tests/Feature/Alerts/OperationalAlertGenerationTest.php` - 2 passed, 7 assertions.
+- ALERT-001: `php artisan test tests/Feature/Flights/OperationalClosureTest.php tests/Feature/Flights/ClosureIdempotencyRollbackTest.php tests/Feature/Filament/PanelNavigationTest.php` - 12 passed, 35 assertions.
+- ALERT-001: `php artisan test tests/Feature/Database/DerivedModulesSchemaTest.php tests/Feature/Seeders/DemoDataSeederTest.php` - 13 passed, 41 assertions.
+- ALERT-001: `php artisan test` - 169 passed, 638 assertions.
+- ALERT-001: `./vendor/bin/pint --test` - passed.
+- ALERT-001: `npm run build` - passed.
+- ALERT-001: `php artisan migrate:status` - all migrations ran through `2026_07_11_222300_add_source_to_alerts_table`.
 
 ## Commits
 
@@ -292,6 +300,7 @@
 - `feat(maintenance): generate maintenance events on closure` - MAINT-002.
 - `feat(finance): record direct flight costs` - FIN-001.
 - `feat(finance): calculate direct flight margin` - FIN-002.
+- `feat(alerts): generate operational alerts on closure` - ALERT-001.
 
 ## Bloqueos
 

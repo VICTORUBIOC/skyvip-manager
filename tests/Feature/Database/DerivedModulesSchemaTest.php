@@ -102,6 +102,7 @@ test('derived module tables exist with expected columns', function (string $tabl
             'title',
             'message',
             'status',
+            'source',
             'flight_id',
             'aircraft_id',
             'assigned_to_user_id',

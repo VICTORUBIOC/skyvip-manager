@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\Alerts\AlertSeverity;
+use App\Enums\Alerts\AlertStatus;
 use App\Enums\Flights\FlightStatus;
 use App\Enums\Quotes\QuoteStatus;
 use App\Models\Aircraft;
@@ -264,7 +265,7 @@ class DemoDataSeeder extends Seeder
             [
                 'severity' => AlertSeverity::Warning->value,
                 'message' => 'Alerta ficticia para dashboard demo.',
-                'status' => 'open',
+                'status' => AlertStatus::Open->value,
                 'aircraft_id' => $hcCai->id,
             ],
         );
@@ -274,7 +275,7 @@ class DemoDataSeeder extends Seeder
             [
                 'severity' => AlertSeverity::Info->value,
                 'message' => 'Recordatorio ficticio sin frecuencia real.',
-                'status' => 'open',
+                'status' => AlertStatus::Open->value,
             ],
         );
 

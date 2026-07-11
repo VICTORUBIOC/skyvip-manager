@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\Alerts\AlertSeverity;
+use App\Enums\Alerts\AlertStatus;
 use App\Models\Alert;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -22,7 +23,7 @@ class AlertFactory extends Factory
             'severity' => AlertSeverity::Info->value,
             'title' => fake()->sentence(3),
             'message' => fake()->sentence(),
-            'status' => 'open',
+            'status' => AlertStatus::Open->value,
         ];
     }
 }

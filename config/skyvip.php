@@ -50,4 +50,9 @@ return [
             'maintenance_reserve_per_flight_hour_usd' => '40.00',
         ],
     ],
+
+    'alerts' => [
+        'provisional' => true,
+        'fuel_consumption_warning_quantity' => '0.00',
+    ],
 ];

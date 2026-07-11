@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Enums\Access\PermissionName;
 use App\Enums\Alerts\AlertSeverity;
+use App\Enums\Alerts\AlertStatus;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\Alert;
 use BackedEnum;
@@ -40,7 +41,7 @@ class AlertsHub extends Page
     public function summaryItems(): array
     {
         return [
-            ['label' => 'Abiertas', 'value' => Alert::where('status', 'open')->count()],
+            ['label' => 'Abiertas', 'value' => Alert::where('status', AlertStatus::Open->value)->count()],
             ['label' => 'Criticas', 'value' => Alert::where('severity', AlertSeverity::Critical->value)->count()],
         ];
     }

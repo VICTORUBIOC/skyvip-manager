@@ -299,7 +299,7 @@ Para demo usar una plantilla ficticia resumida. No inventar parámetros técnico
 | MAINT-002 | DONE | MAINT-001 | Calcular próximos mantenimientos y bloqueos demo |
 | FIN-001 | DONE | CLOSE-004 | Registrar costos directos |
 | FIN-002 | DONE | FIN-001 | Calcular margen directo |
-| ALERT-001 | READY | MAINT-002, FUEL-002 | Generar alertas operativas |
+| ALERT-001 | DONE | MAINT-002, FUEL-002 | Generar alertas operativas |
 
 ### Pendientes funcionales
 
@@ -317,7 +317,7 @@ No bloquear la demo; usar configuración claramente provisional y datos ficticio
 
 | ID | Estado | Dependencias | Tarea |
 |---|---|---|---|
-| DASH-001 | PENDING | FIN-002, ALERT-001, UI-002 | Dashboard Operaciones |
+| DASH-001 | READY | FIN-002, ALERT-001, UI-002 | Dashboard Operaciones |
 | DASH-002 | PENDING | DASH-001 | Dashboard Gerencia |
 | DASH-003 | PENDING | STUDENT-001 | Dashboard Piloto/Instructor |
 | DASH-004 | PENDING | MAINT-002 | Dashboard Mantenimiento |

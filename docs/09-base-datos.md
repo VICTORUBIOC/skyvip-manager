@@ -137,6 +137,8 @@ Los campos de mantenimiento y finanzas permiten datos demo/provisionales. Esta t
 `FIN-001` agrega `flight_financial_entries.source` y una restriccion unica por `flight_id`, `category` y `source`. Los costos directos derivados del cierre administrativo se reintentan sin duplicar combustible ni reserva demo de mantenimiento.
 `FIN-002` reutiliza `flight_financial_entries` para ingreso demo desde cotizacion y margen directo provisional. La categoria `direct_margin` queda separada de `revenue`, `direct_cost` y `adjustment`.
 
+`ALERT-001` agrega `alerts.source` como identificador unico de alertas derivadas. Las alertas demo existentes pueden conservar `source` nulo; las generadas por cierre usan fuentes dinamicas para combustible y eventos de mantenimiento.
+
 ## Datos demo
 
 `DATA-007` agrega modelos, relaciones, factories principales y seeders ficticios. El seeder demo incluye:

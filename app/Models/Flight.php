@@ -89,4 +89,14 @@ class Flight extends Model
     {
         return $this->hasMany(FlightFinancialEntry::class);
     }
+
+    public function maintenanceEvents()
+    {
+        return $this->hasMany(MaintenanceEvent::class);
+    }
+
+    public function alerts()
+    {
+        return $this->hasMany(Alert::class);
+    }
 }
