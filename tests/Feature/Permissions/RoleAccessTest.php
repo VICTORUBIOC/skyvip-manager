@@ -29,9 +29,17 @@ test('operational navigation permissions are assigned by role', function () {
     $maintenance->assignRole(RoleName::Maintenance->value);
 
     expect($pilot->can(PermissionName::ViewFlights->value))->toBeTrue();
+    expect($pilot->can(PermissionName::CreateQuotes->value))->toBeFalse();
     expect($pilot->can(PermissionName::ViewMaintenance->value))->toBeFalse();
     expect($maintenance->can(PermissionName::ViewMaintenance->value))->toBeTrue();
     expect($maintenance->can(PermissionName::ViewQuotes->value))->toBeFalse();
+
+    $operations = User::factory()->create();
+    $operations->assignRole(RoleName::Operations->value);
+
+    expect($operations->can(PermissionName::ViewQuotes->value))->toBeTrue();
+    expect($operations->can(PermissionName::CreateQuotes->value))->toBeTrue();
+    expect($operations->can(PermissionName::UpdateQuotes->value))->toBeTrue();
 });
 
 test('demo user victor rubio is seeded as administrator', function () {

@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Actions\Quotes;
+
+use App\Actions\Quotes\Concerns\WritesQuoteCharges;
+use App\Enums\Quotes\QuoteStatus;
+use App\Models\Quote;
+use App\Models\User;
+use App\Services\Pricing\QuotePricingService;
+use App\ValueObjects\Quotes\QuoteData;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+
+class CreateQuote
+{
+    use WritesQuoteCharges;
+
+    public function __construct(private readonly QuotePricingService $pricing) {}
+
+    public function handle(User $actor, QuoteData $data): Quote
+    {
+        Gate::forUser($actor)->authorize('create', Quote::class);
+
+        return DB::transaction(function () use ($data): Quote {
+            $price = $this->pricing->calculate($data->pricingInput());
+
+            $quote = Quote::query()->create([
+                ...$price->quoteAttributes(),
+                'customer_id' => $data->customerId,
+                'flight_type_id' => $data->flightTypeId,
+                'status' => QuoteStatus::Draft,
+                'expires_at' => $data->expiresAt,
+                'notes' => $data->notes,
+            ]);
+
+            $this->createQuoteCharges($quote, $price);
+
+            return $quote->refresh()->load(['charges']);
+        });
+    }
+}

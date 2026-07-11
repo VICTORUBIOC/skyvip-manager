@@ -70,6 +70,8 @@ Las cotizaciones guardan campos separados para base, descuento, IVA/impuesto, re
 
 `QUOTE-001` usa esos campos desde un resultado de pricing tipado. El snapshot guarda tarifa, tiempo, forma de pago, descuento, IVA, recargos y una marca provisional. Las formas de pago, fuente de minutos facturables e IVA inicial se configuran en `config/skyvip.php`.
 
+`QUOTE-002` persiste cotizaciones y sus `quote_charges` desde Actions. Al editar un borrador, los cargos se reemplazan por el resultado recalculado para evitar totales y snapshots divergentes.
+
 ## Vuelos y parámetros
 
 `DATA-004` crea las tablas:

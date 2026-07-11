@@ -1,0 +1,45 @@
+<?php
+
+namespace App\ValueObjects\Quotes;
+
+use App\ValueObjects\Pricing\QuotePricingInput;
+use Carbon\CarbonInterface;
+
+final readonly class QuoteData
+{
+    /**
+     * @param  list<string>|null  $surchargeCodes
+     */
+    public function __construct(
+        public int $customerId,
+        public int $aircraftId,
+        public int $routeId,
+        public ?int $flightTypeId = null,
+        public ?int $flightMinutes = null,
+        public ?int $hobbsMinutes = null,
+        public ?int $tariffVersionId = null,
+        public string $paymentMethod = 'transfer',
+        public string $discountAmount = '0.00',
+        public ?string $taxPercentage = null,
+        public ?array $surchargeCodes = null,
+        public ?CarbonInterface $effectiveAt = null,
+        public ?CarbonInterface $expiresAt = null,
+        public ?string $notes = null,
+    ) {}
+
+    public function pricingInput(): QuotePricingInput
+    {
+        return new QuotePricingInput(
+            aircraftId: $this->aircraftId,
+            routeId: $this->routeId,
+            flightMinutes: $this->flightMinutes,
+            hobbsMinutes: $this->hobbsMinutes,
+            tariffVersionId: $this->tariffVersionId,
+            paymentMethod: $this->paymentMethod,
+            discountAmount: $this->discountAmount,
+            taxPercentage: $this->taxPercentage,
+            surchargeCodes: $this->surchargeCodes,
+            effectiveAt: $this->effectiveAt,
+        );
+    }
+}

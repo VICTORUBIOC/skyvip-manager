@@ -17,6 +17,10 @@
 El calculo usa tarifa horaria, estimado de ruta, tiempo facturable, descuento, recargos activos, forma de pago e IVA configurable.
 La configuracion vive en `config/skyvip.php` y queda marcada como demo/provisional; no define reglas finales tributarias, financieras ni comerciales.
 
+`QUOTE-002` crea y edita cotizaciones desde Actions transaccionales en `app/Actions/Quotes`.
+Las cotizaciones nuevas quedan en estado `draft`, la edicion recalcula snapshot/cargos y solo se permite mientras la cotizacion este en borrador.
+Los cambios de estado, aprobacion e historial quedan para `QUOTE-003`.
+
 ## Vuelos
 
 - Controlar conflictos de aeronave, piloto e instructor.

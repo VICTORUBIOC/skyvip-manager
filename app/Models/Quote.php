@@ -33,6 +33,26 @@ class Quote extends Model
         return $this->belongsTo(Customer::class);
     }
 
+    public function tariffVersion()
+    {
+        return $this->belongsTo(TariffVersion::class);
+    }
+
+    public function aircraft()
+    {
+        return $this->belongsTo(Aircraft::class);
+    }
+
+    public function route()
+    {
+        return $this->belongsTo(Route::class);
+    }
+
+    public function flightType()
+    {
+        return $this->belongsTo(FlightType::class);
+    }
+
     public function charges()
     {
         return $this->hasMany(QuoteCharge::class);

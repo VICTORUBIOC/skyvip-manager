@@ -2,19 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: QUOTE-001 - Implementar servicio de cálculo tarifario
+- Ultima tarea completada: QUOTE-002 - Implementar creación y edición
 - Tarea actual: Ciclo 2 en progreso
-- Siguiente tarea: QUOTE-002 - Implementar creación y edición
+- Siguiente tarea: QUOTE-003 - Implementar estados, aprobación e historial
 
 ## Plan actual
 
-1. Auditar Ciclo 1 y puertas de calidad. Hecho.
-2. Ignorar configuracion local `.codex/` en commit separado. Hecho.
-3. Crear configuracion provisional de pricing. Hecho.
-4. Implementar servicio de calculo tarifario con snapshot. Hecho.
-5. Agregar pruebas de pricing. Hecho.
+1. Marcar QUOTE-002 en progreso. Hecho.
+2. Agregar permisos granulares de creacion/edicion de cotizaciones. Hecho.
+3. Crear Actions de creacion y edicion con transacciones. Hecho.
+4. Recalcular snapshot y cargos desde `QuotePricingService`. Hecho.
+5. Probar creacion, edicion y bloqueo de edicion no borrador. Hecho.
 6. Ejecutar pruebas, Pint y build. Hecho.
-7. Marcar QUOTE-001 como DONE y promover QUOTE-002. Hecho.
+7. Marcar QUOTE-002 como DONE y promover QUOTE-003. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -84,6 +84,12 @@
 - QUOTE-001: `php artisan test` - 92 passed, 278 assertions.
 - QUOTE-001: `./vendor/bin/pint --test` - passed.
 - QUOTE-001: `npm run build` - passed.
+- QUOTE-002: `php artisan test tests/Feature/Quotes/QuoteActionsTest.php` - 3 passed, 22 assertions.
+- QUOTE-002: `php artisan test tests/Feature/Permissions/RoleAccessTest.php` - 6 passed, 33 assertions.
+- QUOTE-002: `php artisan test` - 95 passed, 306 assertions.
+- QUOTE-002: `./vendor/bin/pint --test` - passed.
+- QUOTE-002: `npm run build` - passed.
+- QUOTE-002: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
 
 ## Commits
 
@@ -101,6 +107,7 @@
 - `feat(ui): add role based panel shell` - UI-002.
 - `b0d2db8` - `chore(repo): ignore local codex config`.
 - `feat(quotes): add pricing calculation service` - QUOTE-001.
+- `feat(quotes): add quote create and update actions` - QUOTE-002.
 
 ## Bloqueos
 

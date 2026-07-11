@@ -1,0 +1,158 @@
+<?php
+
+use App\Actions\Quotes\CreateQuote;
+use App\Actions\Quotes\UpdateQuote;
+use App\Enums\Access\RoleName;
+use App\Enums\Quotes\QuoteStatus;
+use App\Models\Aircraft;
+use App\Models\AircraftHourlyRate;
+use App\Models\AircraftRouteEstimate;
+use App\Models\Customer;
+use App\Models\FlightType;
+use App\Models\Route;
+use App\Models\TariffSurcharge;
+use App\Models\TariffVersion;
+use App\Models\User;
+use App\ValueObjects\Quotes\QuoteData;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Auth\Access\AuthorizationException;
+
+test('authorized users can create draft quotes with pricing snapshot and charges', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $actor = User::factory()->create();
+    $actor->assignRole(RoleName::Operations->value);
+
+    [$customer, $aircraft, $route, $flightType] = quoteActionFixture();
+
+    $quote = app(CreateQuote::class)->handle($actor, new QuoteData(
+        customerId: $customer->id,
+        aircraftId: $aircraft->id,
+        routeId: $route->id,
+        flightTypeId: $flightType->id,
+        discountAmount: '5.00',
+        taxPercentage: '10.000',
+        notes: 'Cotizacion demo inicial.',
+    ));
+
+    expect($quote->status)->toBe(QuoteStatus::Draft);
+    expect($quote->base_amount)->toBe('100.00');
+    expect($quote->discount_amount)->toBe('5.00');
+    expect($quote->surcharge_amount)->toBe('12.00');
+    expect($quote->tax_amount)->toBe('10.70');
+    expect($quote->total_amount)->toBe('117.70');
+    expect($quote->pricing_snapshot)->toHaveKeys(['rate', 'time', 'payment_method', 'tax', 'surcharges']);
+    expect($quote->charges)->toHaveCount(1);
+
+    $this->assertDatabaseHas('quote_charges', [
+        'quote_id' => $quote->id,
+        'code' => 'OPS-DEMO',
+        'amount' => '12.00',
+    ]);
+});
+
+test('authorized users can update draft quotes and replace recalculated charges', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $actor = User::factory()->create();
+    $actor->assignRole(RoleName::Operations->value);
+
+    [$customer, $aircraft, $route, $flightType] = quoteActionFixture();
+
+    $quote = app(CreateQuote::class)->handle($actor, new QuoteData(
+        customerId: $customer->id,
+        aircraftId: $aircraft->id,
+        routeId: $route->id,
+        flightTypeId: $flightType->id,
+    ));
+
+    expect($quote->charges)->toHaveCount(1);
+
+    $updated = app(UpdateQuote::class)->handle($actor, $quote, new QuoteData(
+        customerId: $customer->id,
+        aircraftId: $aircraft->id,
+        routeId: $route->id,
+        flightTypeId: $flightType->id,
+        flightMinutes: 30,
+        hobbsMinutes: 36,
+        surchargeCodes: [],
+        notes: 'Cotizacion demo ajustada.',
+    ));
+
+    expect($updated->quoted_flight_minutes)->toBe(30);
+    expect($updated->quoted_hobbs_minutes)->toBe(36);
+    expect($updated->base_amount)->toBe('50.00');
+    expect($updated->surcharge_amount)->toBe('0.00');
+    expect($updated->total_amount)->toBe('50.00');
+    expect($updated->charges)->toHaveCount(0);
+    expect($updated->notes)->toBe('Cotizacion demo ajustada.');
+});
+
+test('approved quotes cannot be edited by quote update action', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $actor = User::factory()->create();
+    $actor->assignRole(RoleName::Operations->value);
+
+    [$customer, $aircraft, $route, $flightType] = quoteActionFixture();
+
+    $quote = app(CreateQuote::class)->handle($actor, new QuoteData(
+        customerId: $customer->id,
+        aircraftId: $aircraft->id,
+        routeId: $route->id,
+        flightTypeId: $flightType->id,
+    ));
+
+    $quote->forceFill(['status' => QuoteStatus::Approved])->save();
+
+    app(UpdateQuote::class)->handle($actor, $quote->refresh(), new QuoteData(
+        customerId: $customer->id,
+        aircraftId: $aircraft->id,
+        routeId: $route->id,
+        flightTypeId: $flightType->id,
+    ));
+})->throws(AuthorizationException::class);
+
+/**
+ * @return array{0: Customer, 1: Aircraft, 2: Route, 3: FlightType}
+ */
+function quoteActionFixture(): array
+{
+    $customer = Customer::factory()->create();
+    $aircraft = Aircraft::factory()->create();
+    $route = Route::factory()->create();
+    $flightType = FlightType::factory()->create();
+    $tariff = TariffVersion::query()->create([
+        'name' => 'Tarifario actions provisional',
+        'starts_on' => now()->subDay()->toDateString(),
+        'currency' => 'USD',
+        'is_active' => true,
+        'notes' => 'Tarifario ficticio para pruebas.',
+    ]);
+
+    AircraftHourlyRate::query()->create([
+        'tariff_version_id' => $tariff->id,
+        'aircraft_id' => $aircraft->id,
+        'hourly_rate' => '100.00',
+        'minimum_hours' => '0.00',
+        'currency' => 'USD',
+    ]);
+
+    AircraftRouteEstimate::query()->create([
+        'tariff_version_id' => $tariff->id,
+        'aircraft_id' => $aircraft->id,
+        'route_id' => $route->id,
+        'estimated_flight_minutes' => 60,
+        'estimated_hobbs_minutes' => 72,
+    ]);
+
+    TariffSurcharge::query()->create([
+        'tariff_version_id' => $tariff->id,
+        'code' => 'OPS-DEMO',
+        'name' => 'Recargo operacional demo',
+        'amount' => '12.00',
+        'is_active' => true,
+    ]);
+
+    return [$customer, $aircraft, $route, $flightType];
+}

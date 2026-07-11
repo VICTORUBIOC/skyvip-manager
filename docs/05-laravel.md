@@ -53,6 +53,8 @@ Permisos base:
 - `operations.view`
 - `flights.view`
 - `quotes.view`
+- `quotes.create`
+- `quotes.update`
 - `students.view`
 - `maintenance.view`
 - `alerts.view`
@@ -62,6 +64,8 @@ Permisos base:
 - `users.delete`
 
 El acceso al panel Filament requiere `admin.panel.access`. El usuario demo ficticio es `Victor Rubio` con correo `victor.rubio@skyvip.test` y rol `Administrador`.
+
+`QUOTE-002` agrega `QuotePolicy` y permisos granulares para crear y editar cotizaciones. Administrador recibe todos los permisos; Gerencia y Operaciones pueden crear/editar cotizaciones; Piloto, Instructor y Mantenimiento no reciben permisos de escritura sobre cotizaciones.
 
 ## Migraciones
 

@@ -27,6 +27,8 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::ViewOperations->value,
             PermissionName::ViewFlights->value,
             PermissionName::ViewQuotes->value,
+            PermissionName::CreateQuotes->value,
+            PermissionName::UpdateQuotes->value,
             PermissionName::ViewAlerts->value,
             PermissionName::ViewUsers->value,
         ]);
@@ -35,6 +37,8 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::ViewOperations->value,
             PermissionName::ViewFlights->value,
             PermissionName::ViewQuotes->value,
+            PermissionName::CreateQuotes->value,
+            PermissionName::UpdateQuotes->value,
             PermissionName::ViewAlerts->value,
             PermissionName::ViewUsers->value,
         ]);
