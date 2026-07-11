@@ -211,7 +211,7 @@ Datos ficticios mínimos:
 | QUOTE-002 | DONE | QUOTE-001 | Implementar creación y edición |
 | QUOTE-003 | DONE | QUOTE-002 | Implementar estados, aprobación e historial |
 | QUOTE-004 | DONE | QUOTE-003 | Convertir cotización a vuelo |
-| QUOTE-005 | READY | QUOTE-004 | Crear pantallas y pruebas de flujo |
+| QUOTE-005 | DONE | QUOTE-004 | Crear pantallas y pruebas de flujo |
 
 ### QUOTE-001 — Pricing
 
@@ -244,7 +244,7 @@ Reglas:
 
 | ID | Estado | Dependencias | Tarea |
 |---|---|---|---|
-| FLIGHT-001 | PENDING | QUOTE-004 | Implementar creación y edición de vuelo |
+| FLIGHT-001 | READY | QUOTE-004 | Implementar creación y edición de vuelo |
 | FLIGHT-002 | PENDING | FLIGHT-001 | Implementar estados e historial |
 | FLIGHT-003 | PENDING | FLIGHT-002 | Implementar conflictos de aeronave, piloto e instructor |
 | FLIGHT-004 | PENDING | FLIGHT-003 | Implementar agenda diaria/semanal |

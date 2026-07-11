@@ -2,19 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: QUOTE-004 - Convertir cotización a vuelo
-- Tarea actual: Ciclo 2 en progreso
-- Siguiente tarea: QUOTE-005 - Crear pantallas y pruebas de flujo
+- Ultima tarea completada: QUOTE-005 - Crear pantallas y pruebas de flujo
+- Tarea actual: Ciclo 2 terminado
+- Siguiente tarea: FLIGHT-001 - Implementar creación y edición de vuelo
 
 ## Plan actual
 
-1. Marcar QUOTE-004 en progreso. Hecho.
-2. Agregar permiso granular de conversion. Hecho.
-3. Crear Action transaccional e idempotente de conversion. Hecho.
-4. Crear vuelo programado e historiales de cotizacion/vuelo. Hecho.
-5. Probar conversion, idempotencia y bloqueo de no aprobadas. Hecho.
-6. Ejecutar pruebas, Pint y build. Hecho.
-7. Marcar QUOTE-004 como DONE y promover QUOTE-005. Hecho.
+1. Marcar QUOTE-005 en progreso. Hecho.
+2. Crear pantalla operacional de cotizaciones. Hecho.
+3. Conectar formulario y acciones a Actions existentes. Hecho.
+4. Agregar pruebas Livewire/Filament del flujo. Hecho.
+5. Ejecutar pruebas, Pint y build. Hecho.
+6. Marcar QUOTE-005 como DONE y promover FLIGHT-001. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -104,6 +103,10 @@
 - QUOTE-004: `./vendor/bin/pint --test` - passed.
 - QUOTE-004: `npm run build` - passed.
 - QUOTE-004: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
+- QUOTE-005: `php artisan test tests/Feature/Filament/QuotesHubTest.php` - 2 passed, 10 assertions.
+- QUOTE-005: `php artisan test` - 102 passed, 352 assertions.
+- QUOTE-005: `./vendor/bin/pint --test` - passed.
+- QUOTE-005: `npm run build` - passed.
 
 ## Commits
 
@@ -124,6 +127,7 @@
 - `feat(quotes): add quote create and update actions` - QUOTE-002.
 - `feat(quotes): add quote approval workflow` - QUOTE-003.
 - `feat(quotes): convert approved quotes to flights` - QUOTE-004.
+- `feat(quotes): add operational quote flow screen` - QUOTE-005.
 
 ## Bloqueos
 

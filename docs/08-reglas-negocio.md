@@ -31,6 +31,8 @@ La conversion es transaccional e idempotente: si la cotizacion ya esta convertid
 La tarea crea el vuelo en estado `scheduled`, escribe historial inicial del vuelo y marca la cotizacion como `converted`.
 Conflictos de agenda, piloto e instructor quedan para `FLIGHT-003`.
 
+`QUOTE-005` expone el flujo de cotizaciones en Filament sin mover reglas a la presentacion. La pantalla invoca Actions para crear, enviar, aprobar y convertir.
+
 ## Vuelos
 
 - Controlar conflictos de aeronave, piloto e instructor.
