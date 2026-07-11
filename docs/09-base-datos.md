@@ -92,6 +92,8 @@ El vuelo queda como entidad central de la operacion. `flight_parameters` mantien
 
 `FLIGHT-003` usa los indices existentes de `flights` por aeronave, piloto, instructor y salida programada para consultar solapamientos.
 
+`CLOSE-001` actualiza `flights.actual_departure_at`, `flights.actual_arrival_at` y hace upsert de `flight_parameters` por vuelo. Los campos `flight_minutes` y `hobbs_minutes` no se calculan en esta tarea.
+
 ## Checklist
 
 `DATA-005` crea las tablas:

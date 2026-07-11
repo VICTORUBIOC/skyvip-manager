@@ -2,18 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: CHECK-005 - Implementar UI responsive y pruebas
+- Ultima tarea completada: CLOSE-001 - Registrar parámetros reales
 - Tarea actual: Ciclo 5 en progreso
-- Siguiente tarea: CLOSE-001 - Registrar parámetros reales
+- Siguiente tarea: CLOSE-002 - Calcular Hobbs, Flight y consumo
 
 ## Plan actual
 
-1. Marcar CHECK-005 en progreso. Hecho.
-2. Integrar checklist táctil en detalle de vuelo. Hecho.
-3. Conectar acciones de iniciar, completar y bloquear con permisos. Hecho.
-4. Agregar pruebas de UI responsive y ejecución. Hecho.
+1. Marcar CLOSE-001 en progreso. Hecho.
+2. Crear Value Object y Action para registrar parametros reales sin calculos derivados. Hecho.
+3. Proteger el registro con permiso granular y Policy. Hecho.
+4. Cubrir upsert, validaciones de contadores y permisos con pruebas. Hecho.
 5. Ejecutar pruebas, Pint y build. Hecho.
-6. Marcar CHECK-005 como DONE y promover CLOSE-001. Hecho.
+6. Marcar CLOSE-001 como DONE y promover CLOSE-002. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -162,6 +162,12 @@
 - CHECK-005: `./vendor/bin/pint --test` - passed.
 - CHECK-005: `npm run build` - passed.
 - CHECK-005: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
+- CLOSE-001: `php artisan test tests/Feature/Flights/FlightParameterActionsTest.php` - 4 passed, 19 assertions.
+- CLOSE-001: `php artisan test tests/Feature/Permissions/RoleAccessTest.php` - 6 passed, 53 assertions.
+- CLOSE-001: `php artisan test` - 128 passed, 463 assertions.
+- CLOSE-001: `./vendor/bin/pint --test` - passed.
+- CLOSE-001: `npm run build` - passed.
+- CLOSE-001: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
 
 ## Commits
 
@@ -194,6 +200,7 @@
 - `feat(checklists): execute checklist items` - CHECK-003.
 - `feat(checklists): block critical checklist items` - CHECK-004.
 - `feat(checklists): add flight checklist interface` - CHECK-005.
+- `feat(flights): record actual flight parameters` - CLOSE-001.
 
 ## Bloqueos
 

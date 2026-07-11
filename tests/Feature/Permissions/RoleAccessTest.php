@@ -29,11 +29,13 @@ test('operational navigation permissions are assigned by role', function () {
     $maintenance->assignRole(RoleName::Maintenance->value);
 
     expect($pilot->can(PermissionName::ViewFlights->value))->toBeTrue();
+    expect($pilot->can(PermissionName::RecordFlightParameters->value))->toBeTrue();
     expect($pilot->can(PermissionName::ExecuteChecklists->value))->toBeTrue();
     expect($pilot->can(PermissionName::CreateQuotes->value))->toBeFalse();
     expect($pilot->can(PermissionName::ViewMaintenance->value))->toBeFalse();
     expect($maintenance->can(PermissionName::ViewMaintenance->value))->toBeTrue();
     expect($maintenance->can(PermissionName::ViewQuotes->value))->toBeFalse();
+    expect($maintenance->can(PermissionName::RecordFlightParameters->value))->toBeFalse();
     expect($maintenance->can(PermissionName::ExecuteChecklists->value))->toBeFalse();
 
     $operations = User::factory()->create();
@@ -43,6 +45,7 @@ test('operational navigation permissions are assigned by role', function () {
     expect($operations->can(PermissionName::CreateFlights->value))->toBeTrue();
     expect($operations->can(PermissionName::UpdateFlights->value))->toBeTrue();
     expect($operations->can(PermissionName::ChangeFlightStatus->value))->toBeTrue();
+    expect($operations->can(PermissionName::RecordFlightParameters->value))->toBeTrue();
     expect($operations->can(PermissionName::ExecuteChecklists->value))->toBeTrue();
     expect($operations->can(PermissionName::CreateQuotes->value))->toBeTrue();
     expect($operations->can(PermissionName::UpdateQuotes->value))->toBeTrue();

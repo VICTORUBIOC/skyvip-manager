@@ -70,6 +70,7 @@ El cierre de vuelo no puede duplicar:
 ## Parámetros
 
 Hobbs y Flight son contadores separados. Nunca se combinan en un único horómetro.
+`CLOSE-001` registra parametros reales desde `RecordFlightParameters`: salida/llegada real, Hobbs, Flight, combustible antes/despues y notas. No calcula minutos ni consumo; esos derivados quedan para `CLOSE-002`.
 
 ## Demo
 

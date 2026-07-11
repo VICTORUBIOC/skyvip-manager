@@ -47,4 +47,10 @@ class FlightPolicy
         return $user->can(PermissionName::ChangeFlightStatus->value)
             && $flight->status !== FlightStatus::AdministrativelyClosed;
     }
+
+    public function recordParameters(User $user, Flight $flight): bool
+    {
+        return $user->can(PermissionName::RecordFlightParameters->value)
+            && $this->view($user, $flight);
+    }
 }
