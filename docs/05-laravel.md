@@ -62,6 +62,7 @@ Permisos base:
 - `flights.operational-close`
 - `flights.administrative-close`
 - `checklists.execute`
+- `fuel.record-movements`
 - `quotes.view`
 - `quotes.create`
 - `quotes.update`
@@ -85,6 +86,7 @@ Administrador recibe todos los permisos; Gerencia puede crear, editar, cambiar e
 `FLIGHT-006` restringe el detalle y la agenda: Administrador, Gerencia y Operaciones ven todos los vuelos; Piloto e Instructor ven solo vuelos donde su registro `pilots.user_id` coincida como piloto o instructor.
 `CLOSE-003` agrega `flights.operational-close`; Gerencia y Operaciones pueden ejecutar el cierre operacional.
 `CLOSE-004` agrega `flights.administrative-close`; Gerencia puede ejecutar el cierre administrativo.
+`FUEL-001` agrega `fuel.record-movements`; Gerencia y Operaciones pueden registrar movimientos del libro de combustible.
 
 ## Migraciones
 

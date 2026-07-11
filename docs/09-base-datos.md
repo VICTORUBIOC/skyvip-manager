@@ -128,6 +128,8 @@ Los campos de mantenimiento y finanzas permiten datos demo/provisionales. Esta t
 
 `STUDENT-001` escribe `student_flight_credits` con restriccion unica por matricula y vuelo, y actualiza `student_enrollments.credited_flight_hours` de forma idempotente.
 
+`FUEL-001` escribe `fuel_movements` como libro de movimientos autorizado. La tabla conserva ubicacion, aeronave opcional, vuelo opcional, tipo, cantidad, costo unitario demo, moneda y fecha del movimiento.
+
 ## Datos demo
 
 `DATA-007` agrega modelos, relaciones, factories principales y seeders ficticios. El seeder demo incluye:

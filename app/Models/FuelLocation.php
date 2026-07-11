@@ -22,4 +22,9 @@ class FuelLocation extends Model
     {
         return $this->hasMany(FuelMovement::class);
     }
+
+    public function airport()
+    {
+        return $this->belongsTo(Airport::class);
+    }
 }

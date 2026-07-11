@@ -293,8 +293,8 @@ Para demo usar una plantilla ficticia resumida. No inventar parámetros técnico
 | ID | Estado | Dependencias | Tarea |
 |---|---|---|---|
 | STUDENT-001 | DONE | CLOSE-003 | Acreditar horas de estudiante |
-| FUEL-001 | READY | CLOSE-003 | Crear libro de combustible |
-| FUEL-002 | PENDING | FUEL-001 | Vincular abastecimiento con vuelo |
+| FUEL-001 | DONE | CLOSE-003 | Crear libro de combustible |
+| FUEL-002 | READY | FUEL-001 | Vincular abastecimiento con vuelo |
 | MAINT-001 | PENDING | CLOSE-003 | Actualizar contadores de aeronave |
 | MAINT-002 | PENDING | MAINT-001 | Calcular próximos mantenimientos y bloqueos demo |
 | FIN-001 | PENDING | CLOSE-004 | Registrar costos directos |

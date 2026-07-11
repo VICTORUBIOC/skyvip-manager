@@ -86,6 +86,10 @@ Cuando una regla real falte, usar una configuración provisional claramente marc
 
 `STUDENT-001` acredita horas de estudiante al cierre operacional mediante `CreditStudentFlightHours`. Solo aplica a vuelos de entrenamiento con estudiante y matricula activa. La conversion de minutos `Flight` a horas queda provisional y configurable en `config/skyvip.php`.
 
+## Combustible
+
+`FUEL-001` registra movimientos del libro de combustible desde `RecordFuelMovement`. Esta tarea no calcula inventario final ni vincula consumo de vuelo; `FUEL-002` se encarga de relacionar el vuelo con el movimiento derivado.
+
 ## Checklist
 
 `CHECK-001` crea plantillas desde `CreateChecklistTemplate` con items ordenados. Las plantillas demo deben marcarse como ficticias y no contener parametros tecnicos reales.

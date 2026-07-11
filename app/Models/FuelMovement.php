@@ -26,4 +26,14 @@ class FuelMovement extends Model
     {
         return $this->belongsTo(Flight::class);
     }
+
+    public function location()
+    {
+        return $this->belongsTo(FuelLocation::class, 'fuel_location_id');
+    }
+
+    public function aircraft()
+    {
+        return $this->belongsTo(Aircraft::class);
+    }
 }

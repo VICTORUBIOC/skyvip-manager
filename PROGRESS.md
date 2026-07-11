@@ -2,19 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: STUDENT-001 - Acreditar horas de estudiante
+- Ultima tarea completada: FUEL-001 - Crear libro de combustible
 - Tarea actual: Ciclo 6 en progreso
-- Siguiente tarea: FUEL-001 - Crear libro de combustible
+- Siguiente tarea: FUEL-002 - Vincular abastecimiento con vuelo
 
 ## Plan actual
 
-1. Marcar STUDENT-001 en progreso. Hecho.
-2. Crear Action idempotente para acreditar horas de estudiante. Hecho.
-3. Integrar acreditacion en cierre operacional. Hecho.
-4. Documentar regla provisional de conversion minutos a horas. Hecho.
-5. Cubrir acreditacion, no duplicacion y casos sin estudiante con pruebas. Hecho.
+1. Marcar FUEL-001 en progreso. Hecho.
+2. Agregar permiso y Policy para registrar movimientos de combustible. Hecho.
+3. Crear Action y Value Object para movimientos del libro. Hecho.
+4. Completar relaciones Eloquent necesarias. Hecho.
+5. Cubrir registro, validacion y permisos con pruebas. Hecho.
 6. Ejecutar pruebas, Pint y build. Hecho.
-7. Marcar STUDENT-001 como DONE y promover FUEL-001. Hecho.
+7. Marcar FUEL-001 como DONE y promover FUEL-002. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -208,6 +208,12 @@
 - STUDENT-001: `php artisan test` - 149 passed, 554 assertions.
 - STUDENT-001: `./vendor/bin/pint --test` - passed.
 - STUDENT-001: `npm run build` - passed.
+- FUEL-001: `php artisan test tests/Feature/Fuel/FuelMovementActionsTest.php` - 3 passed, 9 assertions.
+- FUEL-001: `php artisan test tests/Feature/Permissions/RoleAccessTest.php` - 6 passed, 68 assertions.
+- FUEL-001: `php artisan test` - 152 passed, 568 assertions.
+- FUEL-001: `./vendor/bin/pint --test` - passed.
+- FUEL-001: `npm run build` - passed.
+- FUEL-001: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
 
 ## Commits
 
@@ -247,6 +253,7 @@
 - `test(flights): cover closure idempotency and rollback` - CLOSE-005.
 - `feat(flights): add closure confirmation UI` - CLOSE-006.
 - `feat(students): credit flight hours on closure` - STUDENT-001.
+- `feat(fuel): record fuel ledger movements` - FUEL-001.
 
 ## Bloqueos
 
