@@ -2,19 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: CLOSE-006 - Crear UI de confirmación y resumen
-- Tarea actual: Alcance solicitado completado
-- Siguiente tarea: STUDENT-001 - Acreditar horas de estudiante
+- Ultima tarea completada: STUDENT-001 - Acreditar horas de estudiante
+- Tarea actual: Ciclo 6 en progreso
+- Siguiente tarea: FUEL-001 - Crear libro de combustible
 
 ## Plan actual
 
-1. Marcar CLOSE-006 en progreso. Hecho.
-2. Agregar resumen de cierre en detalle de vuelo. Hecho.
-3. Conectar acciones confirmadas de cierre operacional y administrativo. Hecho.
-4. Mostrar parametros calculados e historial relevante. Hecho.
-5. Cubrir UI y acciones con pruebas. Hecho.
+1. Marcar STUDENT-001 en progreso. Hecho.
+2. Crear Action idempotente para acreditar horas de estudiante. Hecho.
+3. Integrar acreditacion en cierre operacional. Hecho.
+4. Documentar regla provisional de conversion minutos a horas. Hecho.
+5. Cubrir acreditacion, no duplicacion y casos sin estudiante con pruebas. Hecho.
 6. Ejecutar pruebas, Pint y build. Hecho.
-7. Marcar CLOSE-006 como DONE. Hecho.
+7. Marcar STUDENT-001 como DONE y promover FUEL-001. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -201,6 +201,13 @@
 - CLOSE-006: `./vendor/bin/pint --test` - passed.
 - CLOSE-006: `php artisan test` - 145 passed, 540 assertions after formatting.
 - CLOSE-006: `npm run build` - passed.
+- Auditoria cierre: `php artisan test tests/Feature/Flights/ClosureIdempotencyRollbackTest.php tests/Feature/Flights/OperationalClosureTest.php tests/Feature/Flights/AdministrativeClosureTest.php` - 12 passed, 40 assertions.
+- Auditoria seeders: `php artisan db:seed --no-interaction` - passed twice.
+- Auditoria seeders: `php artisan test tests/Feature/Seeders/DemoDataSeederTest.php` - 3 passed, 17 assertions.
+- STUDENT-001: `php artisan test tests/Feature/Students/StudentFlightCreditTest.php` - 4 passed, 14 assertions.
+- STUDENT-001: `php artisan test` - 149 passed, 554 assertions.
+- STUDENT-001: `./vendor/bin/pint --test` - passed.
+- STUDENT-001: `npm run build` - passed.
 
 ## Commits
 
@@ -239,6 +246,7 @@
 - `feat(flights): add administrative closure` - CLOSE-004.
 - `test(flights): cover closure idempotency and rollback` - CLOSE-005.
 - `feat(flights): add closure confirmation UI` - CLOSE-006.
+- `feat(students): credit flight hours on closure` - STUDENT-001.
 
 ## Bloqueos
 

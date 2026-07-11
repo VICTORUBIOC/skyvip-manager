@@ -2,6 +2,7 @@
 
 namespace App\Actions\Flights;
 
+use App\Actions\Students\CreditStudentFlightHours;
 use App\Enums\Checklists\ChecklistStatus;
 use App\Enums\Flights\FlightStatus;
 use App\Models\Flight;
@@ -14,6 +15,8 @@ use InvalidArgumentException;
 
 class OperationallyCloseFlight
 {
+    public function __construct(private readonly CreditStudentFlightHours $creditStudentFlightHours) {}
+
     public function handle(User $actor, Flight $flight, ?string $notes = null): Flight
     {
         Gate::forUser($actor)->authorize('operationallyClose', $flight);
@@ -45,6 +48,8 @@ class OperationallyCloseFlight
                 'changed_by_user_id' => $actor->id,
                 'notes' => $notes,
             ]);
+
+            $this->creditStudentFlightHours->handle($flight->refresh());
 
             return $flight->refresh()->load(['parameters', 'checklists', 'statusHistory']);
         });

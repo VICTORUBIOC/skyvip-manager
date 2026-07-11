@@ -126,6 +126,8 @@ Los checklists ejecutados guardan snapshots de nombre, fase, version e items par
 
 Los campos de mantenimiento y finanzas permiten datos demo/provisionales. Esta tarea no define frecuencias reales de mantenimiento, formulas de margen ni reglas tributarias.
 
+`STUDENT-001` escribe `student_flight_credits` con restriccion unica por matricula y vuelo, y actualiza `student_enrollments.credited_flight_hours` de forma idempotente.
+
 ## Datos demo
 
 `DATA-007` agrega modelos, relaciones, factories principales y seeders ficticios. El seeder demo incluye:

@@ -31,6 +31,7 @@
 - Estados como `string` con casts a enums PHP.
 
 `CLOSE-002` usa `config/skyvip.php` para marcar como provisional el redondeo de minutos desde contadores decimales.
+`STUDENT-001` usa `config/skyvip.php` para marcar como provisional el redondeo de minutos `Flight` a horas acreditadas de estudiante.
 
 ## Seguridad
 

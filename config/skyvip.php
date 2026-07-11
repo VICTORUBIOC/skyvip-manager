@@ -29,4 +29,10 @@ return [
         'provisional' => true,
         'counter_minute_rounding' => 'round',
     ],
+
+    'students' => [
+        'provisional' => true,
+        'credit_minutes_source' => 'flight_minutes',
+        'credit_hour_rounding' => 'round',
+    ],
 ];

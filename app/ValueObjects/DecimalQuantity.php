@@ -51,7 +51,12 @@ final readonly class DecimalQuantity
         return self::fromMinorUnits($this->minorUnits - $start->minorUnits);
     }
 
-    private static function fromMinorUnits(int $minorUnits): self
+    public function plus(self $other): self
+    {
+        return self::fromMinorUnits($this->minorUnits + $other->minorUnits);
+    }
+
+    public static function fromMinorUnits(int $minorUnits): self
     {
         return new self(self::formatMinorUnits($minorUnits), $minorUnits);
     }
