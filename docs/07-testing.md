@@ -36,6 +36,8 @@ Configuracion actual:
 - Permisos.
 - Idempotencia.
 
+`CLOSE-005` agrega cobertura especifica para idempotencia de cierre operacional/administrativo y rollback transaccional cuando falla la escritura de historial.
+
 ## Criterio
 
 No eliminar pruebas para hacer pasar una tarea. No marcar pruebas como omitidas sin justificación documentada.

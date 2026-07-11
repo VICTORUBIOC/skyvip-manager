@@ -2,19 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: CLOSE-004 - Implementar cierre administrativo
+- Ultima tarea completada: CLOSE-005 - Probar idempotencia y rollback
 - Tarea actual: Ciclo 5 en progreso
-- Siguiente tarea: CLOSE-005 - Probar idempotencia y rollback
+- Siguiente tarea: CLOSE-006 - Crear UI de confirmación y resumen
 
 ## Plan actual
 
-1. Marcar CLOSE-004 en progreso. Hecho.
-2. Agregar permiso y Policy para cierre administrativo. Hecho.
-3. Crear Action idempotente de cierre administrativo con historial. Hecho.
-4. Validar que el vuelo ya este cerrado operacionalmente. Hecho.
-5. Cubrir cierre, idempotencia, validaciones y permisos con pruebas. Hecho.
-6. Ejecutar pruebas, Pint y build. Hecho.
-7. Marcar CLOSE-004 como DONE y promover CLOSE-005. Hecho.
+1. Marcar CLOSE-005 en progreso. Hecho.
+2. Agregar pruebas de idempotencia combinada de cierre operacional y administrativo. Hecho.
+3. Agregar pruebas de rollback si falla el historial de estado. Hecho.
+4. Corregir errores reales si las pruebas exponen problemas. No requerido.
+5. Ejecutar pruebas, Pint y build. Hecho.
+6. Marcar CLOSE-005 como DONE y promover CLOSE-006. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -190,6 +189,10 @@
 - CLOSE-004: `npm run build` - passed.
 - CLOSE-004: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
 - CLOSE-004: `php artisan test` - 141 passed, 515 assertions after formatting.
+- CLOSE-005: `php artisan test tests/Feature/Flights/ClosureIdempotencyRollbackTest.php` - 3 passed, 12 assertions.
+- CLOSE-005: `php artisan test` - 144 passed, 527 assertions.
+- CLOSE-005: `./vendor/bin/pint --test` - passed.
+- CLOSE-005: `npm run build` - passed.
 
 ## Commits
 
@@ -226,6 +229,7 @@
 - `feat(flights): calculate flight parameter totals` - CLOSE-002.
 - `feat(flights): add operational closure` - CLOSE-003.
 - `feat(flights): add administrative closure` - CLOSE-004.
+- `test(flights): cover closure idempotency and rollback` - CLOSE-005.
 
 ## Bloqueos
 
