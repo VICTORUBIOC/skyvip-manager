@@ -1,0 +1,354 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\Alerts\AlertSeverity;
+use App\Enums\Flights\FlightStatus;
+use App\Enums\Quotes\QuoteStatus;
+use App\Models\Aircraft;
+use App\Models\AircraftHourlyRate;
+use App\Models\AircraftModel;
+use App\Models\AircraftRouteEstimate;
+use App\Models\Airport;
+use App\Models\Alert;
+use App\Models\ChecklistTemplate;
+use App\Models\ChecklistTemplateItem;
+use App\Models\Customer;
+use App\Models\Flight;
+use App\Models\FlightChecklist;
+use App\Models\FlightChecklistItem;
+use App\Models\FlightType;
+use App\Models\FuelLocation;
+use App\Models\MaintenanceRule;
+use App\Models\Pilot;
+use App\Models\Quote;
+use App\Models\Route;
+use App\Models\Student;
+use App\Models\StudentEnrollment;
+use App\Models\StudentProgram;
+use App\Models\TariffSurcharge;
+use App\Models\TariffVersion;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Seeder;
+
+class DemoDataSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $victor = User::query()
+            ->where('email', 'victor.rubio@skyvip.test')
+            ->firstOrFail();
+
+        $model = AircraftModel::query()->updateOrCreate(
+            ['manufacturer' => 'SKY VIP Demo', 'name' => 'Entrenador demo', 'variant' => 'MVP'],
+            ['icao_type_code' => 'DEMO', 'notes' => 'Modelo ficticio para demo interna.'],
+        );
+
+        $hcCai = $this->aircraft($model, 'HC-CAI');
+        $hcCov = $this->aircraft($model, 'HC-COV');
+
+        $pilot = Pilot::query()->updateOrCreate(
+            ['email' => 'victor.rubio@skyvip.test'],
+            [
+                'user_id' => $victor->id,
+                'name' => 'Victor Rubio',
+                'license_number' => 'DEMO-PILOT-001',
+                'is_active' => true,
+            ],
+        );
+
+        $instructor = Pilot::query()->updateOrCreate(
+            ['email' => 'ana.torres@skyvip.test'],
+            [
+                'name' => 'Ana Torres Demo',
+                'license_number' => 'DEMO-INST-001',
+                'is_active' => true,
+            ],
+        );
+
+        $customer = Customer::query()->updateOrCreate(
+            ['email' => 'cliente.demo@skyvip.test'],
+            [
+                'name' => 'Cliente Demo SKY VIP',
+                'phone' => '0990000000',
+                'document_reference' => 'DEMO-CUSTOMER-001',
+                'is_active' => true,
+            ],
+        );
+
+        $student = Student::query()->updateOrCreate(
+            ['email' => 'estudiante.demo@skyvip.test'],
+            [
+                'customer_id' => $customer->id,
+                'name' => 'Estudiante Demo',
+                'phone' => '0990000001',
+                'is_active' => true,
+            ],
+        );
+
+        $program = StudentProgram::query()->updateOrCreate(
+            ['name' => 'Programa demo provisional'],
+            [
+                'description' => 'Programa ficticio para demo. No representa una malla real.',
+                'target_flight_hours' => null,
+                'is_active' => true,
+            ],
+        );
+
+        StudentEnrollment::query()->updateOrCreate(
+            ['student_id' => $student->id, 'student_program_id' => $program->id],
+            [
+                'started_on' => '2026-07-01',
+                'status' => 'active',
+                'credited_flight_hours' => '0.00',
+                'notes' => 'Inscripcion ficticia para demo.',
+            ],
+        );
+
+        $origin = $this->airport('SVP1', 'SKY VIP Demo Norte');
+        $destination = $this->airport('SVP2', 'SKY VIP Demo Costa');
+        $alternate = $this->airport('SVP3', 'SKY VIP Demo Sierra');
+
+        $routeOne = Route::query()->updateOrCreate(
+            ['origin_airport_id' => $origin->id, 'destination_airport_id' => $destination->id],
+            ['name' => 'Ruta demo norte-costa', 'is_active' => true],
+        );
+
+        $routeTwo = Route::query()->updateOrCreate(
+            ['origin_airport_id' => $origin->id, 'destination_airport_id' => $alternate->id],
+            ['name' => 'Ruta demo norte-sierra', 'is_active' => true],
+        );
+
+        $charterType = FlightType::query()->updateOrCreate(
+            ['code' => 'CHARTER-DEMO'],
+            ['name' => 'Charter demo', 'is_training' => false, 'is_active' => true],
+        );
+
+        $trainingType = FlightType::query()->updateOrCreate(
+            ['code' => 'TRAIN-DEMO'],
+            ['name' => 'Entrenamiento demo', 'is_training' => true, 'is_active' => true],
+        );
+
+        $tariff = TariffVersion::query()->updateOrCreate(
+            ['name' => 'Tarifario demo provisional 2026'],
+            [
+                'starts_on' => '2026-07-01',
+                'currency' => 'USD',
+                'is_active' => true,
+                'notes' => 'Tarifario ficticio. No representa reglas finales de precio, IVA ni recargos.',
+            ],
+        );
+
+        $this->rate($tariff, $hcCai, '220.00');
+        $this->rate($tariff, $hcCov, '240.00');
+        $this->routeEstimate($tariff, $hcCai, $routeOne, 55, 65);
+        $this->routeEstimate($tariff, $hcCov, $routeTwo, 70, 82);
+
+        TariffSurcharge::query()->updateOrCreate(
+            ['tariff_version_id' => $tariff->id, 'code' => 'DEMO-SURCHARGE'],
+            [
+                'name' => 'Recargo demo provisional',
+                'amount' => '25.00',
+                'is_active' => true,
+                'notes' => 'Recargo ficticio para demo.',
+            ],
+        );
+
+        $quote = Quote::query()->updateOrCreate(
+            ['customer_id' => $customer->id, 'aircraft_id' => $hcCai->id, 'route_id' => $routeOne->id],
+            [
+                'tariff_version_id' => $tariff->id,
+                'flight_type_id' => $charterType->id,
+                'status' => QuoteStatus::Approved->value,
+                'quoted_flight_minutes' => 55,
+                'quoted_hobbs_minutes' => 65,
+                'base_amount' => '220.00',
+                'discount_amount' => '0.00',
+                'tax_amount' => '0.00',
+                'surcharge_amount' => '25.00',
+                'total_amount' => '245.00',
+                'pricing_snapshot' => [
+                    'demo' => true,
+                    'rule' => 'Provisional demo snapshot; formulas pending.',
+                ],
+                'approved_at' => now(),
+                'notes' => 'Cotizacion ficticia aprobada para demo.',
+            ],
+        );
+
+        $flightOne = $this->flight(
+            quote: $quote,
+            customer: $customer,
+            student: null,
+            aircraft: $hcCai,
+            route: $routeOne,
+            flightType: $charterType,
+            pilot: $pilot,
+            instructor: null,
+            departure: CarbonImmutable::parse('2026-07-15 14:00:00', 'America/Guayaquil'),
+            arrival: CarbonImmutable::parse('2026-07-15 15:20:00', 'America/Guayaquil'),
+        );
+
+        $flightTwo = $this->flight(
+            quote: null,
+            customer: $customer,
+            student: $student,
+            aircraft: $hcCov,
+            route: $routeTwo,
+            flightType: $trainingType,
+            pilot: $pilot,
+            instructor: $instructor,
+            departure: CarbonImmutable::parse('2026-07-16 09:00:00', 'America/Guayaquil'),
+            arrival: CarbonImmutable::parse('2026-07-16 10:30:00', 'America/Guayaquil'),
+        );
+
+        $template = ChecklistTemplate::query()->updateOrCreate(
+            ['name' => 'Checklist demo resumido', 'phase' => 'preflight', 'version' => 1],
+            ['is_active' => true, 'notes' => 'Plantilla ficticia resumida para demo.'],
+        );
+
+        $item = ChecklistTemplateItem::query()->updateOrCreate(
+            ['checklist_template_id' => $template->id, 'label' => 'Item demo general'],
+            [
+                'section' => 'General',
+                'description' => 'Item ficticio sin parametros tecnicos reales.',
+                'is_required' => true,
+                'is_critical' => false,
+                'sort_order' => 1,
+            ],
+        );
+
+        $flightChecklist = FlightChecklist::query()->updateOrCreate(
+            ['flight_id' => $flightOne->id, 'checklist_template_id' => $template->id],
+            [
+                'name_snapshot' => $template->name,
+                'phase_snapshot' => $template->phase,
+                'version_snapshot' => $template->version,
+            ],
+        );
+
+        FlightChecklistItem::query()->updateOrCreate(
+            ['flight_checklist_id' => $flightChecklist->id, 'checklist_template_item_id' => $item->id],
+            [
+                'section_snapshot' => $item->section,
+                'label_snapshot' => $item->label,
+                'description_snapshot' => $item->description,
+                'is_required_snapshot' => $item->is_required,
+                'is_critical_snapshot' => $item->is_critical,
+                'sort_order' => $item->sort_order,
+            ],
+        );
+
+        FuelLocation::query()->updateOrCreate(
+            ['name' => 'Tanque demo SKY VIP'],
+            ['airport_id' => $origin->id, 'is_active' => true, 'notes' => 'Ubicacion ficticia de combustible.'],
+        );
+
+        foreach ([$hcCai, $hcCov] as $aircraft) {
+            MaintenanceRule::query()->updateOrCreate(
+                ['aircraft_id' => $aircraft->id, 'name' => 'Regla demo documental'],
+                [
+                    'counter_basis' => null,
+                    'interval_hours' => null,
+                    'interval_days' => null,
+                    'blocks_aircraft' => false,
+                    'is_active' => true,
+                    'notes' => 'Regla ficticia sin frecuencia real confirmada.',
+                ],
+            );
+        }
+
+        Alert::query()->updateOrCreate(
+            ['title' => 'Alerta demo operacional', 'flight_id' => $flightOne->id],
+            [
+                'severity' => AlertSeverity::Warning->value,
+                'message' => 'Alerta ficticia para dashboard demo.',
+                'status' => 'open',
+                'aircraft_id' => $hcCai->id,
+            ],
+        );
+
+        Alert::query()->updateOrCreate(
+            ['title' => 'Alerta demo mantenimiento', 'aircraft_id' => $hcCov->id],
+            [
+                'severity' => AlertSeverity::Info->value,
+                'message' => 'Recordatorio ficticio sin frecuencia real.',
+                'status' => 'open',
+            ],
+        );
+
+        $flightTwo->update(['dispatch_notes' => 'Vuelo de entrenamiento ficticio para demo.']);
+    }
+
+    private function aircraft(AircraftModel $model, string $registration): Aircraft
+    {
+        return Aircraft::query()->updateOrCreate(
+            ['registration' => $registration],
+            [
+                'aircraft_model_id' => $model->id,
+                'display_name' => $registration,
+                'current_hobbs_hours' => '0.00',
+                'current_flight_hours' => '0.00',
+                'is_active' => true,
+            ],
+        );
+    }
+
+    private function airport(string $code, string $name): Airport
+    {
+        return Airport::query()->updateOrCreate(
+            ['code' => $code],
+            ['name' => $name, 'city' => 'Demo', 'country' => 'Ecuador', 'is_active' => true],
+        );
+    }
+
+    private function rate(TariffVersion $tariff, Aircraft $aircraft, string $amount): void
+    {
+        AircraftHourlyRate::query()->updateOrCreate(
+            ['tariff_version_id' => $tariff->id, 'aircraft_id' => $aircraft->id],
+            ['hourly_rate' => $amount, 'minimum_hours' => '0.00', 'currency' => 'USD'],
+        );
+    }
+
+    private function routeEstimate(TariffVersion $tariff, Aircraft $aircraft, Route $route, int $flightMinutes, int $hobbsMinutes): void
+    {
+        AircraftRouteEstimate::query()->updateOrCreate(
+            ['tariff_version_id' => $tariff->id, 'aircraft_id' => $aircraft->id, 'route_id' => $route->id],
+            ['estimated_flight_minutes' => $flightMinutes, 'estimated_hobbs_minutes' => $hobbsMinutes],
+        );
+    }
+
+    private function flight(
+        ?Quote $quote,
+        Customer $customer,
+        ?Student $student,
+        Aircraft $aircraft,
+        Route $route,
+        FlightType $flightType,
+        Pilot $pilot,
+        ?Pilot $instructor,
+        CarbonImmutable $departure,
+        CarbonImmutable $arrival,
+    ): Flight {
+        return Flight::query()->updateOrCreate(
+            [
+                'aircraft_id' => $aircraft->id,
+                'scheduled_departure_at' => $departure->utc(),
+            ],
+            [
+                'quote_id' => $quote?->id,
+                'customer_id' => $customer->id,
+                'student_id' => $student?->id,
+                'route_id' => $route->id,
+                'flight_type_id' => $flightType->id,
+                'pilot_id' => $pilot->id,
+                'instructor_id' => $instructor?->id,
+                'status' => FlightStatus::Scheduled->value,
+                'scheduled_arrival_at' => $arrival->utc(),
+                'passenger_count' => $student === null ? 2 : 1,
+                'dispatch_notes' => 'Vuelo ficticio para demo interna.',
+            ],
+        );
+    }
+}

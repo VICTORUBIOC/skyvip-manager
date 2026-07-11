@@ -105,6 +105,19 @@ Los checklists ejecutados guardan snapshots de nombre, fase, version e items par
 
 Los campos de mantenimiento y finanzas permiten datos demo/provisionales. Esta tarea no define frecuencias reales de mantenimiento, formulas de margen ni reglas tributarias.
 
+## Datos demo
+
+`DATA-007` agrega modelos, relaciones, factories principales y seeders ficticios. El seeder demo incluye:
+
+- usuario demo Victor Rubio con roles/permisos iniciales;
+- aeronaves `HC-CAI` y `HC-COV`;
+- pilotos/instructores ficticios;
+- cliente, estudiante y programa demo;
+- aeropuertos y rutas ficticias;
+- tarifario provisional con snapshot demo;
+- regla de mantenimiento demo sin frecuencia real;
+- vuelos próximos y alertas ficticias.
+
 ## Seguridad
 
 No versionar `.env`. No exponer secretos ni datos reales sensibles.

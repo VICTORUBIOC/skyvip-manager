@@ -114,8 +114,8 @@ El agente toma únicamente la primera tarea `READY` cuyas dependencias estén `D
 | DATA-004 | DONE | DATA-003 | Crear migraciones de vuelos y parámetros |
 | DATA-005 | DONE | DATA-004 | Crear migraciones de checklist |
 | DATA-006 | DONE | DATA-005 | Crear migraciones de estudiantes, combustible, mantenimiento, finanzas y alertas |
-| DATA-007 | READY | DATA-006 | Crear modelos, relaciones, factories y seeders demo |
-| UI-001 | PENDING | STACK-001 | Crear theme y tokens SKY VIP |
+| DATA-007 | DONE | DATA-006 | Crear modelos, relaciones, factories y seeders demo |
+| UI-001 | READY | STACK-001 | Crear theme y tokens SKY VIP |
 | UI-002 | PENDING | UI-001, STACK-002 | Crear shell, sidebar y navegación por rol |
 
 ### DATA-001 — Enums

@@ -2,19 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: DATA-006 - Crear migraciones de estudiantes, combustible, mantenimiento, finanzas y alertas
-- Tarea actual: Pendiente de iniciar DATA-007 - Crear modelos, relaciones, factories y seeders demo
-- Siguiente tarea: DATA-007 - Crear modelos, relaciones, factories y seeders demo
+- Ultima tarea completada: DATA-007 - Crear modelos, relaciones, factories y seeders demo
+- Tarea actual: Pendiente de iniciar UI-001 - Crear theme y tokens SKY VIP
+- Siguiente tarea: UI-001 - Crear theme y tokens SKY VIP
 
 ## Plan actual
 
-1. Crear migracion de programas/inscripciones/creditos de estudiante. Hecho.
-2. Crear libro de combustible y movimientos. Hecho.
-3. Crear reglas/eventos demo de mantenimiento sin frecuencias reales obligatorias. Hecho.
-4. Crear entradas financieras y alertas con decimales/enums base. Hecho.
-5. Agregar pruebas de esquema y defaults. Hecho.
-6. Ejecutar pruebas, Pint y build. Hecho.
-7. Aplicar migracion local y commitear DATA-006. En curso.
+1. Crear modelos Eloquent y relaciones del ciclo 1. Hecho.
+2. Crear factories para entidades demo principales. Hecho.
+3. Crear seeder demo ficticio e idempotente. Hecho.
+4. Verificar datos demo requeridos por el backlog. Hecho.
+5. Ejecutar pruebas, Pint y build. Hecho.
+6. Seed local y commitear DATA-007. En curso.
 
 ## Pruebas ejecutadas
 
@@ -60,6 +59,12 @@
 - `./vendor/bin/pint --test` - passed.
 - `npm run build` - passed.
 - `php artisan migrate` - derived module tables migrated.
+- `php artisan test` - first DATA-007 attempt failed because `FlightChecklistItem` had an extra brace.
+- `php artisan test` - 84 passed, 206 assertions.
+- `./vendor/bin/pint --test` - passed.
+- `npm run build` - passed.
+- `php artisan db:seed --no-interaction` - roles and demo data seeded.
+- `php artisan migrate:status` - all migrations ran through derived module tables.
 
 ## Commits
 
@@ -71,7 +76,8 @@
 - `e79a9bc` - `feat(data): add tariff and quote schema`
 - `efbd4c3` - `feat(data): add flight schema`
 - `2074bf3` - `feat(data): add checklist schema`
-- Pendiente de crear commit de DATA-006.
+- `7640435` - `feat(data): add derived module schema`
+- Pendiente de crear commit de DATA-007.
 
 ## Bloqueos
 
