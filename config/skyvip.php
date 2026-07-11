@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'pricing' => [
+        'provisional' => true,
+        'currency' => 'USD',
+        'billing_minutes_source' => 'flight',
+        'tax_percentage' => '0.000',
+        'payment_methods' => [
+            'transfer' => [
+                'label' => 'Transferencia',
+                'adjustment_amount' => '0.00',
+                'adjustment_percentage' => null,
+            ],
+            'cash' => [
+                'label' => 'Efectivo',
+                'adjustment_amount' => '0.00',
+                'adjustment_percentage' => null,
+            ],
+            'card' => [
+                'label' => 'Tarjeta',
+                'adjustment_amount' => '0.00',
+                'adjustment_percentage' => null,
+            ],
+        ],
+    ],
+];

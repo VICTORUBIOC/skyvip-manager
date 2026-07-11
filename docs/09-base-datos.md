@@ -68,6 +68,8 @@ Las relaciones iniciales usan borrado restringido para preservar trazabilidad. E
 
 Las cotizaciones guardan campos separados para base, descuento, IVA/impuesto, recargos, total y `pricing_snapshot`. Esta tarea no define formulas tributarias, financieras ni de rentabilidad.
 
+`QUOTE-001` usa esos campos desde un resultado de pricing tipado. El snapshot guarda tarifa, tiempo, forma de pago, descuento, IVA, recargos y una marca provisional. Las formas de pago, fuente de minutos facturables e IVA inicial se configuran en `config/skyvip.php`.
+
 ## Vuelos y parámetros
 
 `DATA-004` crea las tablas:

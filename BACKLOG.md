@@ -207,8 +207,8 @@ Datos ficticios mínimos:
 
 | ID | Estado | Dependencias | Tarea |
 |---|---|---|---|
-| QUOTE-001 | READY | DATA-007, UI-002 | Implementar servicio de cálculo tarifario |
-| QUOTE-002 | PENDING | QUOTE-001 | Implementar creación y edición |
+| QUOTE-001 | DONE | DATA-007, UI-002 | Implementar servicio de cálculo tarifario |
+| QUOTE-002 | READY | QUOTE-001 | Implementar creación y edición |
 | QUOTE-003 | PENDING | QUOTE-002 | Implementar estados, aprobación e historial |
 | QUOTE-004 | PENDING | QUOTE-003 | Convertir cotización a vuelo |
 | QUOTE-005 | PENDING | QUOTE-004 | Crear pantallas y pruebas de flujo |

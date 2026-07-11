@@ -2,18 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: UI-002 - Crear shell, sidebar y navegación por rol
-- Tarea actual: Ciclo 1 terminado
-- Siguiente tarea: QUOTE-001 - Implementar servicio de cálculo tarifario
+- Ultima tarea completada: QUOTE-001 - Implementar servicio de cálculo tarifario
+- Tarea actual: Ciclo 2 en progreso
+- Siguiente tarea: QUOTE-002 - Implementar creación y edición
 
 ## Plan actual
 
-1. Extender permisos granulares de navegacion operativa. Hecho.
-2. Configurar brand/sidebar del panel. Hecho.
-3. Crear paginas shell por seccion con `canAccess()` por permiso. Hecho.
-4. Agregar pruebas de acceso por rol. Hecho.
-5. Ejecutar pruebas, Pint y build. Hecho.
-6. Actualizar BACKLOG.md y commitear UI-002. Hecho.
+1. Auditar Ciclo 1 y puertas de calidad. Hecho.
+2. Ignorar configuracion local `.codex/` en commit separado. Hecho.
+3. Crear configuracion provisional de pricing. Hecho.
+4. Implementar servicio de calculo tarifario con snapshot. Hecho.
+5. Agregar pruebas de pricing. Hecho.
+6. Ejecutar pruebas, Pint y build. Hecho.
+7. Marcar QUOTE-001 como DONE y promover QUOTE-002. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -75,6 +76,14 @@
 - `./vendor/bin/pint --test` - passed.
 - `npm run build` - passed.
 - `php artisan db:seed --no-interaction` - roles, navigation permissions and demo data seeded.
+- Auditoria Ciclo 1: `php artisan test` - 89 passed, 230 assertions.
+- Auditoria Ciclo 1: `./vendor/bin/pint --test` - passed.
+- Auditoria Ciclo 1: `npm run build` - passed.
+- Auditoria Ciclo 1: `php artisan migrate:status` - all migrations ran through derived module tables.
+- QUOTE-001: `php artisan test tests/Feature/Pricing/QuotePricingServiceTest.php` - 3 passed, 48 assertions.
+- QUOTE-001: `php artisan test` - 92 passed, 278 assertions.
+- QUOTE-001: `./vendor/bin/pint --test` - passed.
+- QUOTE-001: `npm run build` - passed.
 
 ## Commits
 
@@ -90,9 +99,12 @@
 - `ec06f67` - `feat(data): add demo models and seeders`
 - `bf20ce1` - `feat(ui): add sky vip filament theme`
 - `feat(ui): add role based panel shell` - UI-002.
+- `b0d2db8` - `chore(repo): ignore local codex config`.
+- `feat(quotes): add pricing calculation service` - QUOTE-001.
 
 ## Bloqueos
 
 - Repositorio tenia gobierno/documentos sin seguimiento antes de iniciar; no se revirtieron.
 - `composer require` termino con error de script `boost:update` porque Boost no esta instalado/configurado, pero las dependencias quedaron resueltas y las puertas de calidad pasan.
 - DATA-003: el primer intento de `php artisan migrate` sobre `skyvip` fallo y dejo la migracion pendiente con tablas parciales creadas antes del error. Se reparo sin acciones destructivas haciendo la migracion idempotente y agregando el indice faltante.
+- Auditoria Ciclo 1: `.codex/` local estaba sin seguimiento; se corrigio agregandolo a `.gitignore`.

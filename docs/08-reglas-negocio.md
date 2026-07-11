@@ -13,6 +13,10 @@
 - La conversión a vuelo requiere cotización aprobada.
 - La conversión debe ser transaccional e idempotente.
 
+`QUOTE-001` agrega un servicio de pricing provisional en `app/Services/Pricing/QuotePricingService.php`.
+El calculo usa tarifa horaria, estimado de ruta, tiempo facturable, descuento, recargos activos, forma de pago e IVA configurable.
+La configuracion vive en `config/skyvip.php` y queda marcada como demo/provisional; no define reglas finales tributarias, financieras ni comerciales.
+
 ## Vuelos
 
 - Controlar conflictos de aeronave, piloto e instructor.
