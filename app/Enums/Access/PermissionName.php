@@ -11,6 +11,7 @@ enum PermissionName: string
     case UpdateFlights = 'flights.update';
     case ChangeFlightStatus = 'flights.change-status';
     case RecordFlightParameters = 'flights.record-parameters';
+    case OperationallyCloseFlights = 'flights.operational-close';
     case ExecuteChecklists = 'checklists.execute';
     case ViewQuotes = 'quotes.view';
     case CreateQuotes = 'quotes.create';

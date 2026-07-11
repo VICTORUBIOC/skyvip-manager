@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Actions\Flights;
+
+use App\Enums\Checklists\ChecklistStatus;
+use App\Enums\Flights\FlightStatus;
+use App\Models\Flight;
+use App\Models\FlightChecklist;
+use App\Models\FlightParameter;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use InvalidArgumentException;
+
+class OperationallyCloseFlight
+{
+    public function handle(User $actor, Flight $flight, ?string $notes = null): Flight
+    {
+        Gate::forUser($actor)->authorize('operationallyClose', $flight);
+
+        $flight->loadMissing(['parameters', 'checklists', 'statusHistory']);
+
+        if (in_array($flight->status, [FlightStatus::OperationallyClosed, FlightStatus::AdministrativelyClosed], true)) {
+            return $flight->refresh()->load(['parameters', 'checklists', 'statusHistory']);
+        }
+
+        if ($flight->status !== FlightStatus::Completed) {
+            throw new InvalidArgumentException('Only completed flights can be operationally closed.');
+        }
+
+        $this->assertCalculatedParameters($flight->parameters);
+        $this->assertChecklistsClosed($flight);
+
+        return DB::transaction(function () use ($actor, $flight, $notes): Flight {
+            $fromStatus = $flight->status;
+
+            $flight->forceFill([
+                'status' => FlightStatus::OperationallyClosed,
+                'operationally_closed_at' => now(),
+            ])->save();
+
+            $flight->statusHistory()->create([
+                'from_status' => $fromStatus,
+                'to_status' => FlightStatus::OperationallyClosed,
+                'changed_by_user_id' => $actor->id,
+                'notes' => $notes,
+            ]);
+
+            return $flight->refresh()->load(['parameters', 'checklists', 'statusHistory']);
+        });
+    }
+
+    private function assertCalculatedParameters(?FlightParameter $parameters): void
+    {
+        if (! $parameters instanceof FlightParameter
+            || $parameters->hobbs_minutes === null
+            || $parameters->flight_minutes === null
+            || $parameters->fuel_consumed === null) {
+            throw new InvalidArgumentException('Calculated flight parameters are required before operational closure.');
+        }
+    }
+
+    private function assertChecklistsClosed(Flight $flight): void
+    {
+        $blockedChecklist = $flight->checklists
+            ->first(fn (FlightChecklist $checklist): bool => $checklist->status === ChecklistStatus::Blocked);
+
+        if ($blockedChecklist instanceof FlightChecklist) {
+            throw new InvalidArgumentException('Blocked flight checklists must be resolved before operational closure.');
+        }
+
+        $pendingChecklist = $flight->checklists
+            ->first(fn (FlightChecklist $checklist): bool => $checklist->status !== ChecklistStatus::Completed);
+
+        if ($pendingChecklist instanceof FlightChecklist) {
+            throw new InvalidArgumentException('Flight checklists must be completed before operational closure.');
+        }
+    }
+}

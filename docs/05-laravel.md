@@ -58,6 +58,7 @@ Permisos base:
 - `flights.update`
 - `flights.change-status`
 - `flights.record-parameters`
+- `flights.operational-close`
 - `checklists.execute`
 - `quotes.view`
 - `quotes.create`
@@ -80,6 +81,7 @@ Administrador recibe todos los permisos; Gerencia puede crear, editar, cambiar e
 `FLIGHT-001` agrega `FlightPolicy`; Gerencia y Operaciones pueden crear/editar vuelos programados.
 `FLIGHT-002` agrega `flights.change-status`; Gerencia, Operaciones, Piloto e Instructor pueden ejecutar transiciones operativas permitidas.
 `FLIGHT-006` restringe el detalle y la agenda: Administrador, Gerencia y Operaciones ven todos los vuelos; Piloto e Instructor ven solo vuelos donde su registro `pilots.user_id` coincida como piloto o instructor.
+`CLOSE-003` agrega `flights.operational-close`; Gerencia y Operaciones pueden ejecutar el cierre operacional.
 
 ## Migraciones
 

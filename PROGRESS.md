@@ -2,19 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: CLOSE-002 - Calcular Hobbs, Flight y consumo
+- Ultima tarea completada: CLOSE-003 - Implementar cierre operacional
 - Tarea actual: Ciclo 5 en progreso
-- Siguiente tarea: CLOSE-003 - Implementar cierre operacional
+- Siguiente tarea: CLOSE-004 - Implementar cierre administrativo
 
 ## Plan actual
 
-1. Marcar CLOSE-002 en progreso. Hecho.
-2. Agregar configuracion provisional de redondeo de minutos. Hecho.
-3. Persistir consumo calculado en parametros de vuelo. Hecho.
-4. Crear Action de calculo idempotente para Hobbs, Flight y consumo. Hecho.
-5. Cubrir calculo, validaciones y esquema con pruebas. Hecho.
-6. Ejecutar pruebas, Pint, build y migracion. Hecho.
-7. Marcar CLOSE-002 como DONE y promover CLOSE-003. Hecho.
+1. Marcar CLOSE-003 en progreso. Hecho.
+2. Agregar permiso y Policy para cierre operacional. Hecho.
+3. Crear Action idempotente de cierre operacional con historial. Hecho.
+4. Validar parametros calculados y checklist no pendiente/bloqueado. Hecho.
+5. Cubrir cierre, idempotencia, validaciones y permisos con pruebas. Hecho.
+6. Ejecutar pruebas, Pint y build. Hecho.
+7. Marcar CLOSE-003 como DONE y promover CLOSE-004. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -176,6 +176,12 @@
 - CLOSE-002: `./vendor/bin/pint --test` - passed.
 - CLOSE-002: `npm run build` - passed.
 - CLOSE-002: `php artisan migrate:status` - all migrations ran through `2026_07_11_222000_add_fuel_consumed_to_flight_parameters_table`.
+- CLOSE-003: `php artisan test tests/Feature/Flights/OperationalClosureTest.php` - 6 passed, 17 assertions.
+- CLOSE-003: `php artisan test tests/Feature/Permissions/RoleAccessTest.php` - 6 passed, 57 assertions.
+- CLOSE-003: `php artisan test` - 138 passed, 498 assertions.
+- CLOSE-003: `./vendor/bin/pint --test` - passed.
+- CLOSE-003: `npm run build` - passed.
+- CLOSE-003: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
 
 ## Commits
 
@@ -210,6 +216,7 @@
 - `feat(checklists): add flight checklist interface` - CHECK-005.
 - `feat(flights): record actual flight parameters` - CLOSE-001.
 - `feat(flights): calculate flight parameter totals` - CLOSE-002.
+- `feat(flights): add operational closure` - CLOSE-003.
 
 ## Bloqueos
 

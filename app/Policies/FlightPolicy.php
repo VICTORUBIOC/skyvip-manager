@@ -53,4 +53,10 @@ class FlightPolicy
         return $user->can(PermissionName::RecordFlightParameters->value)
             && $this->view($user, $flight);
     }
+
+    public function operationallyClose(User $user, Flight $flight): bool
+    {
+        return $user->can(PermissionName::OperationallyCloseFlights->value)
+            && $this->view($user, $flight);
+    }
 }

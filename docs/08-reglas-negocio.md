@@ -67,6 +67,8 @@ El cierre de vuelo no puede duplicar:
 - eventos de mantenimiento;
 - alertas.
 
+`CLOSE-003` cierra operacionalmente vuelos completados desde `OperationallyCloseFlight`. Requiere parametros calculados y checklists completados; registra `operationally_closed_at`, cambia estado a `operationally_closed` y escribe historial una sola vez.
+
 ## Parámetros
 
 Hobbs y Flight son contadores separados. Nunca se combinan en un único horómetro.
