@@ -116,7 +116,7 @@ El agente toma únicamente la primera tarea `READY` cuyas dependencias estén `D
 | DATA-006 | DONE | DATA-005 | Crear migraciones de estudiantes, combustible, mantenimiento, finanzas y alertas |
 | DATA-007 | DONE | DATA-006 | Crear modelos, relaciones, factories y seeders demo |
 | UI-001 | DONE | STACK-001 | Crear theme y tokens SKY VIP |
-| UI-002 | READY | UI-001, STACK-002 | Crear shell, sidebar y navegación por rol |
+| UI-002 | DONE | UI-001, STACK-002 | Crear shell, sidebar y navegación por rol |
 
 ### DATA-001 — Enums
 
@@ -207,7 +207,7 @@ Datos ficticios mínimos:
 
 | ID | Estado | Dependencias | Tarea |
 |---|---|---|---|
-| QUOTE-001 | PENDING | DATA-007, UI-002 | Implementar servicio de cálculo tarifario |
+| QUOTE-001 | READY | DATA-007, UI-002 | Implementar servicio de cálculo tarifario |
 | QUOTE-002 | PENDING | QUOTE-001 | Implementar creación y edición |
 | QUOTE-003 | PENDING | QUOTE-002 | Implementar estados, aprobación e historial |
 | QUOTE-004 | PENDING | QUOTE-003 | Convertir cotización a vuelo |

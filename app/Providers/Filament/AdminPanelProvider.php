@@ -27,14 +27,22 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->brandName('SKY VIP')
             ->login()
             ->darkMode()
             ->viteTheme('resources/css/filament/admin/theme.css')
+            ->sidebarCollapsibleOnDesktop()
             ->colors([
                 'primary' => Color::Cyan,
                 'success' => Color::Green,
                 'warning' => Color::Amber,
                 'danger' => Color::Red,
+            ])
+            ->navigationGroups([
+                'Operacion',
+                'Comercial',
+                'Escuela',
+                'Tecnico',
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

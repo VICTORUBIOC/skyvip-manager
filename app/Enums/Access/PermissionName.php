@@ -5,6 +5,12 @@ namespace App\Enums\Access;
 enum PermissionName: string
 {
     case AccessAdminPanel = 'admin.panel.access';
+    case ViewOperations = 'operations.view';
+    case ViewFlights = 'flights.view';
+    case ViewQuotes = 'quotes.view';
+    case ViewStudents = 'students.view';
+    case ViewMaintenance = 'maintenance.view';
+    case ViewAlerts = 'alerts.view';
     case ViewUsers = 'users.view';
     case CreateUsers = 'users.create';
     case UpdateUsers = 'users.update';

@@ -19,6 +19,21 @@ test('roles and permissions are seeded', function () {
     }
 });
 
+test('operational navigation permissions are assigned by role', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $pilot = User::factory()->create();
+    $pilot->assignRole(RoleName::Pilot->value);
+
+    $maintenance = User::factory()->create();
+    $maintenance->assignRole(RoleName::Maintenance->value);
+
+    expect($pilot->can(PermissionName::ViewFlights->value))->toBeTrue();
+    expect($pilot->can(PermissionName::ViewMaintenance->value))->toBeFalse();
+    expect($maintenance->can(PermissionName::ViewMaintenance->value))->toBeTrue();
+    expect($maintenance->can(PermissionName::ViewQuotes->value))->toBeFalse();
+});
+
 test('demo user victor rubio is seeded as administrator', function () {
     $this->seed();
 

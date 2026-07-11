@@ -2,18 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: UI-001 - Crear theme y tokens SKY VIP
-- Tarea actual: Pendiente de iniciar UI-002 - Crear shell, sidebar y navegación por rol
-- Siguiente tarea: UI-002 - Crear shell, sidebar y navegación por rol
+- Ultima tarea completada: UI-002 - Crear shell, sidebar y navegación por rol
+- Tarea actual: Ciclo 1 terminado
+- Siguiente tarea: QUOTE-001 - Implementar servicio de cálculo tarifario
 
 ## Plan actual
 
-1. Crear theme Filament del panel admin. Hecho.
-2. Definir tokens SKY VIP alineados con `docs/03-ui.md`. Hecho.
-3. Registrar theme en Vite y en `AdminPanelProvider`. Hecho.
-4. Agregar prueba de configuracion del theme. Hecho.
+1. Extender permisos granulares de navegacion operativa. Hecho.
+2. Configurar brand/sidebar del panel. Hecho.
+3. Crear paginas shell por seccion con `canAccess()` por permiso. Hecho.
+4. Agregar pruebas de acceso por rol. Hecho.
 5. Ejecutar pruebas, Pint y build. Hecho.
-6. Actualizar BACKLOG.md y commitear UI-001. En curso.
+6. Actualizar BACKLOG.md y commitear UI-002. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -70,6 +70,11 @@
 - `npm run build` - passed, generated Filament theme asset.
 - `php artisan test` - 85 passed, 214 assertions.
 - `./vendor/bin/pint --test` - passed.
+- `php artisan test` - first UI-002 attempt failed because static Page property types did not match Filament v5.
+- `php artisan test` - 89 passed, 230 assertions.
+- `./vendor/bin/pint --test` - passed.
+- `npm run build` - passed.
+- `php artisan db:seed --no-interaction` - roles, navigation permissions and demo data seeded.
 
 ## Commits
 
@@ -83,7 +88,8 @@
 - `2074bf3` - `feat(data): add checklist schema`
 - `7640435` - `feat(data): add derived module schema`
 - `ec06f67` - `feat(data): add demo models and seeders`
-- Pendiente de crear commit de UI-001.
+- `bf20ce1` - `feat(ui): add sky vip filament theme`
+- `feat(ui): add role based panel shell` - UI-002.
 
 ## Bloqueos
 

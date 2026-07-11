@@ -50,6 +50,12 @@ Roles:
 Permisos base:
 
 - `admin.panel.access`
+- `operations.view`
+- `flights.view`
+- `quotes.view`
+- `students.view`
+- `maintenance.view`
+- `alerts.view`
 - `users.view`
 - `users.create`
 - `users.update`

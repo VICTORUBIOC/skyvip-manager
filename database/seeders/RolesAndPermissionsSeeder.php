@@ -24,20 +24,35 @@ class RolesAndPermissionsSeeder extends Seeder
         $this->syncRole(RoleName::Administrator, PermissionName::values());
         $this->syncRole(RoleName::Management, [
             PermissionName::AccessAdminPanel->value,
+            PermissionName::ViewOperations->value,
+            PermissionName::ViewFlights->value,
+            PermissionName::ViewQuotes->value,
+            PermissionName::ViewAlerts->value,
             PermissionName::ViewUsers->value,
         ]);
         $this->syncRole(RoleName::Operations, [
             PermissionName::AccessAdminPanel->value,
+            PermissionName::ViewOperations->value,
+            PermissionName::ViewFlights->value,
+            PermissionName::ViewQuotes->value,
+            PermissionName::ViewAlerts->value,
             PermissionName::ViewUsers->value,
         ]);
         $this->syncRole(RoleName::Pilot, [
             PermissionName::AccessAdminPanel->value,
+            PermissionName::ViewFlights->value,
+            PermissionName::ViewAlerts->value,
         ]);
         $this->syncRole(RoleName::Instructor, [
             PermissionName::AccessAdminPanel->value,
+            PermissionName::ViewFlights->value,
+            PermissionName::ViewStudents->value,
+            PermissionName::ViewAlerts->value,
         ]);
         $this->syncRole(RoleName::Maintenance, [
             PermissionName::AccessAdminPanel->value,
+            PermissionName::ViewMaintenance->value,
+            PermissionName::ViewAlerts->value,
         ]);
 
         $demoUser = User::query()->updateOrCreate(
