@@ -2,18 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: DATA-003 - Crear migraciones de tarifas y cotizaciones
-- Tarea actual: Pendiente de iniciar DATA-004 - Crear migraciones de vuelos y parámetros
-- Siguiente tarea: DATA-004 - Crear migraciones de vuelos y parámetros
+- Ultima tarea completada: DATA-004 - Crear migraciones de vuelos y parámetros
+- Tarea actual: Pendiente de iniciar DATA-005 - Crear migraciones de checklist
+- Siguiente tarea: DATA-005 - Crear migraciones de checklist
 
 ## Plan actual
 
-1. Crear migracion de tarifas, estimados, recargos, cotizaciones, cargos e historial. Hecho.
-2. Usar decimales para dinero, Hobbs y Flight. Hecho.
-3. Guardar campos de snapshot para tarifa, tiempo, descuento, IVA y recargos sin calcular formulas. Hecho.
+1. Crear migracion de `flights`, `flight_status_history` y `flight_parameters`. Hecho.
+2. Mantener vuelo como fuente central de la operacion. Hecho.
+3. Separar Hobbs y Flight en parametros. Hecho.
 4. Agregar pruebas de esquema y defaults. Hecho.
 5. Ejecutar pruebas, Pint y build. Hecho.
-6. Aplicar migracion local y commitear DATA-003. En curso.
+6. Aplicar migracion local y commitear DATA-004. En curso.
 
 ## Pruebas ejecutadas
 
@@ -47,6 +47,10 @@
 - `npm run build` - passed.
 - `php artisan migrate` - tariff and quote tables migrated after non-destructive idempotent repair.
 - `php artisan migrate:status` - all migrations ran through `2026_07_11_214000_create_tariff_and_quote_tables`.
+- `php artisan test` - 66 passed, 153 assertions.
+- `./vendor/bin/pint --test` - passed.
+- `npm run build` - passed.
+- `php artisan migrate` - flight tables migrated.
 
 ## Commits
 
@@ -55,7 +59,8 @@
 - `a20ed3d` - `chore(stack): configure locale and testing database`
 - `41cac60` - `feat(data): add base enums`
 - `0cd0975` - `feat(data): add catalog and fleet schema`
-- Pendiente de crear commit de DATA-003.
+- `e79a9bc` - `feat(data): add tariff and quote schema`
+- Pendiente de crear commit de DATA-004.
 
 ## Bloqueos
 

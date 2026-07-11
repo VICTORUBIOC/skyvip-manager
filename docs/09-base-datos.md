@@ -68,6 +68,16 @@ Las relaciones iniciales usan borrado restringido para preservar trazabilidad. E
 
 Las cotizaciones guardan campos separados para base, descuento, IVA/impuesto, recargos, total y `pricing_snapshot`. Esta tarea no define formulas tributarias, financieras ni de rentabilidad.
 
+## Vuelos y parámetros
+
+`DATA-004` crea las tablas:
+
+- `flights`
+- `flight_status_history`
+- `flight_parameters`
+
+El vuelo queda como entidad central de la operacion. `flight_parameters` mantiene Hobbs y Flight en columnas separadas, tanto en contadores como en minutos derivados.
+
 ## Seguridad
 
 No versionar `.env`. No exponer secretos ni datos reales sensibles.
