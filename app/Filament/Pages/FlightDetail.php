@@ -37,6 +37,8 @@ class FlightDetail extends Page
                 'statusHistory',
             ])
             ->findOrFail($record);
+
+        abort_unless(auth()->user()?->can('view', $this->flight), 403);
     }
 
     protected static function requiredPermission(): string

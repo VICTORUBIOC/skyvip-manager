@@ -249,7 +249,7 @@ Reglas:
 | FLIGHT-003 | DONE | FLIGHT-002 | Implementar conflictos de aeronave, piloto e instructor |
 | FLIGHT-004 | DONE | FLIGHT-003 | Implementar agenda diaria/semanal |
 | FLIGHT-005 | DONE | FLIGHT-004 | Implementar detalle integral del vuelo |
-| FLIGHT-006 | READY | FLIGHT-005 | Implementar permisos por rol |
+| FLIGHT-006 | DONE | FLIGHT-005 | Implementar permisos por rol |
 
 Criterios críticos:
 
@@ -265,7 +265,7 @@ Criterios críticos:
 
 | ID | Estado | Dependencias | Tarea |
 |---|---|---|---|
-| CHECK-001 | PENDING | FLIGHT-005 | Implementar plantillas |
+| CHECK-001 | READY | FLIGHT-005 | Implementar plantillas |
 | CHECK-002 | PENDING | CHECK-001 | Generar checklist por vuelo |
 | CHECK-003 | PENDING | CHECK-002 | Implementar ejecución por etapas |
 | CHECK-004 | PENDING | CHECK-003 | Implementar bloqueos críticos |

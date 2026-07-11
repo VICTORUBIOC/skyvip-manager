@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Enums\Access\PermissionName;
+use App\Enums\Access\RoleName;
 use App\Enums\Flights\FlightStatus;
 use App\Models\Flight;
 use App\Models\User;
@@ -16,7 +17,18 @@ class FlightPolicy
 
     public function view(User $user, Flight $flight): bool
     {
-        return $user->can(PermissionName::ViewFlights->value);
+        if (! $user->can(PermissionName::ViewFlights->value)) {
+            return false;
+        }
+
+        if ($user->hasAnyRole([RoleName::Administrator->value, RoleName::Management->value, RoleName::Operations->value])) {
+            return true;
+        }
+
+        $pilotId = $user->pilot?->id;
+
+        return $pilotId !== null
+            && in_array($pilotId, [$flight->pilot_id, $flight->instructor_id], true);
     }
 
     public function create(User $user): bool

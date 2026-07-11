@@ -54,6 +54,8 @@ Se bloquean conflictos por aeronave, piloto e instructor en vuelos no cancelados
 
 `FLIGHT-005` expone el detalle integral del vuelo como pantalla operacional principal. No calcula cierre, parametros ni derivados; solo presenta relaciones, programacion, tripulacion, checklist, parametros e historial disponible.
 
+`FLIGHT-006` aplica visibilidad por rol en agenda y acceso directo al detalle. El filtro usa la asignacion del usuario a `pilots.user_id`.
+
 ## Cierre
 
 El cierre de vuelo no puede duplicar:

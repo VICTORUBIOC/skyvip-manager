@@ -74,7 +74,7 @@ class FlightBoard extends Page
         $query = app(FlightAgendaQuery::class);
 
         return $this->viewMode === 'week'
-            ? $query->forWeek($date)
-            : $query->forDay($date);
+            ? $query->forWeek($date, auth()->user())
+            : $query->forDay($date, auth()->user());
     }
 }

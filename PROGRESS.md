@@ -2,18 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: FLIGHT-005 - Implementar detalle integral del vuelo
-- Tarea actual: Ciclo 3 en progreso
-- Siguiente tarea: FLIGHT-006 - Implementar permisos por rol
+- Ultima tarea completada: FLIGHT-006 - Implementar permisos por rol
+- Tarea actual: Ciclo 3 terminado
+- Siguiente tarea: CHECK-001 - Implementar plantillas
 
 ## Plan actual
 
-1. Marcar FLIGHT-005 en progreso. Hecho.
-2. Crear pagina de detalle de vuelo. Hecho.
-3. Enlazar agenda con detalle. Hecho.
-4. Probar acceso directo y render de datos integrales. Hecho.
+1. Marcar FLIGHT-006 en progreso. Hecho.
+2. Restringir detalle por policy de vuelo. Hecho.
+3. Filtrar agenda por usuario/rol. Hecho.
+4. Probar acceso directo por rol. Hecho.
 5. Ejecutar pruebas, Pint y build. Hecho.
-6. Marcar FLIGHT-005 como DONE y promover FLIGHT-006. Hecho.
+6. Marcar FLIGHT-006 como DONE y promover CHECK-001. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -133,6 +133,10 @@
 - FLIGHT-005: `php artisan test` - 114 passed, 394 assertions.
 - FLIGHT-005: `./vendor/bin/pint --test` - passed.
 - FLIGHT-005: `npm run build` - passed.
+- FLIGHT-006: `php artisan test tests/Feature/Filament/FlightBoardTest.php` - 4 passed, 16 assertions.
+- FLIGHT-006: `php artisan test` - 115 passed, 398 assertions.
+- FLIGHT-006: `./vendor/bin/pint --test` - passed.
+- FLIGHT-006: `npm run build` - passed.
 
 ## Commits
 
@@ -159,6 +163,7 @@
 - `feat(flights): prevent scheduling conflicts` - FLIGHT-003.
 - `feat(flights): add flight agenda board` - FLIGHT-004.
 - `feat(flights): add integral flight detail page` - FLIGHT-005.
+- `feat(flights): enforce role based flight visibility` - FLIGHT-006.
 
 ## Bloqueos
 

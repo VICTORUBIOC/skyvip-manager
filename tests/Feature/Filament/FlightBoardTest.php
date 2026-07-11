@@ -7,6 +7,7 @@ use App\Models\Aircraft;
 use App\Models\Customer;
 use App\Models\Flight;
 use App\Models\FlightType;
+use App\Models\Pilot;
 use App\Models\Route;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -88,6 +89,50 @@ test('flight detail renders integral operational data', function () {
         ->assertSee('Parametros')
         ->assertSee('Checklist')
         ->assertSee('Historial');
+});
+
+test('pilot only sees assigned flights in agenda and detail', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $user = User::factory()->create();
+    $user->assignRole(RoleName::Pilot->value);
+    $pilot = Pilot::factory()->create(['user_id' => $user->id]);
+
+    [$customer, $aircraft, $route, $flightType] = flightBoardFixture();
+
+    $assigned = Flight::factory()->create([
+        'customer_id' => $customer->id,
+        'aircraft_id' => $aircraft->id,
+        'route_id' => $route->id,
+        'flight_type_id' => $flightType->id,
+        'pilot_id' => $pilot->id,
+        'scheduled_departure_at' => '2026-08-15 14:00:00',
+        'scheduled_arrival_at' => '2026-08-15 15:00:00',
+    ]);
+
+    $otherAircraft = Aircraft::factory()->create(['registration' => 'HC-NOT']);
+    $other = Flight::factory()->create([
+        'customer_id' => $customer->id,
+        'aircraft_id' => $otherAircraft->id,
+        'route_id' => $route->id,
+        'flight_type_id' => $flightType->id,
+        'scheduled_departure_at' => '2026-08-15 16:00:00',
+        'scheduled_arrival_at' => '2026-08-15 17:00:00',
+    ]);
+
+    Livewire::actingAs($user)
+        ->test(FlightBoard::class)
+        ->set('selectedDate', '2026-08-15')
+        ->assertSee($aircraft->registration)
+        ->assertDontSee($otherAircraft->registration);
+
+    $this->actingAs($user)
+        ->get(FlightDetail::getUrl(['record' => $assigned->id], panel: 'admin', isAbsolute: false))
+        ->assertOk();
+
+    $this->actingAs($user)
+        ->get(FlightDetail::getUrl(['record' => $other->id], panel: 'admin', isAbsolute: false))
+        ->assertForbidden();
 });
 
 /**

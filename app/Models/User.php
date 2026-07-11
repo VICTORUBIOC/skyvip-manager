@@ -67,4 +67,9 @@ class User extends Authenticatable implements FilamentUser // implements MustVer
     {
         return $this->can(PermissionName::AccessAdminPanel->value);
     }
+
+    public function pilot()
+    {
+        return $this->hasOne(Pilot::class);
+    }
 }
