@@ -2,18 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: STACK-003 - Configurar zona horaria, locale y entorno de pruebas separado
-- Tarea actual: Pendiente de iniciar DATA-001 - Crear enums base
-- Siguiente tarea: DATA-001 - Crear enums base
+- Ultima tarea completada: DATA-001 - Crear enums base
+- Tarea actual: Pendiente de iniciar DATA-002 - Crear migraciones de catálogos y flota
+- Siguiente tarea: DATA-002 - Crear migraciones de catálogos y flota
 
 ## Plan actual
 
-1. Configurar timezone visible `America/Guayaquil`. Hecho.
-2. Configurar locale/fallback/faker en español. Hecho.
-3. Separar la base de datos de testing de `skyvip`. Hecho.
-4. Agregar pruebas de configuracion. Hecho.
+1. Crear enums base de cotizaciones, vuelos, checklist, combustible, alertas y finanzas. Hecho.
+2. Mantenerlos como vocabulario tipado sin transiciones de negocio. Hecho.
+3. Documentar que las transiciones se definiran en tareas posteriores. Hecho.
+4. Agregar pruebas unitarias de valores. Hecho.
 5. Ejecutar pruebas, Pint y build. Hecho.
-6. Actualizar BACKLOG.md y commitear STACK-003. En curso.
+6. Actualizar BACKLOG.md y commitear DATA-001. En curso.
 
 ## Pruebas ejecutadas
 
@@ -29,12 +29,16 @@
 - `php artisan test` - 36 passed, 89 assertions.
 - `./vendor/bin/pint --test` - passed.
 - `npm run build` - passed.
+- `php artisan test` - 42 passed, 95 assertions.
+- `./vendor/bin/pint --test` - passed.
+- `npm run build` - passed.
 
 ## Commits
 
 - `70d005c` - `feat(stack): install filament panel`
 - `01d09ef` - `feat(stack): configure roles and permissions`
-- Pendiente de crear commit de STACK-003.
+- `a20ed3d` - `chore(stack): configure locale and testing database`
+- Pendiente de crear commit de DATA-001.
 
 ## Bloqueos
 

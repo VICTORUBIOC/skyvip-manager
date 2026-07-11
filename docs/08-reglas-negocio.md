@@ -38,3 +38,7 @@ Hobbs y Flight son contadores separados. Nunca se combinan en un único horómet
 ## Demo
 
 Cuando una regla real falte, usar una configuración provisional claramente marcada y datos ficticios.
+
+## Vocabulario base
+
+`DATA-001` define enums iniciales para estados y categorias operativas. Estos enums son vocabulario tipado para evitar strings magicos; no definen por si solos transiciones, permisos, formulas ni reglas definitivas.
