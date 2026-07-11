@@ -2,18 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: DATA-004 - Crear migraciones de vuelos y parámetros
-- Tarea actual: Pendiente de iniciar DATA-005 - Crear migraciones de checklist
-- Siguiente tarea: DATA-005 - Crear migraciones de checklist
+- Ultima tarea completada: DATA-005 - Crear migraciones de checklist
+- Tarea actual: Pendiente de iniciar DATA-006 - Crear migraciones de estudiantes, combustible, mantenimiento, finanzas y alertas
+- Siguiente tarea: DATA-006 - Crear migraciones de estudiantes, combustible, mantenimiento, finanzas y alertas
 
 ## Plan actual
 
-1. Crear migracion de `flights`, `flight_status_history` y `flight_parameters`. Hecho.
-2. Mantener vuelo como fuente central de la operacion. Hecho.
-3. Separar Hobbs y Flight en parametros. Hecho.
+1. Crear migracion de plantillas, items, checklist por vuelo e items ejecutados. Hecho.
+2. Usar estados de checklist como strings casteables a enum. Hecho.
+3. Guardar snapshots de items ejecutados sin inventar contenido tecnico. Hecho.
 4. Agregar pruebas de esquema y defaults. Hecho.
 5. Ejecutar pruebas, Pint y build. Hecho.
-6. Aplicar migracion local y commitear DATA-004. En curso.
+6. Aplicar migracion local y commitear DATA-005. En curso.
 
 ## Pruebas ejecutadas
 
@@ -51,6 +51,10 @@
 - `./vendor/bin/pint --test` - passed.
 - `npm run build` - passed.
 - `php artisan migrate` - flight tables migrated.
+- `php artisan test` - 71 passed, 165 assertions.
+- `./vendor/bin/pint --test` - passed.
+- `npm run build` - passed.
+- `php artisan migrate` - checklist tables migrated.
 
 ## Commits
 
@@ -60,7 +64,8 @@
 - `41cac60` - `feat(data): add base enums`
 - `0cd0975` - `feat(data): add catalog and fleet schema`
 - `e79a9bc` - `feat(data): add tariff and quote schema`
-- Pendiente de crear commit de DATA-004.
+- `efbd4c3` - `feat(data): add flight schema`
+- Pendiente de crear commit de DATA-005.
 
 ## Bloqueos
 

@@ -78,6 +78,17 @@ Las cotizaciones guardan campos separados para base, descuento, IVA/impuesto, re
 
 El vuelo queda como entidad central de la operacion. `flight_parameters` mantiene Hobbs y Flight en columnas separadas, tanto en contadores como en minutos derivados.
 
+## Checklist
+
+`DATA-005` crea las tablas:
+
+- `checklist_templates`
+- `checklist_template_items`
+- `flight_checklists`
+- `flight_checklist_items`
+
+Los checklists ejecutados guardan snapshots de nombre, fase, version e items para preservar trazabilidad aunque cambie la plantilla.
+
 ## Seguridad
 
 No versionar `.env`. No exponer secretos ni datos reales sensibles.
