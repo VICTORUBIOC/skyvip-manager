@@ -2,18 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: DATA-002 - Crear migraciones de catálogos y flota
-- Tarea actual: Pendiente de iniciar DATA-003 - Crear migraciones de tarifas y cotizaciones
-- Siguiente tarea: DATA-003 - Crear migraciones de tarifas y cotizaciones
+- Ultima tarea completada: DATA-003 - Crear migraciones de tarifas y cotizaciones
+- Tarea actual: Pendiente de iniciar DATA-004 - Crear migraciones de vuelos y parámetros
+- Siguiente tarea: DATA-004 - Crear migraciones de vuelos y parámetros
 
 ## Plan actual
 
-1. Crear migracion de `aircraft_models`, `aircraft`, `pilots`, `customers`, `students`, `airports`, `routes` y `flight_types`. Hecho.
-2. Usar claves foraneas con borrado restringido para trazabilidad. Hecho.
-3. Separar contadores Hobbs y Flight cuando aparezcan en flota. Hecho.
-4. Agregar pruebas de esquema. Hecho.
+1. Crear migracion de tarifas, estimados, recargos, cotizaciones, cargos e historial. Hecho.
+2. Usar decimales para dinero, Hobbs y Flight. Hecho.
+3. Guardar campos de snapshot para tarifa, tiempo, descuento, IVA y recargos sin calcular formulas. Hecho.
+4. Agregar pruebas de esquema y defaults. Hecho.
 5. Ejecutar pruebas, Pint y build. Hecho.
-6. Actualizar BACKLOG.md y commitear DATA-002. En curso.
+6. Aplicar migracion local y commitear DATA-003. En curso.
 
 ## Pruebas ejecutadas
 
@@ -37,6 +37,16 @@
 - `./vendor/bin/pint --test` - passed.
 - `npm run build` - passed.
 - `php artisan migrate` - catalog and fleet tables migrated.
+- `php artisan test` - 61 passed, 140 assertions.
+- `./vendor/bin/pint --test` - passed.
+- `npm run build` - passed.
+- `php artisan migrate` - failed on `DATA-003` because MySQL rejected an auto-generated unique index name longer than 64 chars.
+- `php artisan migrate:status` - `2026_07_11_214000_create_tariff_and_quote_tables` remains Pending.
+- `php artisan test` - 61 passed, 140 assertions.
+- `./vendor/bin/pint --test` - passed.
+- `npm run build` - passed.
+- `php artisan migrate` - tariff and quote tables migrated after non-destructive idempotent repair.
+- `php artisan migrate:status` - all migrations ran through `2026_07_11_214000_create_tariff_and_quote_tables`.
 
 ## Commits
 
@@ -44,9 +54,11 @@
 - `01d09ef` - `feat(stack): configure roles and permissions`
 - `a20ed3d` - `chore(stack): configure locale and testing database`
 - `41cac60` - `feat(data): add base enums`
-- Pendiente de crear commit de DATA-002.
+- `0cd0975` - `feat(data): add catalog and fleet schema`
+- Pendiente de crear commit de DATA-003.
 
 ## Bloqueos
 
 - Repositorio tenia gobierno/documentos sin seguimiento antes de iniciar; no se revirtieron.
 - `composer require` termino con error de script `boost:update` porque Boost no esta instalado/configurado, pero las dependencias quedaron resueltas y las puertas de calidad pasan.
+- DATA-003: el primer intento de `php artisan migrate` sobre `skyvip` fallo y dejo la migracion pendiente con tablas parciales creadas antes del error. Se reparo sin acciones destructivas haciendo la migracion idempotente y agregando el indice faltante.

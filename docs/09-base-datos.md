@@ -54,6 +54,20 @@ La suite automatizada usa SQLite en memoria (`DB_DATABASE=:memory:`) definida en
 
 Las relaciones iniciales usan borrado restringido para preservar trazabilidad. En `aircraft`, Hobbs y Flight se guardan como contadores decimales separados.
 
+## Tarifas y cotizaciones
+
+`DATA-003` crea las tablas:
+
+- `tariff_versions`
+- `aircraft_hourly_rates`
+- `aircraft_route_estimates`
+- `tariff_surcharges`
+- `quotes`
+- `quote_charges`
+- `quote_status_history`
+
+Las cotizaciones guardan campos separados para base, descuento, IVA/impuesto, recargos, total y `pricing_snapshot`. Esta tarea no define formulas tributarias, financieras ni de rentabilidad.
+
 ## Seguridad
 
 No versionar `.env`. No exponer secretos ni datos reales sensibles.
