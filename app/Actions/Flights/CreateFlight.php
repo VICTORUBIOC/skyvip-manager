@@ -5,6 +5,7 @@ namespace App\Actions\Flights;
 use App\Enums\Flights\FlightStatus;
 use App\Models\Flight;
 use App\Models\User;
+use App\Services\Scheduling\FlightConflictDetector;
 use App\ValueObjects\Flights\FlightData;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -12,9 +13,12 @@ use Illuminate\Support\Facades\Gate;
 
 class CreateFlight
 {
+    public function __construct(private readonly FlightConflictDetector $conflicts) {}
+
     public function handle(User $actor, FlightData $data): Flight
     {
         Gate::forUser($actor)->authorize('create', Flight::class);
+        $this->conflicts->assertNoConflicts($data);
 
         return DB::transaction(fn (): Flight => Flight::query()->create([
             'quote_id' => $data->quoteId,

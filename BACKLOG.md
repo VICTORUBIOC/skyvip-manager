@@ -246,8 +246,8 @@ Reglas:
 |---|---|---|---|
 | FLIGHT-001 | DONE | QUOTE-004 | Implementar creación y edición de vuelo |
 | FLIGHT-002 | DONE | FLIGHT-001 | Implementar estados e historial |
-| FLIGHT-003 | READY | FLIGHT-002 | Implementar conflictos de aeronave, piloto e instructor |
-| FLIGHT-004 | PENDING | FLIGHT-003 | Implementar agenda diaria/semanal |
+| FLIGHT-003 | DONE | FLIGHT-002 | Implementar conflictos de aeronave, piloto e instructor |
+| FLIGHT-004 | READY | FLIGHT-003 | Implementar agenda diaria/semanal |
 | FLIGHT-005 | PENDING | FLIGHT-004 | Implementar detalle integral del vuelo |
 | FLIGHT-006 | PENDING | FLIGHT-005 | Implementar permisos por rol |
 

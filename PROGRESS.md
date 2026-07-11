@@ -2,18 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: FLIGHT-002 - Implementar estados e historial
+- Ultima tarea completada: FLIGHT-003 - Implementar conflictos de aeronave, piloto e instructor
 - Tarea actual: Ciclo 3 en progreso
-- Siguiente tarea: FLIGHT-003 - Implementar conflictos de aeronave, piloto e instructor
+- Siguiente tarea: FLIGHT-004 - Implementar agenda diaria/semanal
 
 ## Plan actual
 
-1. Marcar FLIGHT-002 en progreso. Hecho.
-2. Agregar permiso de cambio de estado de vuelos. Hecho.
-3. Implementar Action de transicion con historial. Hecho.
-4. Probar transiciones validas e invalidas. Hecho.
+1. Marcar FLIGHT-003 en progreso. Hecho.
+2. Crear servicio de deteccion de conflictos. Hecho.
+3. Integrar validacion en CreateFlight y UpdateFlight. Hecho.
+4. Probar conflictos de aeronave, piloto e instructor. Hecho.
 5. Ejecutar pruebas, Pint y build. Hecho.
-6. Marcar FLIGHT-002 como DONE y promover FLIGHT-003. Hecho.
+6. Marcar FLIGHT-003 como DONE y promover FLIGHT-004. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -119,6 +119,11 @@
 - FLIGHT-002: `./vendor/bin/pint --test` - passed.
 - FLIGHT-002: `npm run build` - passed.
 - FLIGHT-002: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
+- FLIGHT-003: `php artisan test tests/Feature/Flights/FlightConflictTest.php` - 3 passed, 6 assertions.
+- FLIGHT-003: `php artisan test` - 111 passed, 382 assertions.
+- FLIGHT-003: `./vendor/bin/pint --test` - first attempt failed on import order; fixed.
+- FLIGHT-003: `./vendor/bin/pint --test` - passed.
+- FLIGHT-003: `npm run build` - passed.
 
 ## Commits
 
@@ -142,6 +147,7 @@
 - `feat(quotes): add operational quote flow screen` - QUOTE-005.
 - `feat(flights): add flight create and update actions` - FLIGHT-001.
 - `feat(flights): add flight status workflow` - FLIGHT-002.
+- `feat(flights): prevent scheduling conflicts` - FLIGHT-003.
 
 ## Bloqueos
 

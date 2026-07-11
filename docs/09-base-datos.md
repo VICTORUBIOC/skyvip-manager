@@ -90,6 +90,8 @@ El vuelo queda como entidad central de la operacion. `flight_parameters` mantien
 
 `FLIGHT-002` escribe historial de estado en `flight_status_history` mediante el modelo `FlightStatusHistory`, con casts a enum para `from_status` y `to_status`.
 
+`FLIGHT-003` usa los indices existentes de `flights` por aeronave, piloto, instructor y salida programada para consultar solapamientos.
+
 ## Checklist
 
 `DATA-005` crea las tablas:
