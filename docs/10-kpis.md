@@ -1,0 +1,40 @@
+# KPIs
+
+## Objetivo
+
+Los KPIs del MVP deben apoyar decisiones operacionales y de demo, no sustituir contabilidad ni reportes certificados.
+
+## Operaciones
+
+- Vuelos hoy.
+- Vuelos programados.
+- Vuelos en operación.
+- Vuelos completados.
+- Alertas críticas abiertas.
+- Disponibilidad de flota.
+
+## Gerencia
+
+- Ingresos operativos demo.
+- Costos directos demo.
+- Margen directo provisional.
+- Utilización de aeronaves.
+- Cumplimiento de programación.
+
+## Piloto e instructor
+
+- Próximos vuelos.
+- Checklists pendientes.
+- Horas registradas demo.
+- Alertas asignadas.
+
+## Mantenimiento
+
+- Próximos eventos.
+- Aeronaves bloqueadas.
+- Alertas por severidad.
+- Contadores demo.
+
+## Restricción
+
+No presentar fórmulas definitivas de rentabilidad, impuestos o mantenimiento sin reglas confirmadas.
