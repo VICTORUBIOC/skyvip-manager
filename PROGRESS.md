@@ -2,19 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: CLOSE-003 - Implementar cierre operacional
+- Ultima tarea completada: CLOSE-004 - Implementar cierre administrativo
 - Tarea actual: Ciclo 5 en progreso
-- Siguiente tarea: CLOSE-004 - Implementar cierre administrativo
+- Siguiente tarea: CLOSE-005 - Probar idempotencia y rollback
 
 ## Plan actual
 
-1. Marcar CLOSE-003 en progreso. Hecho.
-2. Agregar permiso y Policy para cierre operacional. Hecho.
-3. Crear Action idempotente de cierre operacional con historial. Hecho.
-4. Validar parametros calculados y checklist no pendiente/bloqueado. Hecho.
+1. Marcar CLOSE-004 en progreso. Hecho.
+2. Agregar permiso y Policy para cierre administrativo. Hecho.
+3. Crear Action idempotente de cierre administrativo con historial. Hecho.
+4. Validar que el vuelo ya este cerrado operacionalmente. Hecho.
 5. Cubrir cierre, idempotencia, validaciones y permisos con pruebas. Hecho.
 6. Ejecutar pruebas, Pint y build. Hecho.
-7. Marcar CLOSE-003 como DONE y promover CLOSE-004. Hecho.
+7. Marcar CLOSE-004 como DONE y promover CLOSE-005. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -182,6 +182,14 @@
 - CLOSE-003: `./vendor/bin/pint --test` - passed.
 - CLOSE-003: `npm run build` - passed.
 - CLOSE-003: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
+- CLOSE-004: `php artisan test tests/Feature/Flights/AdministrativeClosureTest.php` - 3 passed, 11 assertions.
+- CLOSE-004: `php artisan test tests/Feature/Permissions/RoleAccessTest.php` - 6 passed, 63 assertions.
+- CLOSE-004: `php artisan test` - 141 passed, 515 assertions.
+- CLOSE-004: `./vendor/bin/pint --test` - first attempt failed on imports in `AdministrativeClosureTest`; fixed with Pint.
+- CLOSE-004: `./vendor/bin/pint --test` - passed.
+- CLOSE-004: `npm run build` - passed.
+- CLOSE-004: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
+- CLOSE-004: `php artisan test` - 141 passed, 515 assertions after formatting.
 
 ## Commits
 
@@ -217,6 +225,7 @@
 - `feat(flights): record actual flight parameters` - CLOSE-001.
 - `feat(flights): calculate flight parameter totals` - CLOSE-002.
 - `feat(flights): add operational closure` - CLOSE-003.
+- `feat(flights): add administrative closure` - CLOSE-004.
 
 ## Bloqueos
 

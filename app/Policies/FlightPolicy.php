@@ -59,4 +59,10 @@ class FlightPolicy
         return $user->can(PermissionName::OperationallyCloseFlights->value)
             && $this->view($user, $flight);
     }
+
+    public function administrativelyClose(User $user, Flight $flight): bool
+    {
+        return $user->can(PermissionName::AdministrativelyCloseFlights->value)
+            && $this->view($user, $flight);
+    }
 }

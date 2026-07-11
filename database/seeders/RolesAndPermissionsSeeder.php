@@ -31,6 +31,7 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::ChangeFlightStatus->value,
             PermissionName::RecordFlightParameters->value,
             PermissionName::OperationallyCloseFlights->value,
+            PermissionName::AdministrativelyCloseFlights->value,
             PermissionName::ExecuteChecklists->value,
             PermissionName::ViewQuotes->value,
             PermissionName::CreateQuotes->value,

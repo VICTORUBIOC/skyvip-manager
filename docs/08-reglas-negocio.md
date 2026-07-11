@@ -68,6 +68,7 @@ El cierre de vuelo no puede duplicar:
 - alertas.
 
 `CLOSE-003` cierra operacionalmente vuelos completados desde `OperationallyCloseFlight`. Requiere parametros calculados y checklists completados; registra `operationally_closed_at`, cambia estado a `operationally_closed` y escribe historial una sola vez.
+`CLOSE-004` cierra administrativamente vuelos ya cerrados operacionalmente desde `AdministrativelyCloseFlight`. Registra `administratively_closed_at`, cambia estado a `administratively_closed` y escribe historial una sola vez.
 
 ## Parámetros
 

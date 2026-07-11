@@ -31,6 +31,7 @@ test('operational navigation permissions are assigned by role', function () {
     expect($pilot->can(PermissionName::ViewFlights->value))->toBeTrue();
     expect($pilot->can(PermissionName::RecordFlightParameters->value))->toBeTrue();
     expect($pilot->can(PermissionName::OperationallyCloseFlights->value))->toBeFalse();
+    expect($pilot->can(PermissionName::AdministrativelyCloseFlights->value))->toBeFalse();
     expect($pilot->can(PermissionName::ExecuteChecklists->value))->toBeTrue();
     expect($pilot->can(PermissionName::CreateQuotes->value))->toBeFalse();
     expect($pilot->can(PermissionName::ViewMaintenance->value))->toBeFalse();
@@ -38,7 +39,14 @@ test('operational navigation permissions are assigned by role', function () {
     expect($maintenance->can(PermissionName::ViewQuotes->value))->toBeFalse();
     expect($maintenance->can(PermissionName::RecordFlightParameters->value))->toBeFalse();
     expect($maintenance->can(PermissionName::OperationallyCloseFlights->value))->toBeFalse();
+    expect($maintenance->can(PermissionName::AdministrativelyCloseFlights->value))->toBeFalse();
     expect($maintenance->can(PermissionName::ExecuteChecklists->value))->toBeFalse();
+
+    $management = User::factory()->create();
+    $management->assignRole(RoleName::Management->value);
+
+    expect($management->can(PermissionName::OperationallyCloseFlights->value))->toBeTrue();
+    expect($management->can(PermissionName::AdministrativelyCloseFlights->value))->toBeTrue();
 
     $operations = User::factory()->create();
     $operations->assignRole(RoleName::Operations->value);
@@ -49,6 +57,7 @@ test('operational navigation permissions are assigned by role', function () {
     expect($operations->can(PermissionName::ChangeFlightStatus->value))->toBeTrue();
     expect($operations->can(PermissionName::RecordFlightParameters->value))->toBeTrue();
     expect($operations->can(PermissionName::OperationallyCloseFlights->value))->toBeTrue();
+    expect($operations->can(PermissionName::AdministrativelyCloseFlights->value))->toBeFalse();
     expect($operations->can(PermissionName::ExecuteChecklists->value))->toBeTrue();
     expect($operations->can(PermissionName::CreateQuotes->value))->toBeTrue();
     expect($operations->can(PermissionName::UpdateQuotes->value))->toBeTrue();
