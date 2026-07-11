@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Actions\Checklists;
+
+use App\Enums\Checklists\ChecklistStatus;
+use App\Models\FlightChecklistItem;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+class CompleteFlightChecklistItem
+{
+    public function handle(User $actor, FlightChecklistItem $item, ?string $notes = null): FlightChecklistItem
+    {
+        return DB::transaction(function () use ($actor, $item, $notes): FlightChecklistItem {
+            $item->forceFill([
+                'status' => ChecklistStatus::Completed,
+                'completed_by_user_id' => $actor->id,
+                'completed_at' => now(),
+                'notes' => $notes,
+            ])->save();
+
+            $checklist = $item->flightChecklist()->with(['items'])->firstOrFail();
+
+            if ($checklist->items->every(fn (FlightChecklistItem $item): bool => $item->status === ChecklistStatus::Completed)) {
+                $checklist->forceFill([
+                    'status' => ChecklistStatus::Completed,
+                    'completed_by_user_id' => $actor->id,
+                    'completed_at' => now(),
+                ])->save();
+            } elseif ($checklist->status === ChecklistStatus::Pending) {
+                $checklist->forceFill([
+                    'status' => ChecklistStatus::InProgress,
+                    'started_by_user_id' => $actor->id,
+                    'started_at' => now(),
+                ])->save();
+            }
+
+            return $item->refresh();
+        });
+    }
+}

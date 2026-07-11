@@ -2,17 +2,17 @@
 
 ## Estado
 
-- Ultima tarea completada: CHECK-002 - Generar checklist por vuelo
+- Ultima tarea completada: CHECK-003 - Implementar ejecución por etapas
 - Tarea actual: Ciclo 4 en progreso
-- Siguiente tarea: CHECK-003 - Implementar ejecución por etapas
+- Siguiente tarea: CHECK-004 - Implementar bloqueos críticos
 
 ## Plan actual
 
-1. Marcar CHECK-002 en progreso. Hecho.
-2. Crear Action de generacion por vuelo. Hecho.
-3. Probar snapshots e idempotencia. Hecho.
+1. Marcar CHECK-003 en progreso. Hecho.
+2. Crear Actions de inicio y completado de items. Hecho.
+3. Probar avance de estados. Hecho.
 4. Ejecutar pruebas, Pint y build. Hecho.
-5. Marcar CHECK-002 como DONE y promover CHECK-003. Hecho.
+5. Marcar CHECK-003 como DONE y promover CHECK-004. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -144,6 +144,10 @@
 - CHECK-002: `php artisan test` - 119 passed, 412 assertions.
 - CHECK-002: `./vendor/bin/pint --test` - passed.
 - CHECK-002: `npm run build` - passed.
+- CHECK-003: `php artisan test tests/Feature/Checklists/ExecuteFlightChecklistTest.php` - 2 passed, 6 assertions.
+- CHECK-003: `php artisan test` - 121 passed, 418 assertions.
+- CHECK-003: `./vendor/bin/pint --test` - passed.
+- CHECK-003: `npm run build` - passed.
 
 ## Commits
 
@@ -173,6 +177,7 @@
 - `feat(flights): enforce role based flight visibility` - FLIGHT-006.
 - `feat(checklists): add checklist template action` - CHECK-001.
 - `feat(checklists): generate flight checklists` - CHECK-002.
+- `feat(checklists): execute checklist items` - CHECK-003.
 
 ## Bloqueos
 

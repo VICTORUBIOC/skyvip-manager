@@ -267,8 +267,8 @@ Criterios críticos:
 |---|---|---|---|
 | CHECK-001 | DONE | FLIGHT-005 | Implementar plantillas |
 | CHECK-002 | DONE | CHECK-001 | Generar checklist por vuelo |
-| CHECK-003 | READY | CHECK-002 | Implementar ejecución por etapas |
-| CHECK-004 | PENDING | CHECK-003 | Implementar bloqueos críticos |
+| CHECK-003 | DONE | CHECK-002 | Implementar ejecución por etapas |
+| CHECK-004 | READY | CHECK-003 | Implementar bloqueos críticos |
 | CHECK-005 | PENDING | CHECK-004 | Implementar UI responsive y pruebas |
 
 Para demo usar una plantilla ficticia resumida. No inventar parámetros técnicos reales.
