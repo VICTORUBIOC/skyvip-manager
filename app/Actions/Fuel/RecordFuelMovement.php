@@ -31,6 +31,7 @@ class RecordFuelMovement
                 'flight_id' => $data->flightId,
                 'aircraft_id' => $data->aircraftId,
                 'type' => $data->type,
+                'source' => null,
                 'quantity' => $quantity->value,
                 'unit_cost' => $data->unitCost,
                 'currency' => $data->currency,

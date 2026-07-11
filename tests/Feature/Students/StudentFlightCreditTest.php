@@ -6,8 +6,10 @@ use App\Actions\Flights\RecordFlightParameters;
 use App\Actions\Students\CreditStudentFlightHours;
 use App\Enums\Access\RoleName;
 use App\Enums\Flights\FlightStatus;
+use App\Models\Airport;
 use App\Models\Flight;
 use App\Models\FlightType;
+use App\Models\FuelLocation;
 use App\Models\Student;
 use App\Models\StudentEnrollment;
 use App\Models\StudentProgram;
@@ -113,6 +115,7 @@ function baseCalculatedFlight(int $flightMinutes = 54): array
         'status' => FlightStatus::Completed,
         'flight_type_id' => FlightType::factory()->create(['is_training' => false])->id,
     ]);
+    studentCreditFuelLocation();
 
     $flightEnd = match ($flightMinutes) {
         1 => '80.01',
@@ -130,4 +133,21 @@ function baseCalculatedFlight(int $flightMinutes = 54): array
     app(CalculateFlightParameters::class)->handle($actor, $flight->refresh());
 
     return [$actor, $flight->refresh()];
+}
+
+function studentCreditFuelLocation(): FuelLocation
+{
+    $airport = Airport::query()->create([
+        'code' => 'SCF'.fake()->unique()->numberBetween(100, 999),
+        'name' => 'Aeropuerto demo credito estudiante',
+        'city' => 'Demo',
+        'country' => 'Ecuador',
+        'is_active' => true,
+    ]);
+
+    return FuelLocation::query()->create([
+        'name' => 'Tanque credito estudiante '.fake()->unique()->uuid(),
+        'airport_id' => $airport->id,
+        'is_active' => true,
+    ]);
 }

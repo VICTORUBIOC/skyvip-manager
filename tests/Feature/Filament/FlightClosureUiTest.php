@@ -5,7 +5,9 @@ use App\Actions\Flights\RecordFlightParameters;
 use App\Enums\Access\RoleName;
 use App\Enums\Flights\FlightStatus;
 use App\Filament\Pages\FlightDetail;
+use App\Models\Airport;
 use App\Models\Flight;
+use App\Models\FuelLocation;
 use App\Models\User;
 use App\ValueObjects\Flights\FlightParameterData;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -52,6 +54,7 @@ function closureUiReadyFlight(): array
     $management->assignRole(RoleName::Management->value);
 
     $flight = Flight::factory()->create(['status' => FlightStatus::Completed]);
+    closureUiFuelLocation();
 
     app(RecordFlightParameters::class)->handle($operations, $flight, new FlightParameterData(
         hobbsStart: '120.10',
@@ -64,4 +67,21 @@ function closureUiReadyFlight(): array
     app(CalculateFlightParameters::class)->handle($operations, $flight->refresh());
 
     return [$operations, $management, $flight->refresh()];
+}
+
+function closureUiFuelLocation(): FuelLocation
+{
+    $airport = Airport::query()->create([
+        'code' => 'CUI'.fake()->unique()->numberBetween(100, 999),
+        'name' => 'Aeropuerto demo UI cierre',
+        'city' => 'Demo',
+        'country' => 'Ecuador',
+        'is_active' => true,
+    ]);
+
+    return FuelLocation::query()->create([
+        'name' => 'Tanque UI cierre '.fake()->unique()->uuid(),
+        'airport_id' => $airport->id,
+        'is_active' => true,
+    ]);
 }

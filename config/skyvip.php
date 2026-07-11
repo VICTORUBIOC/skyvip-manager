@@ -35,4 +35,10 @@ return [
         'credit_minutes_source' => 'flight_minutes',
         'credit_hour_rounding' => 'round',
     ],
+
+    'fuel' => [
+        'provisional' => true,
+        'flight_consumption_source' => 'flight_consumption',
+        'default_location_strategy' => 'first_active',
+    ],
 ];

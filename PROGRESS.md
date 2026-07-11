@@ -2,19 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: FUEL-001 - Crear libro de combustible
-- Tarea actual: Ciclo 6 en progreso
-- Siguiente tarea: FUEL-002 - Vincular abastecimiento con vuelo
+- Ultima tarea completada: FUEL-002 - Vincular abastecimiento con vuelo
+- Tarea actual: MAINT-001 - Actualizar contadores de aeronave
+- Siguiente tarea: MAINT-002 - Calcular proximos mantenimientos y bloqueos demo
 
 ## Plan actual
 
-1. Marcar FUEL-001 en progreso. Hecho.
-2. Agregar permiso y Policy para registrar movimientos de combustible. Hecho.
-3. Crear Action y Value Object para movimientos del libro. Hecho.
-4. Completar relaciones Eloquent necesarias. Hecho.
-5. Cubrir registro, validacion y permisos con pruebas. Hecho.
-6. Ejecutar pruebas, Pint y build. Hecho.
-7. Marcar FUEL-001 como DONE y promover FUEL-002. Hecho.
+1. Marcar MAINT-001 en progreso.
+2. Crear Action idempotente para actualizar contadores Hobbs y Flight de la aeronave.
+3. Integrar la actualizacion de contadores al cierre operacional.
+4. Cubrir idempotencia, separacion Hobbs/Flight y rollback con pruebas.
+5. Ejecutar pruebas, Pint y build.
+6. Marcar MAINT-001 como DONE y promover MAINT-002.
 
 ## Pruebas ejecutadas
 
@@ -214,6 +213,15 @@
 - FUEL-001: `./vendor/bin/pint --test` - passed.
 - FUEL-001: `npm run build` - passed.
 - FUEL-001: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
+- FUEL-002: `php artisan migrate` - `2026_07_11_222100_add_source_to_fuel_movements_table` migrated.
+- FUEL-002: `php artisan test tests/Feature/Fuel/FlightFuelIssueTest.php` - 3 passed, 11 assertions.
+- FUEL-002: `php artisan test tests/Feature/Flights/OperationalClosureTest.php tests/Feature/Flights/ClosureIdempotencyRollbackTest.php tests/Feature/Filament/FlightClosureUiTest.php tests/Feature/Students/StudentFlightCreditTest.php` - 14 passed, 56 assertions.
+- FUEL-002: `php artisan test tests/Feature/Database/DerivedModulesSchemaTest.php` - 10 passed, 24 assertions.
+- FUEL-002: `php artisan test` - 155 passed, 579 assertions.
+- FUEL-002: `./vendor/bin/pint --test` - first attempt failed on import/formatting; fixed with Pint.
+- FUEL-002: `./vendor/bin/pint --test` - passed.
+- FUEL-002: `npm run build` - passed.
+- FUEL-002: `php artisan migrate:status` - all migrations ran through `2026_07_11_222100_add_source_to_fuel_movements_table`.
 
 ## Commits
 
@@ -254,6 +262,7 @@
 - `feat(flights): add closure confirmation UI` - CLOSE-006.
 - `feat(students): credit flight hours on closure` - STUDENT-001.
 - `feat(fuel): record fuel ledger movements` - FUEL-001.
+- `feat(fuel): issue flight fuel consumption` - FUEL-002.
 
 ## Bloqueos
 

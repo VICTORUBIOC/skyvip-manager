@@ -88,6 +88,10 @@ Administrador recibe todos los permisos; Gerencia puede crear, editar, cambiar e
 `CLOSE-004` agrega `flights.administrative-close`; Gerencia puede ejecutar el cierre administrativo.
 `FUEL-001` agrega `fuel.record-movements`; Gerencia y Operaciones pueden registrar movimientos del libro de combustible.
 
+## Configuracion provisional
+
+`skyvip.fuel.flight_consumption_source` identifica el movimiento derivado de consumo por vuelo. `skyvip.fuel.default_location_strategy` queda en `first_active` como criterio demo provisional hasta contar con una regla operacional confirmada.
+
 ## Migraciones
 
 - Mantener claves foráneas, índices y restricciones.

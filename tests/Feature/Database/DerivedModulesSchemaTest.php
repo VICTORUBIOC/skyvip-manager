@@ -45,6 +45,7 @@ test('derived module tables exist with expected columns', function (string $tabl
             'flight_id',
             'aircraft_id',
             'type',
+            'source',
             'quantity',
             'unit_cost',
             'currency',

@@ -9,7 +9,9 @@ use App\Actions\Flights\OperationallyCloseFlight;
 use App\Actions\Flights\RecordFlightParameters;
 use App\Enums\Access\RoleName;
 use App\Enums\Flights\FlightStatus;
+use App\Models\Airport;
 use App\Models\Flight;
+use App\Models\FuelLocation;
 use App\Models\Pilot;
 use App\Models\User;
 use App\ValueObjects\Checklists\ChecklistTemplateData;
@@ -104,6 +106,7 @@ function operationalClosureReadyFlight(array $attributes = [], bool $withComplet
     $actor->assignRole(RoleName::Operations->value);
 
     $flight = Flight::factory()->create(array_merge(['status' => FlightStatus::Completed], $attributes));
+    operationalClosureFuelLocation();
 
     app(RecordFlightParameters::class)->handle($actor, $flight, new FlightParameterData(
         hobbsStart: '120.10',
@@ -124,6 +127,23 @@ function operationalClosureReadyFlight(array $attributes = [], bool $withComplet
     }
 
     return [$actor, $flight->refresh()];
+}
+
+function operationalClosureFuelLocation(): FuelLocation
+{
+    $airport = Airport::query()->create([
+        'code' => 'OCL'.fake()->unique()->numberBetween(100, 999),
+        'name' => 'Aeropuerto demo cierre operacional',
+        'city' => 'Demo',
+        'country' => 'Ecuador',
+        'is_active' => true,
+    ]);
+
+    return FuelLocation::query()->create([
+        'name' => 'Tanque cierre operacional '.fake()->unique()->uuid(),
+        'airport_id' => $airport->id,
+        'is_active' => true,
+    ]);
 }
 
 function operationalClosureTemplate()

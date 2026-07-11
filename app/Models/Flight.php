@@ -79,4 +79,9 @@ class Flight extends Model
     {
         return $this->hasMany(FlightChecklist::class);
     }
+
+    public function fuelMovements()
+    {
+        return $this->hasMany(FuelMovement::class);
+    }
 }

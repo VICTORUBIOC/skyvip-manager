@@ -2,6 +2,7 @@
 
 namespace App\Actions\Flights;
 
+use App\Actions\Fuel\IssueFuelForFlight;
 use App\Actions\Students\CreditStudentFlightHours;
 use App\Enums\Checklists\ChecklistStatus;
 use App\Enums\Flights\FlightStatus;
@@ -15,7 +16,10 @@ use InvalidArgumentException;
 
 class OperationallyCloseFlight
 {
-    public function __construct(private readonly CreditStudentFlightHours $creditStudentFlightHours) {}
+    public function __construct(
+        private readonly CreditStudentFlightHours $creditStudentFlightHours,
+        private readonly IssueFuelForFlight $issueFuelForFlight,
+    ) {}
 
     public function handle(User $actor, Flight $flight, ?string $notes = null): Flight
     {
@@ -50,6 +54,7 @@ class OperationallyCloseFlight
             ]);
 
             $this->creditStudentFlightHours->handle($flight->refresh());
+            $this->issueFuelForFlight->handle($actor, $flight->refresh());
 
             return $flight->refresh()->load(['parameters', 'checklists', 'statusHistory']);
         });

@@ -6,8 +6,10 @@ use App\Actions\Flights\OperationallyCloseFlight;
 use App\Actions\Flights\RecordFlightParameters;
 use App\Enums\Access\RoleName;
 use App\Enums\Flights\FlightStatus;
+use App\Models\Airport;
 use App\Models\Flight;
 use App\Models\FlightStatusHistory;
+use App\Models\FuelLocation;
 use App\Models\User;
 use App\ValueObjects\Flights\FlightParameterData;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -93,6 +95,7 @@ function closureRollbackReadyFlight(): array
     $management->assignRole(RoleName::Management->value);
 
     $flight = Flight::factory()->create(['status' => FlightStatus::Completed]);
+    closureRollbackFuelLocation();
 
     app(RecordFlightParameters::class)->handle($operations, $flight, new FlightParameterData(
         hobbsStart: '120.10',
@@ -105,4 +108,21 @@ function closureRollbackReadyFlight(): array
     app(CalculateFlightParameters::class)->handle($operations, $flight->refresh());
 
     return [$operations, $management, $flight->refresh()];
+}
+
+function closureRollbackFuelLocation(): FuelLocation
+{
+    $airport = Airport::query()->create([
+        'code' => 'CRL'.fake()->unique()->numberBetween(100, 999),
+        'name' => 'Aeropuerto demo rollback',
+        'city' => 'Demo',
+        'country' => 'Ecuador',
+        'is_active' => true,
+    ]);
+
+    return FuelLocation::query()->create([
+        'name' => 'Tanque rollback '.fake()->unique()->uuid(),
+        'airport_id' => $airport->id,
+        'is_active' => true,
+    ]);
 }

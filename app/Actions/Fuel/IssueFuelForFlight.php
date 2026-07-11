@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Actions\Fuel;
+
+use App\Enums\Fuel\FuelMovementType;
+use App\Models\Flight;
+use App\Models\FuelLocation;
+use App\Models\FuelMovement;
+use App\Models\User;
+use App\ValueObjects\DecimalQuantity;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use InvalidArgumentException;
+
+class IssueFuelForFlight
+{
+    public function handle(User $actor, Flight $flight): ?FuelMovement
+    {
+        Gate::forUser($actor)->authorize('create', FuelMovement::class);
+
+        $flight->loadMissing(['parameters']);
+
+        if ($flight->parameters?->fuel_consumed === null) {
+            throw new InvalidArgumentException('Calculated fuel consumption is required before fuel movement.');
+        }
+
+        $quantity = DecimalQuantity::fromString((string) $flight->parameters->fuel_consumed, 'Flight fuel consumed');
+
+        if ($quantity->minorUnits === 0) {
+            return null;
+        }
+
+        return DB::transaction(function () use ($flight, $quantity): FuelMovement {
+            $source = config('skyvip.fuel.flight_consumption_source', 'flight_consumption');
+
+            $existing = FuelMovement::query()
+                ->where('flight_id', $flight->id)
+                ->where('source', $source)
+                ->first();
+
+            if ($existing instanceof FuelMovement) {
+                return $existing->refresh()->load(['location', 'aircraft', 'flight']);
+            }
+
+            $location = $this->defaultLocation();
+
+            return FuelMovement::query()
+                ->create([
+                    'fuel_location_id' => $location->id,
+                    'flight_id' => $flight->id,
+                    'aircraft_id' => $flight->aircraft_id,
+                    'type' => FuelMovementType::Issue,
+                    'source' => $source,
+                    'quantity' => $quantity->value,
+                    'currency' => 'USD',
+                    'occurred_at' => $flight->actual_arrival_at ?? $flight->operationally_closed_at ?? now(),
+                    'notes' => 'Consumo demo generado automaticamente al cierre operacional.',
+                ])
+                ->refresh()
+                ->load(['location', 'aircraft', 'flight']);
+        });
+    }
+
+    private function defaultLocation(): FuelLocation
+    {
+        $strategy = config('skyvip.fuel.default_location_strategy', 'first_active');
+
+        if ($strategy !== 'first_active') {
+            throw new InvalidArgumentException('Invalid fuel default location strategy.');
+        }
+
+        $location = FuelLocation::query()
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->first();
+
+        if (! $location instanceof FuelLocation) {
+            throw new InvalidArgumentException('Active fuel location is required before fuel movement.');
+        }
+
+        return $location;
+    }
+}
