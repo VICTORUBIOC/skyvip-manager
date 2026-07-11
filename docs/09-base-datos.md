@@ -131,6 +131,8 @@ Los campos de mantenimiento y finanzas permiten datos demo/provisionales. Esta t
 `FUEL-001` escribe `fuel_movements` como libro de movimientos autorizado. La tabla conserva ubicacion, aeronave opcional, vuelo opcional, tipo, cantidad, costo unitario demo, moneda y fecha del movimiento.
 `FUEL-002` agrega `fuel_movements.source` para identificar movimientos derivados. La combinacion `flight_id` y `source` es unica para evitar duplicar consumo de combustible cuando el cierre operacional se reintenta.
 
+`MAINT-001` actualiza `aircraft.current_hobbs_hours` y `aircraft.current_flight_hours` desde `flight_parameters.hobbs_end` y `flight_parameters.flight_end`. No agrega una tabla de movimientos de contador en el MVP; la trazabilidad del valor aplicado permanece en los parametros del vuelo cerrado.
+
 ## Datos demo
 
 `DATA-007` agrega modelos, relaciones, factories principales y seeders ficticios. El seeder demo incluye:

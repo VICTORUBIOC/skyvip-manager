@@ -91,6 +91,10 @@ Cuando una regla real falte, usar una configuración provisional claramente marc
 `FUEL-001` registra movimientos del libro de combustible desde `RecordFuelMovement`. Esta tarea no calcula inventario final ni vincula consumo de vuelo; `FUEL-002` se encarga de relacionar el vuelo con el movimiento derivado.
 `FUEL-002` emite automaticamente el consumo calculado del vuelo al cierre operacional mediante `IssueFuelForFlight`. La ubicacion de combustible se resuelve con la primera ubicacion activa como criterio demo provisional configurable; no representa una regla operacional definitiva. La emision es idempotente por vuelo y fuente derivada.
 
+## Mantenimiento
+
+`MAINT-001` actualiza contadores actuales de aeronave al cierre operacional mediante `UpdateAircraftCountersFromFlight`. Usa los contadores finales registrados del vuelo como fuente y solo avanza valores; no suma deltas ni reduce contadores, para mantener idempotencia y separar Hobbs de Flight.
+
 ## Checklist
 
 `CHECK-001` crea plantillas desde `CreateChecklistTemplate` con items ordenados. Las plantillas demo deben marcarse como ficticias y no contener parametros tecnicos reales.

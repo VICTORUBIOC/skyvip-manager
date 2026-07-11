@@ -2,18 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: FUEL-002 - Vincular abastecimiento con vuelo
-- Tarea actual: MAINT-001 - Actualizar contadores de aeronave
-- Siguiente tarea: MAINT-002 - Calcular proximos mantenimientos y bloqueos demo
+- Ultima tarea completada: MAINT-001 - Actualizar contadores de aeronave
+- Tarea actual: MAINT-002 - Calcular proximos mantenimientos y bloqueos demo
+- Siguiente tarea: FIN-001 - Registrar costos directos
 
 ## Plan actual
 
-1. Marcar MAINT-001 en progreso.
-2. Crear Action idempotente para actualizar contadores Hobbs y Flight de la aeronave.
-3. Integrar la actualizacion de contadores al cierre operacional.
-4. Cubrir idempotencia, separacion Hobbs/Flight y rollback con pruebas.
-5. Ejecutar pruebas, Pint y build.
-6. Marcar MAINT-001 como DONE y promover MAINT-002.
+1. Marcar MAINT-002 en progreso.
+2. Revisar reglas demo existentes de mantenimiento sin inventar frecuencias reales.
+3. Crear Action idempotente para generar proximos eventos demo desde reglas configuradas.
+4. Integrar calculo de mantenimiento al cierre operacional despues de actualizar contadores.
+5. Cubrir idempotencia, bloqueo demo y ausencia de reglas con pruebas.
+6. Ejecutar pruebas, Pint y build.
+7. Marcar MAINT-002 como DONE y promover FIN-001.
 
 ## Pruebas ejecutadas
 
@@ -222,6 +223,11 @@
 - FUEL-002: `./vendor/bin/pint --test` - passed.
 - FUEL-002: `npm run build` - passed.
 - FUEL-002: `php artisan migrate:status` - all migrations ran through `2026_07_11_222100_add_source_to_fuel_movements_table`.
+- MAINT-001: `php artisan test tests/Feature/Maintenance/AircraftCounterUpdateTest.php` - 3 passed, 12 assertions.
+- MAINT-001: `php artisan test tests/Feature/Flights/OperationalClosureTest.php tests/Feature/Flights/ClosureIdempotencyRollbackTest.php tests/Feature/Fuel/FlightFuelIssueTest.php tests/Feature/Students/StudentFlightCreditTest.php` - 16 passed, 54 assertions.
+- MAINT-001: `php artisan test` - 158 passed, 591 assertions.
+- MAINT-001: `./vendor/bin/pint --test` - passed.
+- MAINT-001: `npm run build` - passed.
 
 ## Commits
 
@@ -263,6 +269,7 @@
 - `feat(students): credit flight hours on closure` - STUDENT-001.
 - `feat(fuel): record fuel ledger movements` - FUEL-001.
 - `feat(fuel): issue flight fuel consumption` - FUEL-002.
+- `feat(maintenance): update aircraft counters on closure` - MAINT-001.
 
 ## Bloqueos
 
