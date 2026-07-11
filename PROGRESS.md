@@ -2,18 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: DASH-001 - Dashboard Operaciones
-- Tarea actual: DASH-002 - Dashboard Gerencia
-- Siguiente tarea: DASH-003 - Dashboard Piloto/Instructor
+- Ultima tarea completada: DASH-002 - Dashboard Gerencia
+- Tarea actual: DASH-003 - Dashboard Piloto/Instructor
+- Siguiente tarea: DASH-004 - Dashboard Mantenimiento
 
 ## Plan actual
 
-1. Marcar DASH-002 en progreso.
-2. Implementar KPIs de Gerencia desde finanzas operativas demo.
-3. Mantener acceso por permisos existentes y responsive.
-4. Cubrir ingresos, costos y margen directo con pruebas.
+1. Marcar DASH-003 en progreso.
+2. Implementar dashboard de Piloto/Instructor con vuelos asignados, checklists y horas demo.
+3. Reutilizar visibilidad por piloto/instructor existente.
+4. Cubrir acceso y datos por rol con pruebas.
 5. Ejecutar pruebas, Pint y build.
-6. Marcar DASH-002 como DONE y promover DASH-003.
+6. Marcar DASH-003 como DONE y promover DASH-004.
 
 ## Pruebas ejecutadas
 
@@ -261,6 +261,11 @@
 - DASH-001: `./vendor/bin/pint --test` - first attempt failed on import ordering; fixed with Pint.
 - DASH-001: `./vendor/bin/pint --test` - passed.
 - DASH-001: `npm run build` - passed.
+- DASH-002: `php artisan test tests/Feature/Filament/ManagementDashboardTest.php` - 2 passed, 11 assertions.
+- DASH-002: `php artisan test tests/Feature/Permissions/RoleAccessTest.php tests/Feature/Filament/PanelNavigationTest.php` - 9 passed, 77 assertions.
+- DASH-002: `php artisan test` - 172 passed, 663 assertions.
+- DASH-002: `./vendor/bin/pint --test` - passed.
+- DASH-002: `npm run build` - passed.
 
 ## Commits
 
@@ -308,6 +313,7 @@
 - `feat(finance): calculate direct flight margin` - FIN-002.
 - `feat(alerts): generate operational alerts on closure` - ALERT-001.
 - `feat(dashboard): add operations dashboard` - DASH-001.
+- `feat(dashboard): add management dashboard` - DASH-002.
 
 ## Bloqueos
 

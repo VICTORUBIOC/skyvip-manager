@@ -50,10 +50,12 @@ test('operational navigation permissions are assigned by role', function () {
     expect($management->can(PermissionName::OperationallyCloseFlights->value))->toBeTrue();
     expect($management->can(PermissionName::AdministrativelyCloseFlights->value))->toBeTrue();
     expect($management->can(PermissionName::RecordFuelMovements->value))->toBeTrue();
+    expect($management->can(PermissionName::ViewManagementDashboard->value))->toBeTrue();
 
     $operations = User::factory()->create();
     $operations->assignRole(RoleName::Operations->value);
 
+    expect($operations->can(PermissionName::ViewManagementDashboard->value))->toBeFalse();
     expect($operations->can(PermissionName::ViewQuotes->value))->toBeTrue();
     expect($operations->can(PermissionName::CreateFlights->value))->toBeTrue();
     expect($operations->can(PermissionName::UpdateFlights->value))->toBeTrue();

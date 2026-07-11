@@ -25,6 +25,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $this->syncRole(RoleName::Management, [
             PermissionName::AccessAdminPanel->value,
             PermissionName::ViewOperations->value,
+            PermissionName::ViewManagementDashboard->value,
             PermissionName::ViewFlights->value,
             PermissionName::CreateFlights->value,
             PermissionName::UpdateFlights->value,

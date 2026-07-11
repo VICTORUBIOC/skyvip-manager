@@ -23,6 +23,8 @@ Los KPIs del MVP deben apoyar decisiones operacionales y de demo, no sustituir c
 - Utilización de aeronaves.
 - Cumplimiento de programación.
 
+`DASH-002` implementa estos KPIs desde `flight_financial_entries` y vuelos del dia. Utilizacion y cumplimiento son indicadores demo, no metricas certificadas.
+
 ## Piloto e instructor
 
 - Próximos vuelos.
