@@ -39,6 +39,21 @@ La suite automatizada usa SQLite en memoria (`DB_DATABASE=:memory:`) definida en
 - Finanzas operativas.
 - Alertas.
 
+## Catálogos y flota
+
+`DATA-002` crea las tablas:
+
+- `aircraft_models`
+- `aircraft`
+- `pilots`
+- `customers`
+- `students`
+- `airports`
+- `routes`
+- `flight_types`
+
+Las relaciones iniciales usan borrado restringido para preservar trazabilidad. En `aircraft`, Hobbs y Flight se guardan como contadores decimales separados.
+
 ## Seguridad
 
 No versionar `.env`. No exponer secretos ni datos reales sensibles.

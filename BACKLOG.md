@@ -109,8 +109,8 @@ El agente toma únicamente la primera tarea `READY` cuyas dependencias estén `D
 | ID | Estado | Dependencias | Tarea |
 |---|---|---|---|
 | DATA-001 | DONE | STACK-003 | Crear enums base |
-| DATA-002 | READY | DATA-001 | Crear migraciones de catálogos y flota |
-| DATA-003 | PENDING | DATA-002 | Crear migraciones de tarifas y cotizaciones |
+| DATA-002 | DONE | DATA-001 | Crear migraciones de catálogos y flota |
+| DATA-003 | READY | DATA-002 | Crear migraciones de tarifas y cotizaciones |
 | DATA-004 | PENDING | DATA-003 | Crear migraciones de vuelos y parámetros |
 | DATA-005 | PENDING | DATA-004 | Crear migraciones de checklist |
 | DATA-006 | PENDING | DATA-005 | Crear migraciones de estudiantes, combustible, mantenimiento, finanzas y alertas |

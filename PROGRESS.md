@@ -2,18 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: DATA-001 - Crear enums base
-- Tarea actual: Pendiente de iniciar DATA-002 - Crear migraciones de catálogos y flota
-- Siguiente tarea: DATA-002 - Crear migraciones de catálogos y flota
+- Ultima tarea completada: DATA-002 - Crear migraciones de catálogos y flota
+- Tarea actual: Pendiente de iniciar DATA-003 - Crear migraciones de tarifas y cotizaciones
+- Siguiente tarea: DATA-003 - Crear migraciones de tarifas y cotizaciones
 
 ## Plan actual
 
-1. Crear enums base de cotizaciones, vuelos, checklist, combustible, alertas y finanzas. Hecho.
-2. Mantenerlos como vocabulario tipado sin transiciones de negocio. Hecho.
-3. Documentar que las transiciones se definiran en tareas posteriores. Hecho.
-4. Agregar pruebas unitarias de valores. Hecho.
+1. Crear migracion de `aircraft_models`, `aircraft`, `pilots`, `customers`, `students`, `airports`, `routes` y `flight_types`. Hecho.
+2. Usar claves foraneas con borrado restringido para trazabilidad. Hecho.
+3. Separar contadores Hobbs y Flight cuando aparezcan en flota. Hecho.
+4. Agregar pruebas de esquema. Hecho.
 5. Ejecutar pruebas, Pint y build. Hecho.
-6. Actualizar BACKLOG.md y commitear DATA-001. En curso.
+6. Actualizar BACKLOG.md y commitear DATA-002. En curso.
 
 ## Pruebas ejecutadas
 
@@ -32,13 +32,19 @@
 - `php artisan test` - 42 passed, 95 assertions.
 - `./vendor/bin/pint --test` - passed.
 - `npm run build` - passed.
+- `php artisan test` - first DATA-002 attempt failed because SQLite FK checks were not explicit in the test.
+- `php artisan test` - 53 passed, 115 assertions.
+- `./vendor/bin/pint --test` - passed.
+- `npm run build` - passed.
+- `php artisan migrate` - catalog and fleet tables migrated.
 
 ## Commits
 
 - `70d005c` - `feat(stack): install filament panel`
 - `01d09ef` - `feat(stack): configure roles and permissions`
 - `a20ed3d` - `chore(stack): configure locale and testing database`
-- Pendiente de crear commit de DATA-001.
+- `41cac60` - `feat(data): add base enums`
+- Pendiente de crear commit de DATA-002.
 
 ## Bloqueos
 
