@@ -209,8 +209,8 @@ Datos ficticios mínimos:
 |---|---|---|---|
 | QUOTE-001 | DONE | DATA-007, UI-002 | Implementar servicio de cálculo tarifario |
 | QUOTE-002 | DONE | QUOTE-001 | Implementar creación y edición |
-| QUOTE-003 | READY | QUOTE-002 | Implementar estados, aprobación e historial |
-| QUOTE-004 | PENDING | QUOTE-003 | Convertir cotización a vuelo |
+| QUOTE-003 | DONE | QUOTE-002 | Implementar estados, aprobación e historial |
+| QUOTE-004 | READY | QUOTE-003 | Convertir cotización a vuelo |
 | QUOTE-005 | PENDING | QUOTE-004 | Crear pantallas y pruebas de flujo |
 
 ### QUOTE-001 — Pricing

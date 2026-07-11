@@ -2,19 +2,19 @@
 
 ## Estado
 
-- Ultima tarea completada: QUOTE-002 - Implementar creación y edición
+- Ultima tarea completada: QUOTE-003 - Implementar estados, aprobación e historial
 - Tarea actual: Ciclo 2 en progreso
-- Siguiente tarea: QUOTE-003 - Implementar estados, aprobación e historial
+- Siguiente tarea: QUOTE-004 - Convertir cotización a vuelo
 
 ## Plan actual
 
-1. Marcar QUOTE-002 en progreso. Hecho.
-2. Agregar permisos granulares de creacion/edicion de cotizaciones. Hecho.
-3. Crear Actions de creacion y edicion con transacciones. Hecho.
-4. Recalcular snapshot y cargos desde `QuotePricingService`. Hecho.
-5. Probar creacion, edicion y bloqueo de edicion no borrador. Hecho.
+1. Marcar QUOTE-003 en progreso. Hecho.
+2. Agregar permisos separados para cambio de estado y aprobacion. Hecho.
+3. Implementar Action central de cambio de estado con historial. Hecho.
+4. Implementar Action explicita de aprobacion. Hecho.
+5. Probar transiciones, historial, aprobacion y permisos. Hecho.
 6. Ejecutar pruebas, Pint y build. Hecho.
-7. Marcar QUOTE-002 como DONE y promover QUOTE-003. Hecho.
+7. Marcar QUOTE-003 como DONE y promover QUOTE-004. Hecho.
 
 ## Pruebas ejecutadas
 
@@ -90,6 +90,14 @@
 - QUOTE-002: `./vendor/bin/pint --test` - passed.
 - QUOTE-002: `npm run build` - passed.
 - QUOTE-002: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
+- QUOTE-003: `php artisan test tests/Feature/Quotes/QuoteStatusActionsTest.php` - first attempt failed because `QuoteStatusHistory` inferred `quote_status_histories`; fixed with explicit table.
+- QUOTE-003: `php artisan test tests/Feature/Quotes/QuoteStatusActionsTest.php` - 3 passed, 13 assertions.
+- QUOTE-003: `php artisan test tests/Feature/Permissions/RoleAccessTest.php` - 6 passed, 37 assertions.
+- QUOTE-003: `php artisan test` - 98 passed, 323 assertions.
+- QUOTE-003: `./vendor/bin/pint --test` - first attempt failed on import order; fixed.
+- QUOTE-003: `./vendor/bin/pint --test` - passed.
+- QUOTE-003: `npm run build` - passed.
+- QUOTE-003: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
 
 ## Commits
 
@@ -108,6 +116,7 @@
 - `b0d2db8` - `chore(repo): ignore local codex config`.
 - `feat(quotes): add pricing calculation service` - QUOTE-001.
 - `feat(quotes): add quote create and update actions` - QUOTE-002.
+- `feat(quotes): add quote approval workflow` - QUOTE-003.
 
 ## Bloqueos
 

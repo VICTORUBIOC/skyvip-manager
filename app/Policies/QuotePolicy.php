@@ -29,4 +29,23 @@ class QuotePolicy
         return $user->can(PermissionName::UpdateQuotes->value)
             && $quote->status === QuoteStatus::Draft;
     }
+
+    public function changeStatus(User $user, Quote $quote): bool
+    {
+        return $user->can(PermissionName::ChangeQuoteStatus->value)
+            && ! in_array($quote->status, [
+                QuoteStatus::Converted,
+                QuoteStatus::Cancelled,
+                QuoteStatus::Expired,
+            ], true);
+    }
+
+    public function approve(User $user, Quote $quote): bool
+    {
+        return $user->can(PermissionName::ApproveQuotes->value)
+            && in_array($quote->status, [
+                QuoteStatus::Draft,
+                QuoteStatus::Sent,
+            ], true);
+    }
 }

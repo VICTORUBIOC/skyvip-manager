@@ -72,6 +72,8 @@ Las cotizaciones guardan campos separados para base, descuento, IVA/impuesto, re
 
 `QUOTE-002` persiste cotizaciones y sus `quote_charges` desde Actions. Al editar un borrador, los cargos se reemplazan por el resultado recalculado para evitar totales y snapshots divergentes.
 
+`QUOTE-003` usa `quote_status_history` como tabla singular explicita en el modelo `QuoteStatusHistory`. El historial conserva trazabilidad de transiciones y usuario que ejecuta el cambio.
+
 ## Vuelos y parámetros
 
 `DATA-004` crea las tablas:

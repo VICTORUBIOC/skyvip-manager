@@ -21,6 +21,11 @@ La configuracion vive en `config/skyvip.php` y queda marcada como demo/provision
 Las cotizaciones nuevas quedan en estado `draft`, la edicion recalcula snapshot/cargos y solo se permite mientras la cotizacion este en borrador.
 Los cambios de estado, aprobacion e historial quedan para `QUOTE-003`.
 
+`QUOTE-003` centraliza las transiciones en `ChangeQuoteStatus` y la aprobacion en `ApproveQuote`.
+Cada cambio escribe `quote_status_history` con estado origen, destino, usuario y notas.
+La aprobacion fija `approved_at`; la conversion a vuelo queda pendiente para `QUOTE-004`.
+Transiciones MVP permitidas: `draft` a `sent`, `approved`, `cancelled` o `expired`; `sent` a `approved`, `rejected`, `cancelled` o `expired`; `approved` a `converted` o `cancelled`.
+
 ## Vuelos
 
 - Controlar conflictos de aeronave, piloto e instructor.

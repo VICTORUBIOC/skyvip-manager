@@ -29,6 +29,8 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::ViewQuotes->value,
             PermissionName::CreateQuotes->value,
             PermissionName::UpdateQuotes->value,
+            PermissionName::ChangeQuoteStatus->value,
+            PermissionName::ApproveQuotes->value,
             PermissionName::ViewAlerts->value,
             PermissionName::ViewUsers->value,
         ]);
@@ -39,6 +41,7 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::ViewQuotes->value,
             PermissionName::CreateQuotes->value,
             PermissionName::UpdateQuotes->value,
+            PermissionName::ChangeQuoteStatus->value,
             PermissionName::ViewAlerts->value,
             PermissionName::ViewUsers->value,
         ]);
