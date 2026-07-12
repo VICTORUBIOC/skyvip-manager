@@ -8,19 +8,27 @@ use App\Filament\Pages\ManagementDashboard;
 use App\Models\Flight;
 use App\Models\FlightFinancialEntry;
 use App\Models\User;
+use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Database\Seeders\RolesAndPermissionsSeeder;
 
-test('management dashboard renders financial demo kpis for management', function () {
+afterEach(function (): void {
+    Carbon::setTestNow();
+    CarbonImmutable::setTestNow();
+});
+
+test('management dashboard renders financial kpis for management', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
+    Carbon::setTestNow(CarbonImmutable::parse('2026-07-12 10:00:00', 'America/Guayaquil'));
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-07-12 10:00:00', 'America/Guayaquil'));
 
     $user = User::factory()->create();
     $user->assignRole(RoleName::Management->value);
 
     $flight = Flight::factory()->create([
         'status' => FlightStatus::AdministrativelyClosed,
-        'scheduled_departure_at' => CarbonImmutable::parse('2026-07-11 13:00:00', 'UTC'),
-        'scheduled_arrival_at' => CarbonImmutable::parse('2026-07-11 14:00:00', 'UTC'),
+        'scheduled_departure_at' => CarbonImmutable::parse('2026-07-12 13:00:00', 'UTC'),
+        'scheduled_arrival_at' => CarbonImmutable::parse('2026-07-12 14:00:00', 'UTC'),
     ]);
 
     FlightFinancialEntry::query()->create([
@@ -59,15 +67,16 @@ test('management dashboard renders financial demo kpis for management', function
     $this->actingAs($user)
         ->get(ManagementDashboard::getUrl(panel: 'admin', isAbsolute: false))
         ->assertOk()
-        ->assertSee('Ingresos demo')
+        ->assertSee('Ingresos generados hoy')
         ->assertSee('USD 500.00')
-        ->assertSee('Costos directos')
+        ->assertSee('Costos directos hoy')
         ->assertSee('USD 145.50')
-        ->assertSee('Margen directo')
+        ->assertSee('Combustible USD 100.00 / 68.72%')
+        ->assertSee('Margen directo hoy')
         ->assertSee('USD 354.50')
-        ->assertSee('Utilizacion flota')
-        ->assertSee('Cumplimiento demo')
-        ->assertSee('Margenes recientes');
+        ->assertSee('Vuelos activos')
+        ->assertSee('Ingresos, costos y margen')
+        ->assertDontSee('Cumplimiento demo');
 });
 
 test('management dashboard rejects operations role direct access', function () {

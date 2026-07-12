@@ -17,31 +17,44 @@ Los KPIs del MVP deben apoyar decisiones operacionales y de demo, no sustituir c
 
 ## Gerencia
 
-- Ingresos operativos demo.
-- Costos directos demo.
+- Ingresos generados hoy.
+- Costos operativos directos hoy.
 - Margen directo provisional.
-- Utilización de aeronaves.
-- Cumplimiento de programación.
+- Vuelos activos.
 
-`DASH-002` implementa estos KPIs desde `flight_financial_entries` y vuelos del dia. Utilizacion y cumplimiento son indicadores demo, no metricas certificadas.
+`DASH-REFINE-001` calcula Gerencia desde `ManagementDashboardQuery` y `RevenueCostTrendQuery`.
+Ingresos y costos salen de `flight_financial_entries` vinculados a vuelos operados o cerrados en el dia visible. El margen directo mostrado es provisional: ingresos generados menos costos operativos directos registrados. El porcentaje de combustible se calcula solo sobre costos directos registrados y no representa rentabilidad final ni contabilidad certificada.
+
+El grafico principal muestra ingresos, costos directos y margen de los ultimos 7 o 30 dias sin instalar librerias nuevas.
 
 ## Piloto e instructor
 
 - Próximos vuelos.
 - Checklists pendientes.
-- Horas registradas demo.
+- Horas Hobbs del periodo para Piloto.
+- Estudiantes activos y horas acreditadas del periodo para Instructor.
 - Alertas asignadas.
 
-`DASH-003` calcula estos indicadores desde vuelos donde el usuario esta asociado a `pilots.user_id` como piloto o instructor. Las horas demo salen de `flight_parameters.flight_minutes`.
+`DASH-REFINE-001` calcula estos indicadores desde `PilotDashboardQuery`. Piloto e Instructor solo reciben vuelos donde el usuario esta asociado a `pilots.user_id` como piloto o instructor. Las horas Hobbs y acreditadas usan datos ya registrados, sin inventar reglas nuevas.
 
 ## Mantenimiento
 
-- Próximos eventos.
-- Aeronaves bloqueadas.
-- Alertas por severidad.
-- Contadores demo.
+- Aeronaves disponibles.
+- Mantenimientos proximos.
+- Mantenimientos vencidos.
+- Novedades criticas abiertas.
 
-`DASH-004` implementa estos indicadores desde `maintenance_events`, `alerts` y contadores actuales de aeronave. Los bloqueos siguen siendo demo y no desactivan aeronaves automaticamente.
+`DASH-REFINE-001` implementa estos indicadores desde `MaintenanceDashboardQuery` y `FleetSummaryQuery`. Los eventos abiertos se muestran como datos existentes; no se crean frecuencias ni parametros de mantenimiento nuevos.
+
+## Consultas compartidas
+
+- `OperationsDashboardQuery`
+- `ManagementDashboardQuery`
+- `PilotDashboardQuery`
+- `MaintenanceDashboardQuery`
+- `FleetSummaryQuery`
+- `RevenueCostTrendQuery`
+- `DashboardListsQuery`
 
 ## Restricción
 

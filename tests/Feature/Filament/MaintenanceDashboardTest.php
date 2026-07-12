@@ -47,11 +47,11 @@ test('maintenance dashboard renders events blocks alerts and counters', function
     $this->actingAs($user)
         ->get(MaintenanceHub::getUrl(panel: 'admin', isAbsolute: false))
         ->assertOk()
-        ->assertSee('Proximos eventos')
-        ->assertSee('Aeronaves bloqueadas')
-        ->assertSee('Alertas severidad')
-        ->assertSee('C1/W1/I1')
-        ->assertSee('Contadores demo')
-        ->assertSee('H 10.50 / F 4.25')
+        ->assertSee('Aeronaves disponibles')
+        ->assertSee('Mantenimientos proximos')
+        ->assertSee('Mantenimientos vencidos')
+        ->assertSee('Novedades criticas abiertas')
+        ->assertSee('Resumen de flota')
+        ->assertSee('Hobbs 10.50 / Flight 4.25')
         ->assertSee('Evento abierto dashboard');
 });

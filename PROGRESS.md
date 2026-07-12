@@ -2,8 +2,8 @@
 
 ## Estado
 
-- Ultima tarea completada: LIGHT-001 - Aplicar Light mode Filament global y revision visual
-- Tarea actual: ninguna del sprint correctivo
+- Ultima tarea completada: DASH-REFINE-001 - Redisenar dashboard principal por rol en Light mode
+- Tarea actual: ninguna
 - Siguiente tarea: REL-003 queda DEFERRED hasta autorizacion explicita de merge
 
 ## Plan actual
@@ -14,7 +14,8 @@
 4. QUOTE-UI-001 DONE: listado separado, Wizard de cotizacion, ver/editar y gestion inicial de vuelo.
 5. QUOTE-IDEMP-001 DONE: conversion reutiliza vuelo existente y evita duplicado por `quote_id`.
 6. LIGHT-001 DONE: tema claro Filament aplicado y dark mode deshabilitado.
-7. REL-003 sigue DEFERRED; no se hizo merge a `main`.
+7. DASH-REFINE-001 DONE: dashboards por rol redisenados con cuatro KPIs, consultas especificas, grafico financiero 7/30 dias, proximos vuelos, alertas y resumen de flota.
+8. REL-003 sigue DEFERRED; no se hizo merge a `main`.
 
 ## Pruebas ejecutadas
 
@@ -47,6 +48,12 @@
 - LIGHT-001: `./vendor/bin/pint --test` - passed.
 - LIGHT-001: `npm run build` - passed.
 - LIGHT-001: `php artisan migrate:status` - all migrations ran through `2026_07_11_223100_add_student_to_quotes_table`.
+- DASH-REFINE-001: `php artisan test tests/Feature/Dashboard/DashboardQueriesTest.php tests/Feature/Filament/ManagementDashboardTest.php tests/Feature/Filament/OperationsDashboardTest.php tests/Feature/Filament/CrewDashboardTest.php tests/Feature/Filament/MaintenanceDashboardTest.php tests/Feature/Filament/DashboardVisualSmokeTest.php tests/Feature/Quality/MainDemoFlowTest.php` - 11 passed, 122 assertions.
+- DASH-REFINE-001: `php artisan test` - first full attempt failed because `ResponsiveReviewTest` still inspected old dashboard wrappers; updated it to inspect the shared dashboard partial.
+- DASH-REFINE-001: `php artisan test` - 192 passed, 973 assertions.
+- DASH-REFINE-001: `./vendor/bin/pint --test` - first attempt failed on formatting/imports; fixed with Pint.
+- DASH-REFINE-001: `./vendor/bin/pint --test` - passed.
+- DASH-REFINE-001: `npm run build` - passed.
 - `php artisan test` - 29 passed, 64 assertions.
 - `./vendor/bin/pint --test` - passed.
 - `npm run build` - passed.

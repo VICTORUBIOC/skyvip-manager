@@ -69,7 +69,7 @@ test('main demo flow reaches administrative closure and updates derived modules'
         ->get(OperationsDashboard::getUrl(panel: 'admin', isAbsolute: false))
         ->assertOk()
         ->assertSee('Operaciones')
-        ->assertSee('Vuelos hoy');
+        ->assertSee('Vuelos programados hoy');
 
     $this->actingAs($manager)
         ->get(NewQuote::getUrl(panel: 'admin', isAbsolute: false))
@@ -223,9 +223,9 @@ test('main demo flow reaches administrative closure and updates derived modules'
 
     Livewire::actingAs($manager)
         ->test(ManagementDashboard::class)
-        ->assertSee('Ingresos demo')
-        ->assertSee('Costos directos')
-        ->assertSee('Margen directo')
+        ->assertSee('Ingresos generados hoy')
+        ->assertSee('Costos directos hoy')
+        ->assertSee('Margen directo hoy')
         ->assertSee('USD 180.00');
 });
 

@@ -12,11 +12,19 @@ use App\Models\FlightChecklist;
 use App\Models\FlightParameter;
 use App\Models\Pilot;
 use App\Models\User;
+use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Database\Seeders\RolesAndPermissionsSeeder;
 
+afterEach(function (): void {
+    Carbon::setTestNow();
+    CarbonImmutable::setTestNow();
+});
+
 test('pilot dashboard renders assigned flights checklists hours and alerts', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
+    Carbon::setTestNow(CarbonImmutable::parse('2026-07-12 10:00:00', 'America/Guayaquil'));
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-07-12 10:00:00', 'America/Guayaquil'));
 
     $user = User::factory()->create();
     $user->assignRole(RoleName::Pilot->value);
@@ -34,7 +42,7 @@ test('pilot dashboard renders assigned flights checklists hours and alerts', fun
     ]);
     FlightParameter::query()->create([
         'flight_id' => $completed->id,
-        'flight_minutes' => 54,
+        'hobbs_minutes' => 54,
     ]);
     FlightChecklist::query()->create([
         'flight_id' => $upcoming->id,
@@ -54,11 +62,12 @@ test('pilot dashboard renders assigned flights checklists hours and alerts', fun
     $this->actingAs($user)
         ->get(CrewDashboard::getUrl(panel: 'admin', isAbsolute: false))
         ->assertOk()
-        ->assertSee('Proximos vuelos')
+        ->assertSee('Proximo vuelo')
+        ->assertSee('Vuelos asignados hoy')
         ->assertSee('Checklists pendientes')
-        ->assertSee('Horas demo')
+        ->assertSee('Horas Hobbs periodo')
         ->assertSee('0.90')
-        ->assertSee('Alertas asignadas')
+        ->assertSee('Alertas criticas')
         ->assertSee('Alerta asignada demo');
 });
 
@@ -79,7 +88,8 @@ test('instructor dashboard uses instructor assignments and rejects management ro
     $this->actingAs($user)
         ->get(CrewDashboard::getUrl(panel: 'admin', isAbsolute: false))
         ->assertOk()
-        ->assertSee('Proximos vuelos');
+        ->assertSee('Proximo vuelo')
+        ->assertSee('Estudiantes activos');
 
     $management = User::factory()->create();
     $management->assignRole(RoleName::Management->value);

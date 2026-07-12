@@ -8,6 +8,7 @@ test('critical screens keep mobile tablet and laptop responsive structure', func
     $managementDashboard = file_get_contents(resource_path('views/filament/pages/management-dashboard.blade.php'));
     $crewDashboard = file_get_contents(resource_path('views/filament/pages/crew-dashboard.blade.php'));
     $maintenanceDashboard = file_get_contents(resource_path('views/filament/pages/maintenance-dashboard.blade.php'));
+    $roleDashboard = file_get_contents(resource_path('views/filament/pages/partials/role-dashboard.blade.php'));
 
     foreach ([$flightBoard, $quotesHub] as $tableLikeScreen) {
         expect($tableLikeScreen)->toContain('hidden grid-cols');
@@ -25,10 +26,12 @@ test('critical screens keep mobile tablet and laptop responsive structure', func
     expect($flightDetail)->toContain('min-w-0');
 
     foreach ([$operationsDashboard, $managementDashboard, $crewDashboard, $maintenanceDashboard] as $dashboard) {
-        expect($dashboard)->toContain('sm:grid-cols-2');
-        expect($dashboard)->toContain('xl:grid-cols');
-        expect($dashboard)->toContain('min-w-0');
-        expect($dashboard)->toContain('wrap-anywhere');
-        expect($dashboard)->toContain('tabular-nums');
+        expect($dashboard)->toContain('role-dashboard');
     }
+
+    expect($roleDashboard)->toContain('sm:grid-cols-2');
+    expect($roleDashboard)->toContain('xl:grid-cols');
+    expect($roleDashboard)->toContain('min-w-0');
+    expect($roleDashboard)->toContain('wrap-anywhere');
+    expect($roleDashboard)->toContain('tabular-nums');
 });

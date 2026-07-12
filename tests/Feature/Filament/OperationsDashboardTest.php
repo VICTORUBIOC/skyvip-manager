@@ -8,11 +8,19 @@ use App\Filament\Pages\OperationsDashboard;
 use App\Models\Alert;
 use App\Models\Flight;
 use App\Models\User;
+use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Database\Seeders\RolesAndPermissionsSeeder;
 
+afterEach(function (): void {
+    Carbon::setTestNow();
+    CarbonImmutable::setTestNow();
+});
+
 test('operations dashboard renders operational kpis and critical worklists', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
+    Carbon::setTestNow(CarbonImmutable::parse('2026-07-11 10:00:00', 'America/Guayaquil'));
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-07-11 10:00:00', 'America/Guayaquil'));
 
     $user = User::factory()->create();
     $user->assignRole(RoleName::Administrator->value);
@@ -46,14 +54,12 @@ test('operations dashboard renders operational kpis and critical worklists', fun
     $this->actingAs($user)
         ->get(OperationsDashboard::getUrl(panel: 'admin', isAbsolute: false))
         ->assertOk()
-        ->assertSee('Vuelos hoy')
-        ->assertSee('Programados')
-        ->assertSee('En operacion')
-        ->assertSee('Completados')
-        ->assertSee('Criticas abiertas')
-        ->assertSee('Flota disponible')
-        ->assertSee('Vuelos de hoy')
-        ->assertSee('Ruta pendiente')
+        ->assertSee('Vuelos programados hoy')
+        ->assertSee('Vuelos activos')
+        ->assertSee('Pendientes de cierre')
+        ->assertSee('Aeronaves disponibles')
+        ->assertSee('Agenda del dia')
+        ->assertSee('Origen pendiente')
         ->assertSee('Alertas criticas')
         ->assertSee('Bloqueo critico demo');
 });

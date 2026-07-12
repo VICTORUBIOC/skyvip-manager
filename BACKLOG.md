@@ -352,6 +352,7 @@ Dashboard de Operaciones obligatorio para la demo.
 | QUOTE-UI-001 | DONE | QUOTE-LIFE-001 | Crear Wizard Filament de cotización y gestión inicial de vuelo |
 | QUOTE-IDEMP-001 | DONE | QUOTE-UI-001 | Blindar conversión idempotente ante reintentos |
 | LIGHT-001 | DONE | QUOTE-IDEMP-001 | Aplicar Light mode Filament global y revisión visual |
+| DASH-REFINE-001 | DONE | LIGHT-001 | Rediseñar dashboard principal por rol en Light mode |
 
 ### NAV-001 — Filament canónico
 
@@ -396,6 +397,19 @@ Dashboard de Operaciones obligatorio para la demo.
 - Light mode predeterminado y sin selector dark durante la demo.
 - Componentes nativos de Filament para formularios, tablas, acciones, modales, badges y notificaciones.
 - Responsive en pantallas críticas.
+
+### DASH-REFINE-001 — Dashboard principal por rol
+
+**Criterios:**
+
+- Cuatro KPIs por rol, sin tarjetas extra.
+- Gerencia muestra ingresos generados hoy, costos directos hoy, margen directo hoy y vuelos activos.
+- Grafico de ingresos, costos y margen con selector de 7/30 dias.
+- Proximos vuelos, alertas criticas y resumen de flota en estructura responsive.
+- Consultas y calculos en clases especificas de `app/Services/Dashboard`.
+- Estados y badges en espanol.
+- Sin textos `DEMO` en titulos de KPI.
+- Pruebas de calculo, flota, rol y acceso restringido.
 
 ---
 

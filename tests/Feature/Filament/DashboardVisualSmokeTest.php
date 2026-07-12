@@ -29,7 +29,7 @@ test('role dashboards render responsive KPI cards', function () {
         ->get(OperationsDashboard::getUrl(panel: 'admin', isAbsolute: false))
         ->assertOk()
         ->assertSee('wrap-anywhere', false)
-        ->assertSee('Vuelos hoy');
+        ->assertSee('Vuelos programados hoy');
 
     $this->actingAs($management)
         ->get(ManagementDashboard::getUrl(panel: 'admin', isAbsolute: false))
@@ -41,11 +41,11 @@ test('role dashboards render responsive KPI cards', function () {
         ->get(CrewDashboard::getUrl(panel: 'admin', isAbsolute: false))
         ->assertOk()
         ->assertSee('wrap-anywhere', false)
-        ->assertSee('Proximos vuelos');
+        ->assertSee('Proximo vuelo');
 
     $this->actingAs($maintenance)
         ->get(MaintenanceHub::getUrl(panel: 'admin', isAbsolute: false))
         ->assertOk()
         ->assertSee('wrap-anywhere', false)
-        ->assertSee('Contadores demo');
+        ->assertSee('Resumen de flota');
 });
