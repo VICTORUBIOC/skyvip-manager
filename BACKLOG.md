@@ -321,7 +321,7 @@ No bloquear la demo; usar configuración claramente provisional y datos ficticio
 | DASH-002 | DONE | DASH-001 | Dashboard Gerencia |
 | DASH-003 | DONE | STUDENT-001 | Dashboard Piloto/Instructor |
 | DASH-004 | DONE | MAINT-002 | Dashboard Mantenimiento |
-| DASH-005 | READY | DASH-004 | Responsive y visualización final |
+| DASH-005 | DONE | DASH-004 | Responsive y visualización final |
 
 Dashboard de Operaciones obligatorio para la demo.
 
@@ -331,7 +331,7 @@ Dashboard de Operaciones obligatorio para la demo.
 
 | ID | Estado | Dependencias | Tarea |
 |---|---|---|---|
-| PWA-001 | PENDING | DASH-005 | Manifest e instalación |
+| PWA-001 | READY | DASH-005 | Manifest e instalación |
 | QA-001 | PENDING | DASH-005 | Pruebas de flujo principal |
 | QA-002 | PENDING | QA-001 | Revisión de permisos |
 | QA-003 | PENDING | QA-002 | Revisión responsive |

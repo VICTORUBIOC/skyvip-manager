@@ -8,14 +8,14 @@
         <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ($this->summaryItems() as $item)
                 <article @class([
-                    'rounded-lg border bg-[var(--skyvip-surface)] p-4',
+                    'min-w-0 rounded-lg border bg-[var(--skyvip-surface)] p-4',
                     'border-[var(--skyvip-primary)]/50' => $item['tone'] === 'primary',
                     'border-[var(--skyvip-warning)]/60' => $item['tone'] === 'warning',
                     'border-[var(--skyvip-success)]/60' => $item['tone'] === 'success',
                     'border-[var(--skyvip-danger)]/70' => $item['tone'] === 'danger',
                 ])>
                     <div class="text-xs font-medium uppercase text-[var(--skyvip-text-muted)]">{{ $item['label'] }}</div>
-                    <div class="mt-2 text-2xl font-semibold text-[var(--skyvip-text)]">{{ $item['value'] }}</div>
+                    <div class="wrap-anywhere mt-2 text-2xl font-semibold leading-tight text-[var(--skyvip-text)] tabular-nums">{{ $item['value'] }}</div>
                 </article>
             @endforeach
         </section>

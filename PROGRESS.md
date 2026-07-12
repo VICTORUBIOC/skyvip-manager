@@ -2,18 +2,17 @@
 
 ## Estado
 
-- Ultima tarea completada: DASH-004 - Dashboard Mantenimiento
-- Tarea actual: DASH-005 - Responsive y visualizacion final
-- Siguiente tarea: PWA-001 - Manifest e instalacion
+- Ultima tarea completada: DASH-005 - Responsive y visualizacion final
+- Tarea actual: PWA-001 - Manifest e instalacion
+- Siguiente tarea: QA-001 - Pruebas de flujo principal
 
 ## Plan actual
 
-1. Marcar DASH-005 en progreso.
-2. Revisar consistencia responsive de dashboards y textos.
-3. Ajustar visualizacion final sin cambiar reglas de negocio.
-4. Cubrir smoke de dashboards por rol.
-5. Ejecutar pruebas, Pint y build.
-6. Marcar DASH-005 como DONE y promover PWA-001.
+1. Marcar PWA-001 en progreso.
+2. Definir manifest e instalacion PWA segun alcance.
+3. Implementar assets y configuracion sin afectar dashboards.
+4. Ejecutar pruebas, Pint y build.
+5. Marcar PWA-001 como DONE y promover QA-001.
 
 ## Pruebas ejecutadas
 
@@ -276,6 +275,14 @@
 - DASH-004: `php artisan test` - 175 passed, 684 assertions.
 - DASH-004: `./vendor/bin/pint --test` - passed.
 - DASH-004: `npm run build` - passed.
+- DASH-005: `php artisan test tests/Feature/Filament/DashboardVisualSmokeTest.php` - 1 passed, 12 assertions.
+- DASH-005: `php artisan test tests/Feature/Filament/OperationsDashboardTest.php tests/Feature/Filament/ManagementDashboardTest.php tests/Feature/Filament/CrewDashboardTest.php tests/Feature/Filament/MaintenanceDashboardTest.php` - 6 passed, 40 assertions.
+- DASH-005: `php artisan test` - 176 passed, 696 assertions.
+- DASH-005: `./vendor/bin/pint --test` - passed.
+- DASH-005: `npm run build` - passed.
+- DASH-005: `php artisan migrate:status` - all migrations ran through `2026_07_11_222300_add_source_to_alerts_table`.
+- DASH-005: `php artisan db:seed --no-interaction` - passed twice.
+- DASH-005: `php artisan test tests/Feature/Seeders/DemoDataSeederTest.php tests/Feature/Permissions/RoleAccessTest.php` - 9 passed, 91 assertions.
 
 ## Commits
 
@@ -326,6 +333,7 @@
 - `feat(dashboard): add management dashboard` - DASH-002.
 - `feat(dashboard): add crew dashboard` - DASH-003.
 - `feat(dashboard): add maintenance dashboard` - DASH-004.
+- `feat(dashboard): polish responsive dashboards` - DASH-005.
 
 ## Bloqueos
 
