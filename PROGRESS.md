@@ -2,9 +2,9 @@
 
 ## Estado
 
-- Ultima tarea completada: ALERT-LIFECYCLE-001 - Ciclo completo de alertas operacionales
-- Tarea actual: PLATFORM-COVERAGE-001 READY
-- Siguiente tarea: PLATFORM-COVERAGE-001 - pruebas finales del sprint funcional
+- Ultima tarea completada: PLATFORM-COVERAGE-001 - Pruebas finales del sprint funcional
+- Tarea actual: REL-003 DEFERRED hasta autorizacion explicita de merge
+- Siguiente tarea: REL-003 queda DEFERRED hasta autorizacion explicita de merge
 
 ## Plan actual
 
@@ -25,7 +25,8 @@
 15. CUSTOMER-BILLING-001 DONE: clientes persona/empresa, perfiles de facturacion, estudiantes vinculados a cliente persona y snapshot de facturacion en cotizaciones.
 16. CHECKLIST-AUTO-001 DONE: plantillas por tipo de vuelo/modelo, generacion automatica en creacion/conversion de vuelo, alerta por plantilla faltante y bloqueo de cierre sin checklist o con criticos pendientes.
 17. ALERT-LIFECYCLE-001 DONE: alertas con tipo, fingerprint, reconocer, resolver, reabrir, resolucion automatica y comando `skyvip:evaluate-alerts`.
-18. REL-003 sigue DEFERRED; no se hizo merge a `main`.
+18. PLATFORM-COVERAGE-001 DONE: suite completa, Pint, build y migraciones verificados; fixtures actualizados para checklist obligatorio en cierre.
+19. REL-003 sigue DEFERRED; no se hizo merge a `main`.
 
 ## Pruebas ejecutadas
 
@@ -51,6 +52,12 @@
 - ALERT-LIFECYCLE-001: `php artisan test tests/Feature/Alerts/AlertLifecycleTest.php tests/Feature/Alerts/OperationalAlertGenerationTest.php tests/Feature/Filament/AlertsHubTest.php tests/Feature/Dashboard/DashboardQueriesTest.php tests/Feature/Filament/CrewDashboardTest.php tests/Feature/Filament/MaintenanceDashboardTest.php tests/Feature/Database/DerivedModulesSchemaTest.php tests/Unit/Enums/BaseEnumsTest.php tests/Feature/Checklists/GenerateFlightChecklistTest.php` - 33 passed, 109 assertions.
 - ALERT-LIFECYCLE-001: `php artisan test tests/Feature/Alerts/AlertLifecycleTest.php tests/Feature/Alerts/OperationalAlertGenerationTest.php tests/Feature/Filament/AlertsHubTest.php tests/Feature/Dashboard/DashboardQueriesTest.php tests/Feature/Filament/CrewDashboardTest.php tests/Feature/Filament/MaintenanceDashboardTest.php tests/Feature/Database/DerivedModulesSchemaTest.php tests/Feature/Seeders/DemoDataSeederTest.php tests/Unit/Enums/BaseEnumsTest.php tests/Feature/Checklists/GenerateFlightChecklistTest.php` - 37 passed, 139 assertions.
 - ALERT-LIFECYCLE-001: `php artisan db:seed --no-interaction` - roles, demo data and tariff data seeded idempotently without wiping database.
+- PLATFORM-COVERAGE-001: `php artisan test` - first global attempt failed because legacy tests created operational closures without generated checklists and UI assertions expected older copy/classes; fixtures/assertions updated to match current rules and view.
+- PLATFORM-COVERAGE-001: `php artisan test` - 210 passed, 1108 assertions.
+- PLATFORM-COVERAGE-001: `./vendor/bin/pint --test` - first attempt found formatting in sprint files; fixed with Pint.
+- PLATFORM-COVERAGE-001: `./vendor/bin/pint --test` - passed.
+- PLATFORM-COVERAGE-001: `npm run build` - passed.
+- PLATFORM-COVERAGE-001: `php artisan migrate:status` - all migrations ran through `2026_07_12_030000_extend_alert_lifecycle_metadata`.
 - NAV-001: `php artisan test tests/Feature/DashboardTest.php tests/Feature/Auth/AuthenticationTest.php tests/Feature/Auth/RegistrationTest.php tests/Feature/Auth/PasswordConfirmationTest.php tests/Feature/Auth/EmailVerificationTest.php tests/Feature/Filament/AdminPanelTest.php tests/Feature/Quality/MainDemoFlowTest.php` - 19 passed, 98 assertions.
 - NAV-001: `php artisan test` - first full attempt failed due legacy expectations for `/` and `/settings/profile`; tests updated to expect Filament redirects.
 - NAV-001: `php artisan test` - 186 passed, 939 assertions.

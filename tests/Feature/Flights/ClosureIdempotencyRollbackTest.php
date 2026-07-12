@@ -106,6 +106,7 @@ function closureRollbackReadyFlight(): array
         fuelAfter: '42.25',
     ));
     app(CalculateFlightParameters::class)->handle($operations, $flight->refresh());
+    completeDemoChecklistForFlight($operations, $flight->refresh());
 
     return [$operations, $management, $flight->refresh()];
 }

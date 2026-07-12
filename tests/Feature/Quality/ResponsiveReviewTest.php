@@ -19,7 +19,7 @@ test('critical screens keep mobile tablet and laptop responsive structure', func
         expect($tableLikeScreen)->toContain('wrap-anywhere');
     }
 
-    expect($flightDetail)->toContain('md:grid-cols-4');
+    expect($flightDetail)->toContain('lg:grid-cols-4');
     expect($flightDetail)->toContain('lg:grid-cols-2');
     expect($flightDetail)->toContain('sm:grid-cols-2');
     expect($flightDetail)->toContain('sm:flex-row');

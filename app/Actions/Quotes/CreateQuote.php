@@ -2,8 +2,8 @@
 
 namespace App\Actions\Quotes;
 
-use App\Actions\Quotes\Concerns\WritesQuoteCharges;
 use App\Actions\Quotes\Concerns\ResolvesQuoteBillingProfile;
+use App\Actions\Quotes\Concerns\WritesQuoteCharges;
 use App\Enums\Quotes\QuoteStatus;
 use App\Models\Quote;
 use App\Models\User;
@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\Gate;
 
 class CreateQuote
 {
-    use WritesQuoteCharges;
     use ResolvesQuoteBillingProfile;
+    use WritesQuoteCharges;
 
     public function __construct(private readonly QuotePricingService $pricing) {}
 

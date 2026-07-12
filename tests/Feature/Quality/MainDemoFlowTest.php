@@ -112,7 +112,7 @@ test('main demo flow reaches administrative closure and updates derived modules'
 
     Livewire::actingAs($manager)
         ->test(FlightDetail::class, ['record' => $flight->id])
-        ->assertSee('Gestion inicial del vuelo')
+        ->assertSee('Gestión de Vuelo')
         ->assertSee($fixture['aircraft']->registration)
         ->set('manageScheduledDepartureAt', $departure->format('Y-m-d\TH:i'))
         ->set('manageScheduledArrivalAt', $arrival->format('Y-m-d\TH:i'))
@@ -146,7 +146,7 @@ test('main demo flow reaches administrative closure and updates derived modules'
     Livewire::actingAs($manager)
         ->test(FlightDetail::class, ['record' => $flight->id])
         ->assertSee('Checklist QA demo')
-        ->assertSee('Registrar parametros')
+        ->assertSee('Registrar Parámetros')
         ->call('startChecklist', $checklist->id)
         ->call('completeChecklistItem', $items[0]->id)
         ->call('completeChecklistItem', $items[1]->id)

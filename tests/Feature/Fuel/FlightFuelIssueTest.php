@@ -69,6 +69,7 @@ function fuelIssueReadyFlight(string $fuelBefore = '60.50', string $fuelAfter = 
         fuelAfter: $fuelAfter,
     ));
     app(CalculateFlightParameters::class)->handle($actor, $flight->refresh());
+    completeDemoChecklistForFlight($actor, $flight->refresh());
 
     return [$actor, $flight->refresh(), $location];
 }

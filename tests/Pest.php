@@ -1,5 +1,13 @@
 <?php
 
+use App\Actions\Checklists\CompleteFlightChecklistItem;
+use App\Actions\Checklists\CreateChecklistTemplate;
+use App\Actions\Checklists\GenerateFlightChecklist;
+use App\Models\Flight;
+use App\Models\FlightChecklist;
+use App\Models\User;
+use App\ValueObjects\Checklists\ChecklistTemplateData;
+use App\ValueObjects\Checklists\ChecklistTemplateItemData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,7 +52,20 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+function completeDemoChecklistForFlight(User $actor, Flight $flight): FlightChecklist
 {
-    // ..
+    $template = app(CreateChecklistTemplate::class)->handle(new ChecklistTemplateData(
+        name: 'Checklist prueba cierre '.$flight->id,
+        phase: 'preflight',
+        version: 1,
+        items: [new ChecklistTemplateItemData(label: 'Item cierre demo')],
+    ));
+
+    $checklist = app(GenerateFlightChecklist::class)->handle($flight->refresh(), $template);
+
+    foreach ($checklist->items as $item) {
+        app(CompleteFlightChecklistItem::class)->handle($actor, $item, 'Item completado por fixture.');
+    }
+
+    return $checklist->refresh();
 }

@@ -102,6 +102,7 @@ function studentCreditReadyFlight(int $flightMinutes = 54): array
         'student_id' => $student->id,
         'flight_type_id' => FlightType::factory()->create(['is_training' => true])->id,
     ])->save();
+    completeDemoChecklistForFlight($actor, $flight->refresh());
 
     return [$actor, $flight->refresh(), $enrollment];
 }

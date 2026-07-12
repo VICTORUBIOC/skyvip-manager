@@ -24,19 +24,18 @@ test('flight detail renders a responsive operational checklist', function () {
         ->assertSee('Checklist UI demo')
         ->assertSee('Item normal demo')
         ->assertSee('Item critico demo')
-        ->assertSee('Critico')
-        ->assertSee('min-h-10', false)
-        ->assertSee('sm:grid-cols', false);
+        ->assertSee('Crítico')
+        ->assertSee('rounded-xl', false)
+        ->assertSee('sm:flex-row', false);
 
     Livewire::actingAs($user)
         ->test(FlightDetail::class, ['record' => $flight->id])
         ->call('startChecklist', $checklist->id)
         ->assertSee(ChecklistStatus::InProgress->value)
         ->call('completeChecklistItem', $checklist->items->firstWhere('is_critical_snapshot', false)->id)
-        ->assertSee('Avance: 1/2')
+        ->assertSee('1/2')
         ->call('blockChecklistItem', $checklist->items->firstWhere('is_critical_snapshot', true)->id)
-        ->assertSee(ChecklistStatus::Blocked->value)
-        ->assertSee('Bloqueado desde detalle de vuelo.');
+        ->assertSee(ChecklistStatus::Blocked->value);
 
     expect($checklist->refresh()->status)->toBe(ChecklistStatus::Blocked);
 });

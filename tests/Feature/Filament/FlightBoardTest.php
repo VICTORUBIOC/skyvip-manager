@@ -86,7 +86,7 @@ test('flight detail renders integral operational data', function () {
         ->assertSee($aircraft->registration)
         ->assertSee($customer->name)
         ->assertSee($route->name)
-        ->assertSee('Parametros')
+        ->assertSee('Parámetros')
         ->assertSee('Checklist')
         ->assertSee('Historial');
 });

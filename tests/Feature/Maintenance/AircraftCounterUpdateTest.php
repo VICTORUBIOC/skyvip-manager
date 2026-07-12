@@ -79,6 +79,7 @@ function aircraftCounterReadyFlight(array $aircraftCounters = []): array
         fuelAfter: '42.25',
     ));
     app(CalculateFlightParameters::class)->handle($actor, $flight->refresh());
+    completeDemoChecklistForFlight($actor, $flight->refresh());
 
     return [$actor, $flight->refresh(), $aircraft->refresh()];
 }
