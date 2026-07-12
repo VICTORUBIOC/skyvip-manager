@@ -3,7 +3,7 @@
 ## Estado
 
 - Ultima tarea completada: DASH-REFINE-001 - Redisenar dashboard principal por rol en Light mode
-- Tarea actual: STUDENT-UX-001 / ALERT-UX-001
+- Tarea actual: QUOTE-ACTIONS-001 / QUOTE-WIZARD-UX-001
 - Siguiente tarea: REL-003 queda DEFERRED hasta autorizacion explicita de merge
 
 ## Plan actual
@@ -18,7 +18,10 @@
 8. STUDENT-UX-001 DONE: Estudiantes ahora tiene listado, busqueda, creacion, edicion y gestion de inscripciones.
 9. ALERT-UX-001 DONE: Alertas ahora tiene listado filtrable, detalle, resolver/reabrir y enlace a vuelo relacionado.
 10. TOKEN-NAV-001 DONE: no existe modulo operativo Tokens; no se agrego navegacion ambigua.
-11. REL-003 sigue DEFERRED; no se hizo merge a `main`.
+11. QUOTE-ACTIONS-001 DONE: matriz explicita de acciones visibles por estado.
+12. QUOTE-WIZARD-UX-001 DONE: wizard con resumen de calculo y avance deshabilitado si faltan campos esenciales.
+13. FLIGHT-MANAGE-UX-001 DONE: detalle de vuelo muestra resumen de cotizacion convertida y aeronave heredada.
+14. REL-003 sigue DEFERRED; no se hizo merge a `main`.
 
 ## Pruebas ejecutadas
 
@@ -61,6 +64,10 @@
 - STUDENT-UX-001/ALERT-UX-001: `npm run build` - passed.
 - STUDENT-UX-001/ALERT-UX-001: `./vendor/bin/pint --test` - first attempt failed on formatting/imports; fixed with Pint.
 - STUDENT-UX-001/ALERT-UX-001: `./vendor/bin/pint --test` - passed.
+- QUOTE-ACTIONS-001/QUOTE-WIZARD-UX-001: `php artisan test tests/Feature/Filament/QuotesHubTest.php tests/Feature/Quotes/QuoteConversionTest.php` - 8 passed, 50 assertions.
+- QUOTE-ACTIONS-001/QUOTE-WIZARD-UX-001/FLIGHT-MANAGE-UX-001: `php artisan test tests/Feature/Filament/QuotesHubTest.php tests/Feature/Quotes/QuoteConversionTest.php tests/Feature/Filament/FlightBoardTest.php tests/Feature/Quality/MainDemoFlowTest.php` - 13 passed, 124 assertions.
+- QUOTE-ACTIONS-001/QUOTE-WIZARD-UX-001/FLIGHT-MANAGE-UX-001: `./vendor/bin/pint --test` - passed.
+- QUOTE-ACTIONS-001/QUOTE-WIZARD-UX-001/FLIGHT-MANAGE-UX-001: `npm run build` - passed.
 - `php artisan test` - 29 passed, 64 assertions.
 - `./vendor/bin/pint --test` - passed.
 - `npm run build` - passed.

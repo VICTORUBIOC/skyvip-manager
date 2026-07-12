@@ -41,6 +41,37 @@
             </div>
         </section>
 
+        @if ($flight->quote)
+            <section class="rounded-lg border border-[var(--skyvip-border)] bg-[var(--skyvip-surface)] p-4 shadow-sm">
+                <div class="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+                    <div class="min-w-0">
+                        <h2 class="text-base font-semibold text-[var(--skyvip-text)]">Resumen de cotizacion convertida</h2>
+                        <p class="mt-1 text-sm text-[var(--skyvip-text-muted)]">La aeronave fue heredada desde la cotizacion y no se vuelve a seleccionar en la gestion inicial.</p>
+                    </div>
+                    <a href="{{ \App\Filament\Pages\QuoteDetail::getUrl(['record' => $flight->quote->id], panel: 'admin', isAbsolute: false) }}" class="text-sm font-medium text-[var(--skyvip-primary)]">Ver cotizacion #{{ $flight->quote->id }}</a>
+                </div>
+
+                <dl class="mt-4 grid grid-cols-1 gap-3 text-sm md:grid-cols-4">
+                    <div class="rounded-lg bg-[var(--skyvip-surface-muted)] p-3">
+                        <dt class="text-xs text-[var(--skyvip-text-muted)]">Cliente</dt>
+                        <dd class="mt-1 truncate font-semibold text-[var(--skyvip-text)]">{{ $flight->customer?->name }}</dd>
+                    </div>
+                    <div class="rounded-lg bg-[var(--skyvip-surface-muted)] p-3">
+                        <dt class="text-xs text-[var(--skyvip-text-muted)]">Ruta</dt>
+                        <dd class="mt-1 truncate font-semibold text-[var(--skyvip-text)]">{{ $flight->route?->name ?? 'Sin ruta' }}</dd>
+                    </div>
+                    <div class="rounded-lg bg-[var(--skyvip-surface-muted)] p-3">
+                        <dt class="text-xs text-[var(--skyvip-text-muted)]">Aeronave heredada</dt>
+                        <dd class="mt-1 truncate font-semibold text-[var(--skyvip-text)]">{{ $flight->aircraft?->registration }}</dd>
+                    </div>
+                    <div class="rounded-lg bg-[var(--skyvip-surface-muted)] p-3">
+                        <dt class="text-xs text-[var(--skyvip-text-muted)]">Total cotizado</dt>
+                        <dd class="mt-1 font-semibold text-[var(--skyvip-text)] tabular-nums">{{ $flight->quote->currency }} {{ $flight->quote->total_amount }}</dd>
+                    </div>
+                </dl>
+            </section>
+        @endif
+
         @if ($this->canManageFlightAssignment())
             <section class="rounded-lg border border-cyan-500/25 bg-white p-4">
                 <div class="grid gap-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
@@ -187,27 +218,27 @@
                     </div>
                     <dl class="mt-4 grid gap-3 text-sm text-slate-700 sm:grid-cols-2 lg:grid-cols-3">
                         <div>
-                            <dt class="text-xs uppercase tracking-normal text-slate-9500">Parametros</dt>
+                            <dt class="text-xs uppercase tracking-normal text-slate-500">Parametros</dt>
                             <dd class="mt-1">{{ $this->calculatedParametersReady() ? 'Calculados' : 'Pendientes' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs uppercase tracking-normal text-slate-9500">Checklist</dt>
+                            <dt class="text-xs uppercase tracking-normal text-slate-500">Checklist</dt>
                             <dd class="mt-1">{{ $this->completedChecklistsCount() }}/{{ $flight->checklists->count() }} completos</dd>
                         </div>
                         <div>
-                            <dt class="text-xs uppercase tracking-normal text-slate-9500">Bloqueos</dt>
+                            <dt class="text-xs uppercase tracking-normal text-slate-500">Bloqueos</dt>
                             <dd class="mt-1">{{ $this->blockedChecklistsCount() }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs uppercase tracking-normal text-slate-9500">Operacional</dt>
+                            <dt class="text-xs uppercase tracking-normal text-slate-500">Operacional</dt>
                             <dd class="mt-1">{{ $flight->operationally_closed_at?->timezone('America/Guayaquil')->format('Y-m-d H:i') ?? 'Pendiente' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs uppercase tracking-normal text-slate-9500">Administrativo</dt>
+                            <dt class="text-xs uppercase tracking-normal text-slate-500">Administrativo</dt>
                             <dd class="mt-1">{{ $flight->administratively_closed_at?->timezone('America/Guayaquil')->format('Y-m-d H:i') ?? 'Pendiente' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs uppercase tracking-normal text-slate-9500">Historial</dt>
+                            <dt class="text-xs uppercase tracking-normal text-slate-500">Historial</dt>
                             <dd class="mt-1">{{ $flight->statusHistory->count() }} eventos</dd>
                         </div>
                     </dl>
@@ -220,7 +251,7 @@
                         </button>
                     @endif
                     @if ($this->canCloseAdministratively())
-                        <button type="button" wire:click="closeAdministratively" wire:confirm="Confirmar cierre administrativo del vuelo?" class="min-h-10 rounded-md border border-emerald-500/60 px-3 py-2 text-sm font-semibold text-emerald-100">
+                        <button type="button" wire:click="closeAdministratively" wire:confirm="Confirmar cierre administrativo del vuelo?" class="min-h-10 rounded-md border border-emerald-500/60 px-3 py-2 text-sm font-semibold text-emerald-700">
                             Cierre administrativo
                         </button>
                     @endif
@@ -293,7 +324,7 @@
 
                                     @if ($canReceiveActions && ! in_array($item->status, [\App\Enums\Checklists\ChecklistStatus::Completed, \App\Enums\Checklists\ChecklistStatus::Blocked], true))
                                         <div class="flex flex-col gap-2 sm:flex-row">
-                                            <button type="button" wire:click="completeChecklistItem({{ $item->id }})" class="min-h-10 rounded-md border border-emerald-500/60 px-3 py-2 text-sm font-semibold text-emerald-100">
+                                            <button type="button" wire:click="completeChecklistItem({{ $item->id }})" class="min-h-10 rounded-md border border-emerald-500/60 px-3 py-2 text-sm font-semibold text-emerald-700">
                                                 Completar
                                             </button>
                                             @if ($item->is_critical_snapshot)

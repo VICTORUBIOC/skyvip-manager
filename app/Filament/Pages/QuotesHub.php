@@ -76,6 +76,11 @@ class QuotesHub extends Page
             toStatus: QuoteStatus::Sent,
             notes: 'Enviada desde pantalla de cotizaciones.',
         );
+
+        Notification::make()
+            ->title('Cotizacion marcada como enviada.')
+            ->success()
+            ->send();
     }
 
     public function dismissQuote(int $quoteId, string $reason = 'Desestimada desde pantalla de cotizaciones.'): void
@@ -86,6 +91,11 @@ class QuotesHub extends Page
             toStatus: QuoteStatus::Dismissed,
             notes: $reason,
         );
+
+        Notification::make()
+            ->title('Cotizacion desestimada.')
+            ->success()
+            ->send();
     }
 
     public function duplicateQuote(int $quoteId): void
@@ -94,6 +104,11 @@ class QuotesHub extends Page
             actor: auth()->user(),
             quote: Quote::query()->findOrFail($quoteId),
         );
+
+        Notification::make()
+            ->title('Cotizacion duplicada como borrador.')
+            ->success()
+            ->send();
     }
 
     public function convertQuote(int $quoteId): void
@@ -203,7 +218,42 @@ class QuotesHub extends Page
 
     public function canConvertQuote(Quote $quote): bool
     {
-        return auth()->user()?->can('convert', $quote) ?? false;
+        return in_array($quote->status, [QuoteStatus::Draft, QuoteStatus::Sent], true)
+            && (auth()->user()?->can('convert', $quote) ?? false);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function visibleQuoteActions(Quote $quote): array
+    {
+        $actions = ['view'];
+
+        if ($quote->status === QuoteStatus::Draft && (auth()->user()?->can('update', $quote) ?? false)) {
+            $actions[] = 'edit';
+        }
+
+        if ($this->canDuplicateQuote($quote)) {
+            $actions[] = 'duplicate';
+        }
+
+        if ($this->canSendQuote($quote)) {
+            $actions[] = 'send';
+        }
+
+        if ($this->canDismissQuote($quote)) {
+            $actions[] = 'dismiss';
+        }
+
+        if ($this->canConvertQuote($quote)) {
+            $actions[] = 'convert';
+        }
+
+        if ($quote->status === QuoteStatus::Converted && $this->manageFlightUrl($quote) !== null) {
+            $actions[] = 'manage_flight';
+        }
+
+        return $actions;
     }
 
     public function newQuoteUrl(): string

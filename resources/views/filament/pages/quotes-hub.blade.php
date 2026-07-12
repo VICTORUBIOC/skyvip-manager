@@ -1,12 +1,13 @@
 <x-filament-panels::page>
     <div class="space-y-6">
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div>
-                <h2 class="text-lg font-semibold text-slate-900">Cotizaciones</h2>
-                <p class="text-sm text-slate-600">Listado comercial con acciones por estado.</p>
+            <div class="min-w-0">
+                <h2 class="text-lg font-semibold text-[var(--skyvip-text)]">Cotizaciones</h2>
+                <p class="text-sm text-[var(--skyvip-text-muted)]">Listado comercial separado de la creacion, con acciones visibles segun estado.</p>
             </div>
             @if ($this->canCreateQuote())
-                <a href="{{ $this->newQuoteUrl() }}" class="inline-flex min-h-10 items-center justify-center rounded-md bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950">
+                <a href="{{ $this->newQuoteUrl() }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[var(--skyvip-primary)] px-4 py-2 text-sm font-semibold text-white shadow-sm">
+                    <x-filament::icon icon="heroicon-o-plus" class="size-4" />
                     Nueva cotizacion
                 </a>
             @endif
@@ -14,22 +15,22 @@
 
         <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($this->summaryItems() as $item)
-                <div class="min-w-0 rounded-lg border border-slate-200 bg-white p-4">
-                    <div class="text-xs uppercase tracking-normal text-slate-600">{{ $item['label'] }}</div>
-                    <div class="wrap-anywhere mt-2 text-2xl font-semibold tabular-nums text-slate-950">{{ $item['value'] }}</div>
+                <div class="min-w-0 rounded-lg border border-[var(--skyvip-border)] bg-[var(--skyvip-surface)] p-4 shadow-sm">
+                    <div class="text-xs uppercase tracking-normal text-[var(--skyvip-text-muted)]">{{ $item['label'] }}</div>
+                    <div class="wrap-anywhere mt-2 text-2xl font-semibold tabular-nums text-[var(--skyvip-text)]">{{ $item['value'] }}</div>
                 </div>
             @endforeach
         </section>
 
-        <section class="rounded-lg border border-slate-200 bg-white p-4">
+        <section class="rounded-lg border border-[var(--skyvip-border)] bg-[var(--skyvip-surface)] p-4 shadow-sm">
             <div class="grid gap-3 md:grid-cols-5">
                 <label class="space-y-1 text-sm md:col-span-2">
-                    <span class="text-slate-700">Buscador</span>
-                    <input wire:model.live.debounce.300ms="search" class="w-full rounded-md border-slate-200 bg-white text-slate-900" placeholder="Codigo, cliente o ruta" />
+                    <span class="text-[var(--skyvip-text-muted)]">Buscador</span>
+                    <input wire:model.live.debounce.300ms="search" class="w-full rounded-lg border-[var(--skyvip-border)] bg-white text-[var(--skyvip-text)]" placeholder="Codigo, cliente o ruta" />
                 </label>
                 <label class="space-y-1 text-sm">
-                    <span class="text-slate-700">Estado</span>
-                    <select wire:model.live="statusFilter" class="w-full rounded-md border-slate-200 bg-white text-slate-900">
+                    <span class="text-[var(--skyvip-text-muted)]">Estado</span>
+                    <select wire:model.live="statusFilter" class="w-full rounded-lg border-[var(--skyvip-border)] bg-white text-[var(--skyvip-text)]">
                         <option value="">Todos</option>
                         @foreach ($this->statusOptions() as $value => $label)
                             <option value="{{ $value }}">{{ $label }}</option>
@@ -37,8 +38,8 @@
                     </select>
                 </label>
                 <label class="space-y-1 text-sm">
-                    <span class="text-slate-700">Cliente</span>
-                    <select wire:model.live="customerFilter" class="w-full rounded-md border-slate-200 bg-white text-slate-900">
+                    <span class="text-[var(--skyvip-text-muted)]">Cliente</span>
+                    <select wire:model.live="customerFilter" class="w-full rounded-lg border-[var(--skyvip-border)] bg-white text-[var(--skyvip-text)]">
                         <option value="">Todos</option>
                         @foreach ($this->customers() as $customer)
                             <option value="{{ $customer->id }}">{{ $customer->name }}</option>
@@ -46,12 +47,12 @@
                     </select>
                 </label>
                 <label class="space-y-1 text-sm">
-                    <span class="text-slate-700">Fecha</span>
-                    <input wire:model.live="createdDateFilter" type="date" class="w-full rounded-md border-slate-200 bg-white text-slate-900" />
+                    <span class="text-[var(--skyvip-text-muted)]">Fecha</span>
+                    <input wire:model.live="createdDateFilter" type="date" class="w-full rounded-lg border-[var(--skyvip-border)] bg-white text-[var(--skyvip-text)]" />
                 </label>
                 <label class="space-y-1 text-sm md:col-span-2">
-                    <span class="text-slate-700">Aeronave</span>
-                    <select wire:model.live="aircraftFilter" class="w-full rounded-md border-slate-200 bg-white text-slate-900">
+                    <span class="text-[var(--skyvip-text-muted)]">Aeronave</span>
+                    <select wire:model.live="aircraftFilter" class="w-full rounded-lg border-[var(--skyvip-border)] bg-white text-[var(--skyvip-text)]">
                         <option value="">Todas</option>
                         @foreach ($this->aircraftOptions() as $aircraft)
                             <option value="{{ $aircraft->id }}">{{ $aircraft->registration }}</option>
@@ -61,8 +62,8 @@
             </div>
         </section>
 
-        <section class="overflow-hidden rounded-lg border border-slate-200">
-            <div class="hidden grid-cols-[0.7fr_1fr_1.2fr_1fr_1fr_1fr_0.8fr_0.8fr_1.5fr] gap-3 bg-white px-4 py-3 text-xs font-semibold uppercase tracking-normal text-slate-600 lg:grid">
+        <section class="overflow-hidden rounded-lg border border-[var(--skyvip-border)] shadow-sm">
+            <div class="hidden grid-cols-[0.7fr_1fr_1.2fr_1fr_1fr_1fr_0.8fr_0.8fr_1.5fr] gap-3 bg-[var(--skyvip-surface-muted)] px-4 py-3 text-xs font-semibold uppercase tracking-normal text-[var(--skyvip-text-muted)] lg:grid">
                 <div>Codigo</div>
                 <div>Fecha</div>
                 <div>Cliente</div>
@@ -74,9 +75,10 @@
                 <div>Acciones</div>
             </div>
 
-            <div class="divide-y divide-slate-200 bg-white">
+            <div class="divide-y divide-[var(--skyvip-border)] bg-[var(--skyvip-surface)]">
                 @forelse ($this->quotes() as $quote)
-                    <div class="grid grid-cols-1 gap-3 px-4 py-4 text-sm text-slate-900 lg:grid-cols-[0.7fr_1fr_1.2fr_1fr_1fr_1fr_0.8fr_0.8fr_1.5fr] lg:items-center">
+                    @php($actions = $this->visibleQuoteActions($quote))
+                    <div class="grid grid-cols-1 gap-3 px-4 py-4 text-sm text-[var(--skyvip-text)] lg:grid-cols-[0.7fr_1fr_1.2fr_1fr_1fr_1fr_0.8fr_0.8fr_1.5fr] lg:items-center">
                         <div class="min-w-0 font-semibold">#{{ $quote->id }}</div>
                         <div class="min-w-0">{{ $quote->created_at->timezone('America/Guayaquil')->format('Y-m-d') }}</div>
                         <div class="min-w-0 truncate">{{ $quote->customer?->name }}</div>
@@ -85,32 +87,38 @@
                         <div class="min-w-0 truncate">{{ $quote->aircraft?->registration ?? 'Sin aeronave' }}</div>
                         <div class="tabular-nums">{{ $quote->currency }} {{ $quote->total_amount }}</div>
                         <div>
-                            <span class="rounded-md border border-cyan-400/30 px-2 py-1 text-xs text-cyan-700">{{ $this->statusOptions()[$quote->status->value] ?? $quote->status->value }}</span>
+                            <span @class([
+                                'rounded-md px-2 py-1 text-xs font-semibold',
+                                'bg-slate-100 text-slate-700' => $quote->status === \App\Enums\Quotes\QuoteStatus::Draft,
+                                'bg-cyan-50 text-[var(--skyvip-primary)]' => $quote->status === \App\Enums\Quotes\QuoteStatus::Sent,
+                                'bg-red-50 text-[var(--skyvip-danger)]' => $quote->status === \App\Enums\Quotes\QuoteStatus::Dismissed,
+                                'bg-green-50 text-[var(--skyvip-success)]' => $quote->status === \App\Enums\Quotes\QuoteStatus::Converted,
+                            ])>{{ $this->statusOptions()[$quote->status->value] ?? $quote->status->value }}</span>
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <a href="{{ $this->quoteDetailUrl($quote) }}" class="rounded-md border border-slate-600 px-2 py-1 text-xs text-slate-700">Ver</a>
-                            @if ($quote->status === \App\Enums\Quotes\QuoteStatus::Draft && auth()->user()?->can('update', $quote))
-                                <a href="{{ $this->editQuoteUrl($quote) }}" class="rounded-md border border-slate-600 px-2 py-1 text-xs text-slate-700">Editar</a>
+                            <a href="{{ $this->quoteDetailUrl($quote) }}" class="rounded-md border border-[var(--skyvip-border)] px-2 py-1 text-xs text-[var(--skyvip-text)]">Ver</a>
+                            @if (in_array('edit', $actions, true))
+                                <a href="{{ $this->editQuoteUrl($quote) }}" class="rounded-md border border-[var(--skyvip-border)] px-2 py-1 text-xs text-[var(--skyvip-text)]">Editar</a>
                             @endif
-                            @if ($this->canDuplicateQuote($quote))
-                                <button wire:click="duplicateQuote({{ $quote->id }})" wire:loading.attr="disabled" class="rounded-md border border-slate-600 px-2 py-1 text-xs text-slate-700 disabled:opacity-60">Duplicar</button>
+                            @if (in_array('duplicate', $actions, true))
+                                <button wire:click="duplicateQuote({{ $quote->id }})" wire:loading.attr="disabled" class="rounded-md border border-[var(--skyvip-border)] px-2 py-1 text-xs text-[var(--skyvip-text)] disabled:opacity-60">Duplicar</button>
                             @endif
-                            @if ($this->canSendQuote($quote))
-                                <button wire:click="sendQuote({{ $quote->id }})" wire:loading.attr="disabled" class="rounded-md border border-slate-600 px-2 py-1 text-xs text-slate-700 disabled:opacity-60">Enviar</button>
+                            @if (in_array('send', $actions, true))
+                                <button wire:click="sendQuote({{ $quote->id }})" wire:loading.attr="disabled" class="rounded-md border border-[var(--skyvip-primary)]/50 px-2 py-1 text-xs text-[var(--skyvip-primary)] disabled:opacity-60">Enviar</button>
                             @endif
-                            @if ($this->canDismissQuote($quote))
-                                <button wire:click="dismissQuote({{ $quote->id }})" wire:loading.attr="disabled" class="rounded-md border border-rose-500/60 px-2 py-1 text-xs text-rose-700 disabled:opacity-60">Desestimar</button>
+                            @if (in_array('dismiss', $actions, true))
+                                <button wire:click="dismissQuote({{ $quote->id }})" wire:loading.attr="disabled" wire:confirm="Desestimar esta cotizacion?" class="rounded-md border border-[var(--skyvip-danger)]/60 px-2 py-1 text-xs text-[var(--skyvip-danger)] disabled:opacity-60">Desestimar</button>
                             @endif
-                            @if ($this->canConvertQuote($quote))
-                                <button wire:click="convertQuote({{ $quote->id }})" wire:loading.attr="disabled" class="rounded-md border border-amber-500/60 px-2 py-1 text-xs text-amber-700 disabled:opacity-60">Convertir</button>
+                            @if (in_array('convert', $actions, true))
+                                <button wire:click="convertQuote({{ $quote->id }})" wire:loading.attr="disabled" class="rounded-md border border-[var(--skyvip-warning)]/60 px-2 py-1 text-xs text-[var(--skyvip-warning)] disabled:opacity-60">Convertir</button>
                             @endif
-                            @if ($quote->status === \App\Enums\Quotes\QuoteStatus::Converted && $this->manageFlightUrl($quote))
-                                <a href="{{ $this->manageFlightUrl($quote) }}" class="rounded-md border border-cyan-500/60 px-2 py-1 text-xs text-cyan-700">Gestionar vuelo</a>
+                            @if (in_array('manage_flight', $actions, true))
+                                <a href="{{ $this->manageFlightUrl($quote) }}" class="rounded-md border border-[var(--skyvip-primary)]/60 px-2 py-1 text-xs text-[var(--skyvip-primary)]">Gestionar vuelo</a>
                             @endif
                         </div>
                     </div>
                 @empty
-                    <div class="px-4 py-8 text-sm text-slate-600">No hay cotizaciones registradas.</div>
+                    <div class="px-4 py-8 text-sm text-[var(--skyvip-text-muted)]">No hay cotizaciones registradas con estos filtros. Usa “Nueva cotizacion” para iniciar el flujo comercial.</div>
                 @endforelse
             </div>
         </section>

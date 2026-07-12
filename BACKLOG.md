@@ -356,6 +356,9 @@ Dashboard de Operaciones obligatorio para la demo.
 | STUDENT-UX-001 | DONE | DASH-REFINE-001 | Convertir Estudiantes en módulo gestionable |
 | ALERT-UX-001 | DONE | DASH-REFINE-001 | Convertir Alertas en módulo gestionable |
 | TOKEN-NAV-001 | DONE | DASH-REFINE-001 | Confirmar que no existe módulo Tokens funcional en MVP |
+| QUOTE-ACTIONS-001 | DONE | QUOTE-IDEMP-001 | Corregir acciones visibles por estado de cotizacion |
+| QUOTE-WIZARD-UX-001 | DONE | QUOTE-UI-001 | Mejorar resumen y avance guiado del wizard de cotizacion |
+| FLIGHT-MANAGE-UX-001 | DONE | QUOTE-UI-001 | Mostrar resumen de cotizacion al gestionar vuelo convertido |
 
 ### NAV-001 — Filament canónico
 
@@ -442,6 +445,32 @@ Dashboard de Operaciones obligatorio para la demo.
 - No existe pantalla funcional de Tokens en el MVP.
 - No se agrega navegación ambigua.
 - Tokens se mantiene como concepto de diseño y autenticación, no como módulo operativo.
+
+### QUOTE-ACTIONS-001 — Acciones por estado
+
+**Criterios:**
+
+- Borrador: ver, editar, duplicar, enviar, desestimar, convertir.
+- Enviada: ver, duplicar, desestimar, convertir.
+- Desestimada: ver, duplicar.
+- Convertida: ver, duplicar, gestionar vuelo.
+- No mostrar convertir en cotizaciones convertidas.
+
+### QUOTE-WIZARD-UX-001 — Wizard
+
+**Criterios:**
+
+- Resumen visible de cliente, tipo, ruta, aeronave, horas, base, IVA, recargos y total.
+- Avance deshabilitado cuando faltan campos esenciales.
+- Validaciones y etiquetas comprensibles.
+
+### FLIGHT-MANAGE-UX-001 — Gestionar vuelo convertido
+
+**Criterios:**
+
+- Detalle de vuelo muestra resumen de cotizacion convertida.
+- Aeronave heredada queda visible.
+- Gestion inicial mantiene asignacion de piloto, instructor, horarios y notas.
 
 ---
 

@@ -37,6 +37,8 @@ La tarea crea el vuelo en estado `pending_assignment`, escribe historial inicial
 Conflictos de agenda, piloto e instructor quedan para la gestion posterior del vuelo.
 
 `QUOTE-005` expone el flujo de cotizaciones en Filament sin mover reglas a la presentacion. La pantalla invoca Actions para crear, enviar, desestimar, duplicar y convertir.
+`QUOTE-ACTIONS-001` no cambia transiciones; solo restringe las acciones visibles por estado para no ofrecer operaciones invalidas. La conversion idempotente se conserva en la Action.
+`QUOTE-WIZARD-UX-001` no modifica el calculo; solo muestra el snapshot previsto y bloquea avance visual cuando faltan campos esenciales.
 
 ## Vuelos
 

@@ -173,6 +173,36 @@ class NewQuote extends Page
             ->find($this->aircraftId);
     }
 
+    public function selectedCustomer(): ?Customer
+    {
+        if ($this->customerId === null) {
+            return null;
+        }
+
+        return Customer::query()->find($this->customerId);
+    }
+
+    public function selectedFlightType(): ?FlightType
+    {
+        if ($this->flightTypeId === null) {
+            return null;
+        }
+
+        return FlightType::query()->find($this->flightTypeId);
+    }
+
+    public function canContinueCurrentStep(): bool
+    {
+        return match ($this->step) {
+            1 => $this->customerId !== null
+                && $this->flightTypeId !== null
+                && (! $this->selectedFlightTypeIsTraining() || $this->studentId !== null),
+            2 => $this->routeId !== null && $this->aircraftId !== null,
+            3 => $this->currentPrice() instanceof QuotePrice,
+            default => true,
+        };
+    }
+
     /**
      * @return Collection<int, Customer>
      */
