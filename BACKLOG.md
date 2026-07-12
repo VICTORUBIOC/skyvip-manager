@@ -338,8 +338,8 @@ Dashboard de Operaciones obligatorio para la demo.
 | QA-004 | DONE | QA-003 | Limpieza, Pint y build |
 | DEMO-001 | DONE | QA-004 | Preparar datos y guion de demo |
 | REL-001 | DONE | DEMO-001 | Ejecutar pruebas finales |
-| REL-002 | READY | REL-001 | Crear commit de release |
-| REL-003 | PENDING | REL-002 | Merge `codex/mvp-demo` a `main` |
+| REL-002 | DONE | REL-001 | Crear commit de release |
+| REL-003 | READY | REL-002 | Merge `codex/mvp-demo` a `main` |
 
 ---
 

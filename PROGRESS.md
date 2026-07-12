@@ -2,16 +2,15 @@
 
 ## Estado
 
-- Ultima tarea completada: REL-001 - Ejecutar pruebas finales
-- Tarea actual: REL-002 - Crear commit de release
-- Siguiente tarea: REL-003 - Merge codex/mvp-demo a main
+- Ultima tarea completada: REL-002 - Crear commit de release
+- Tarea actual: REL-003 - Merge codex/mvp-demo a main
+- Siguiente tarea: ninguna antes del merge
 
 ## Plan actual
 
-1. Marcar REL-002 en progreso.
-2. Crear commit documental de release sin ejecutar REL-003.
-3. Ejecutar verificacion final ligera de estado.
-4. Marcar REL-002 como DONE y dejar REL-003 pendiente.
+1. REL-002 DONE.
+2. REL-003 queda READY pero no ejecutado por instruccion del usuario.
+3. No hacer merge a `main` hasta recibir autorizacion explicita.
 
 ## Pruebas ejecutadas
 
@@ -326,6 +325,10 @@
 - REL-001: `./vendor/bin/pint --test` - passed.
 - REL-001: `npm run build` - passed.
 - REL-001: `php artisan migrate:status` - all migrations ran through `2026_07_11_222300_add_source_to_alerts_table`.
+- REL-002: `php artisan test` - 184 passed, 926 assertions.
+- REL-002: `./vendor/bin/pint --test` - passed.
+- REL-002: `npm run build` - passed.
+- REL-002: `php artisan migrate:status` - all migrations ran through `2026_07_11_222300_add_source_to_alerts_table`.
 - DASH-005: `php artisan db:seed --no-interaction` - passed twice.
 - DASH-005: `php artisan test tests/Feature/Seeders/DemoDataSeederTest.php tests/Feature/Permissions/RoleAccessTest.php` - 9 passed, 91 assertions.
 
@@ -386,6 +389,7 @@
 - `chore(qa): run cleanup quality gates` - QA-004.
 - `docs(demo): add demo restore guide` - DEMO-001.
 - `chore(release): run final quality gates` - REL-001.
+- `chore(release): document mvp demo release` - REL-002.
 
 ## Bloqueos
 
