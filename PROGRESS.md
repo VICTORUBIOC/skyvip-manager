@@ -2,16 +2,17 @@
 
 ## Estado
 
-- Ultima tarea completada: QA-003 - Revision responsive
-- Tarea actual: QA-004 - Limpieza, Pint y build
-- Siguiente tarea: DEMO-001 - Preparar datos y guion de demo
+- Ultima tarea completada: QA-004 - Limpieza, Pint y build
+- Tarea actual: DEMO-001 - Preparar datos y guion de demo
+- Siguiente tarea: REL-001 - Ejecutar pruebas finales
 
 ## Plan actual
 
-1. Marcar QA-004 en progreso.
-2. Revisar estado del arbol, archivos no deseados y build assets.
-3. Ejecutar limpieza final, pruebas, Pint y build.
-4. Marcar QA-004 como DONE y promover DEMO-001.
+1. Marcar DEMO-001 en progreso.
+2. Completar datos demo repetibles y comando seguro de restauracion.
+3. Crear `DEMO.md` con credenciales ficticias, guion, duracion y limitaciones.
+4. Ejecutar pruebas, Pint y build.
+5. Marcar DEMO-001 como DONE y promover REL-001.
 
 ## Pruebas ejecutadas
 
@@ -305,6 +306,12 @@
 - QA-003: `php artisan test` - 182 passed, 906 assertions.
 - QA-003: `./vendor/bin/pint --test` - passed.
 - QA-003: `npm run build` - passed.
+- QA-004: `git status --short` - only BACKLOG/PROGRESS edits in progress.
+- QA-004: `git ls-files .env .env.*` - only `.env.example` is versioned.
+- QA-004: `rg` secret scan - only normal `env('AWS_SECRET_ACCESS_KEY')` config references found.
+- QA-004: `php artisan test` - 182 passed, 906 assertions.
+- QA-004: `./vendor/bin/pint --test` - passed.
+- QA-004: `npm run build` - passed.
 - DASH-005: `php artisan db:seed --no-interaction` - passed twice.
 - DASH-005: `php artisan test tests/Feature/Seeders/DemoDataSeederTest.php tests/Feature/Permissions/RoleAccessTest.php` - 9 passed, 91 assertions.
 
@@ -362,6 +369,7 @@
 - `test(qa): cover main demo flow` - QA-001.
 - `test(qa): verify role permission matrix` - QA-002.
 - `test(qa): verify responsive critical screens` - QA-003.
+- `chore(qa): run cleanup quality gates` - QA-004.
 
 ## Bloqueos
 

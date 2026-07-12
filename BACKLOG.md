@@ -335,8 +335,8 @@ Dashboard de Operaciones obligatorio para la demo.
 | QA-001 | DONE | DASH-005 | Pruebas de flujo principal |
 | QA-002 | DONE | QA-001 | Revisión de permisos |
 | QA-003 | DONE | QA-002 | Revisión responsive |
-| QA-004 | READY | QA-003 | Limpieza, Pint y build |
-| DEMO-001 | PENDING | QA-004 | Preparar datos y guion de demo |
+| QA-004 | DONE | QA-003 | Limpieza, Pint y build |
+| DEMO-001 | READY | QA-004 | Preparar datos y guion de demo |
 | REL-001 | PENDING | DEMO-001 | Ejecutar pruebas finales |
 | REL-002 | PENDING | REL-001 | Crear commit de release |
 | REL-003 | PENDING | REL-002 | Merge `codex/mvp-demo` a `main` |
