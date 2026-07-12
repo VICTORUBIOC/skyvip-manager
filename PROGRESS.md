@@ -2,18 +2,24 @@
 
 ## Estado
 
-- Ultima tarea completada: REL-002 - Crear commit de release
-- Tarea actual: REL-003 - Merge codex/mvp-demo a main
-- Siguiente tarea: ninguna antes del merge
+- Ultima tarea completada: NAV-001 - Hacer Filament la aplicacion canonica y redirigir Starter Kit
+- Tarea actual: QUOTE-LIFE-001 - Alinear estados de cotizacion y reglas de conversion
+- Siguiente tarea: QUOTE-UI-001 - Crear Wizard Filament de cotizacion y gestion inicial de vuelo
 
 ## Plan actual
 
-1. REL-002 DONE.
-2. REL-003 queda READY pero no ejecutado por instruccion del usuario.
-3. No hacer merge a `main` hasta recibir autorizacion explicita.
+1. REL-003 queda DEFERRED y no se ejecuta por instruccion del usuario.
+2. NAV-001 DONE: fuente de verdad, redirecciones y pruebas de entrada canonica actualizadas.
+3. QUOTE-LIFE-001 READY: alinear estados de cotizacion y reglas de conversion.
 
 ## Pruebas ejecutadas
 
+- NAV-001: `php artisan test tests/Feature/DashboardTest.php tests/Feature/Auth/AuthenticationTest.php tests/Feature/Auth/RegistrationTest.php tests/Feature/Auth/PasswordConfirmationTest.php tests/Feature/Auth/EmailVerificationTest.php tests/Feature/Filament/AdminPanelTest.php tests/Feature/Quality/MainDemoFlowTest.php` - 19 passed, 98 assertions.
+- NAV-001: `php artisan test` - first full attempt failed due legacy expectations for `/` and `/settings/profile`; tests updated to expect Filament redirects.
+- NAV-001: `php artisan test` - 186 passed, 939 assertions.
+- NAV-001: `./vendor/bin/pint --test` - passed.
+- NAV-001: `npm run build` - passed.
+- NAV-001: `php artisan migrate:status` - all migrations ran through `2026_07_11_222300_add_source_to_alerts_table`.
 - `php artisan test` - 29 passed, 64 assertions.
 - `./vendor/bin/pint --test` - passed.
 - `npm run build` - passed.

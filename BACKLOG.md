@@ -339,7 +339,63 @@ Dashboard de Operaciones obligatorio para la demo.
 | DEMO-001 | DONE | QA-004 | Preparar datos y guion de demo |
 | REL-001 | DONE | DEMO-001 | Ejecutar pruebas finales |
 | REL-002 | DONE | REL-001 | Crear commit de release |
-| REL-003 | READY | REL-002 | Merge `codex/mvp-demo` a `main` |
+| REL-003 | DEFERRED | REL-002 | Merge `codex/mvp-demo` a `main` |
+
+---
+
+## Ciclo 9 — Sprint correctivo navegación, UI y cotizaciones
+
+| ID | Estado | Dependencias | Tarea |
+|---|---|---|---|
+| NAV-001 | DONE | REL-002 | Hacer Filament la aplicación canónica y redirigir Starter Kit |
+| QUOTE-LIFE-001 | READY | NAV-001 | Alinear estados de cotización y reglas de conversión |
+| QUOTE-UI-001 | PENDING | QUOTE-LIFE-001 | Crear Wizard Filament de cotización y gestión inicial de vuelo |
+| QUOTE-IDEMP-001 | PENDING | QUOTE-UI-001 | Blindar conversión idempotente ante reintentos |
+| LIGHT-001 | PENDING | QUOTE-IDEMP-001 | Aplicar Light mode Filament global y revisión visual |
+
+### NAV-001 — Filament canónico
+
+**Criterios:**
+
+- `/admin` es el panel principal.
+- `/`, `/dashboard`, `/login` y `/register` no muestran la experiencia visible del Laravel Starter Kit.
+- Login y recuperación de contraseña siguen funcionando.
+- Pruebas de redirección pasan.
+
+### QUOTE-LIFE-001 — Ciclo de cotizaciones
+
+**Criterios:**
+
+- Estados: `draft`, `sent`, `dismissed`, `converted`.
+- No existe estado `approved`.
+- Convertir implica aprobación y registra trazabilidad.
+- Desestimar requiere motivo.
+- Duplicar crea un borrador sin vínculos de la original.
+
+### QUOTE-UI-001 — Wizard y gestión inicial
+
+**Criterios:**
+
+- Listado Filament con buscador, filtros, indicadores y tabla responsive.
+- Nueva cotización en pantalla completa con Wizard de cuatro etapas.
+- La cotización solicita aeronave, pero no piloto, instructor ni horarios.
+- La gestión del vuelo heredado solicita tripulación y horarios.
+
+### QUOTE-IDEMP-001 — Conversión segura
+
+**Criterios:**
+
+- No se reproduce `Duplicate entry for key flights_quote_id_unique`.
+- Doble clic, doble envío Livewire y reintentos retornan el vuelo existente.
+- La restricción única en base se conserva.
+
+### LIGHT-001 — Tema claro global
+
+**Criterios:**
+
+- Light mode predeterminado y sin selector dark durante la demo.
+- Componentes nativos de Filament para formularios, tablas, acciones, modales, badges y notificaciones.
+- Responsive en pantallas críticas.
 
 ---
 

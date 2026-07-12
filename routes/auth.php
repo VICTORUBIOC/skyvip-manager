@@ -6,10 +6,10 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
 Route::middleware('guest')->group(function () {
-    Volt::route('login', 'auth.login')
+    Route::redirect('login', 'admin/login')
         ->name('login');
 
-    Volt::route('register', 'auth.register')
+    Route::redirect('register', 'admin/login')
         ->name('register');
 
     Volt::route('forgot-password', 'auth.forgot-password')

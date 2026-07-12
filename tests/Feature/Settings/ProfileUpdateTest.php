@@ -3,10 +3,10 @@
 use App\Models\User;
 use Livewire\Volt\Volt;
 
-test('profile page is displayed', function () {
+test('profile page route redirects to the filament panel', function () {
     $this->actingAs($user = User::factory()->create());
 
-    $this->get('/settings/profile')->assertOk();
+    $this->get('/settings/profile')->assertRedirect('/admin');
 });
 
 test('profile information can be updated', function () {

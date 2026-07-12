@@ -67,6 +67,7 @@ Las relaciones iniciales usan borrado restringido para preservar trazabilidad. E
 - `quote_status_history`
 
 Las cotizaciones guardan campos separados para base, descuento, IVA/impuesto, recargos, total y `pricing_snapshot`. Esta tarea no define formulas tributarias, financieras ni de rentabilidad.
+Los estados versionados para la demo son `draft`, `sent`, `dismissed` y `converted`; no existe `approved` como estado. El campo `approved_at` se conserva para trazabilidad historica y se llena al convertir, porque la conversion implica aprobacion.
 
 `QUOTE-001` usa esos campos desde un resultado de pricing tipado. El snapshot guarda tarifa, tiempo, forma de pago, descuento, IVA, recargos y una marca provisional. Las formas de pago, fuente de minutos facturables e IVA inicial se configuran en `config/skyvip.php`.
 
@@ -74,7 +75,7 @@ Las cotizaciones guardan campos separados para base, descuento, IVA/impuesto, re
 
 `QUOTE-003` usa `quote_status_history` como tabla singular explicita en el modelo `QuoteStatusHistory`. El historial conserva trazabilidad de transiciones y usuario que ejecuta el cambio.
 
-`QUOTE-004` usa la restriccion unica `flights.quote_id` para reforzar que una cotizacion no cree mas de un vuelo. `FlightStatusHistory` tambien declara explicitamente su tabla singular `flight_status_history`.
+`QUOTE-004` usa la restriccion unica `flights.quote_id` para reforzar que una cotizacion no cree mas de un vuelo. La conversion bloquea o consulta la cotizacion dentro de una transaccion, reusa el vuelo existente si ya fue convertido y mantiene `FlightStatusHistory` con tabla singular explicita `flight_status_history`.
 
 ## Vuelos y parámetros
 

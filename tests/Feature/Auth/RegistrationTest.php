@@ -5,7 +5,7 @@ use Livewire\Volt\Volt;
 test('registration screen can be rendered', function () {
     $response = $this->get('/register');
 
-    $response->assertStatus(200);
+    $response->assertRedirect('/admin/login');
 });
 
 test('new users can register', function () {
@@ -18,7 +18,7 @@ test('new users can register', function () {
 
     $response
         ->assertHasNoErrors()
-        ->assertRedirect(route('dashboard', absolute: false));
+        ->assertRedirect(route('filament.admin.pages.dashboard', absolute: false));
 
     $this->assertAuthenticated();
 });

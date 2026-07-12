@@ -7,7 +7,7 @@ Filament se instaló en `STACK-001`.
 ## Versión instalada
 
 - `filament/filament`: `5.6.8`
-- Panel inicial: `/admin`
+- Panel canónico: `/admin`
 - Provider: `App\Providers\Filament\AdminPanelProvider`
 
 ## Uso esperado
@@ -16,6 +16,8 @@ Filament se instaló en `STACK-001`.
 - Pages para flujos operacionales críticos.
 - Widgets para KPIs y alertas.
 - Policies para seguridad real.
+- Filament es la interfaz principal y única de la aplicación autenticada.
+- `/dashboard`, `/login` y `/register` no deben mostrar la experiencia del Laravel Starter Kit durante la demo.
 
 ## Reglas
 
@@ -27,6 +29,8 @@ Filament se instaló en `STACK-001`.
 ## Panel
 
 El panel debe priorizar operación diaria, detalle de vuelo y dashboards por rol. Las pantallas críticas no deben parecer CRUD genéricos.
+
+El sprint correctivo `NAV-001` fija Light mode global, deshabilita el selector dark para la demo y usa componentes nativos de Filament para formularios, tablas, acciones, modales, badges y notificaciones.
 
 ## Acceso
 

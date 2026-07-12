@@ -10,7 +10,12 @@
 ## Cotizaciones
 
 - Deben guardar snapshot de tarifa, tiempo, descuento, IVA y recargos.
-- La conversión a vuelo requiere cotización aprobada.
+- Estados permitidos: `draft`, `sent`, `dismissed`, `converted`.
+- No existe estado `approved`; convertir una cotización implica su aprobación.
+- La aeronave se selecciona en la cotización porque define tarifa y tiempo estimado.
+- Piloto, instructor y horarios del vuelo no se asignan en la cotización.
+- Al convertir, la aeronave se hereda y no se vuelve a pedir.
+- La fecha de la cotización es únicamente `created_at`; no se registra fecha ni hora programada del vuelo dentro de la cotización.
 - La conversión debe ser transaccional e idempotente.
 
 `QUOTE-001` agrega un servicio de pricing provisional en `app/Services/Pricing/QuotePricingService.php`.
@@ -21,17 +26,16 @@ La configuracion vive en `config/skyvip.php` y queda marcada como demo/provision
 Las cotizaciones nuevas quedan en estado `draft`, la edicion recalcula snapshot/cargos y solo se permite mientras la cotizacion este en borrador.
 Los cambios de estado, aprobacion e historial quedan para `QUOTE-003`.
 
-`QUOTE-003` centraliza las transiciones en `ChangeQuoteStatus` y la aprobacion en `ApproveQuote`.
+`QUOTE-003` centraliza las transiciones en `ChangeQuoteStatus`.
 Cada cambio escribe `quote_status_history` con estado origen, destino, usuario y notas.
-La aprobacion fija `approved_at`; la conversion a vuelo queda pendiente para `QUOTE-004`.
-Transiciones MVP permitidas: `draft` a `sent`, `approved`, `cancelled` o `expired`; `sent` a `approved`, `rejected`, `cancelled` o `expired`; `approved` a `converted` o `cancelled`.
+Transiciones MVP permitidas: `draft` a `sent`, `dismissed` o `converted`; `sent` a `dismissed` o `converted`. Los estados `dismissed` y `converted` son finales.
 
-`QUOTE-004` convierte cotizaciones aprobadas en vuelos desde `ConvertQuoteToFlight`.
+`QUOTE-004` convierte cotizaciones en vuelos desde `ConvertQuoteToFlight`.
 La conversion es transaccional e idempotente: si la cotizacion ya esta convertida, retorna el vuelo existente y no duplica registros.
-La tarea crea el vuelo en estado `scheduled`, escribe historial inicial del vuelo y marca la cotizacion como `converted`.
-Conflictos de agenda, piloto e instructor quedan para `FLIGHT-003`.
+La tarea crea el vuelo en estado `pending_assignment`, escribe historial inicial del vuelo y marca la cotizacion como `converted`.
+Conflictos de agenda, piloto e instructor quedan para la gestion posterior del vuelo.
 
-`QUOTE-005` expone el flujo de cotizaciones en Filament sin mover reglas a la presentacion. La pantalla invoca Actions para crear, enviar, aprobar y convertir.
+`QUOTE-005` expone el flujo de cotizaciones en Filament sin mover reglas a la presentacion. La pantalla invoca Actions para crear, enviar, desestimar, duplicar y convertir.
 
 ## Vuelos
 

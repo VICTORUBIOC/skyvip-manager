@@ -16,9 +16,9 @@ SKY VIP es una plataforma operacional interna para gestionar vuelos, cotizacione
 ## Flujo principal
 
 1. Crear cotización.
-2. Aprobar cotización.
-3. Convertir cotización aprobada en vuelo.
-4. Programar tripulación, aeronave y ruta.
+2. Enviar cotización cuando aplique.
+3. Convertir cotización en vuelo; la conversión implica aprobación.
+4. Programar tripulación y horarios del vuelo; la aeronave se hereda de la cotización.
 5. Ejecutar checklist.
 6. Registrar parámetros reales.
 7. Cerrar vuelo operacionalmente.

@@ -6,6 +6,12 @@ use Livewire\Volt\Volt as LivewireVolt;
 test('login screen can be rendered', function () {
     $response = $this->get('/login');
 
+    $response->assertRedirect('/admin/login');
+});
+
+test('filament login screen can be rendered', function () {
+    $response = $this->get('/admin/login');
+
     $response->assertStatus(200);
 });
 
@@ -19,7 +25,7 @@ test('users can authenticate using the login screen', function () {
 
     $response
         ->assertHasNoErrors()
-        ->assertRedirect(route('dashboard', absolute: false));
+        ->assertRedirect(route('filament.admin.pages.dashboard', absolute: false));
 
     $this->assertAuthenticated();
 });
@@ -27,10 +33,11 @@ test('users can authenticate using the login screen', function () {
 test('users can not authenticate with invalid password', function () {
     $user = User::factory()->create();
 
-    $this->post('/login', [
-        'email' => $user->email,
-        'password' => 'wrong-password',
-    ]);
+    LivewireVolt::test('auth.login')
+        ->set('email', $user->email)
+        ->set('password', 'wrong-password')
+        ->call('login')
+        ->assertHasErrors(['email']);
 
     $this->assertGuest();
 });

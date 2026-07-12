@@ -60,7 +60,7 @@ test('main demo flow reaches administrative closure and updates derived modules'
         ->set('password', 'password')
         ->call('login')
         ->assertHasNoErrors()
-        ->assertRedirect(route('dashboard', absolute: false));
+        ->assertRedirect(route('filament.admin.pages.dashboard', absolute: false));
 
     $this->assertAuthenticatedAs($manager);
 

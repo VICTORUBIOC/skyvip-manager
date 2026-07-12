@@ -17,7 +17,7 @@ El código, `BACKLOG.md`, las pruebas y los documentos de `/docs` son la fuente 
 - Proyecto nuevo sobre Laravel 12.
 - Base de datos: MySQL.
 - Base local: `skyvip`.
-- Filament, permisos y demás paquetes se instalarán mediante tareas del backlog.
+- Filament es la interfaz principal y única de la aplicación autenticada.
 - Un solo agente trabaja en el repositorio.
 - El agente puede modificar todo el repositorio, ejecutar comandos, migraciones, pruebas, commits y merges.
 - El acceso a internet está restringido.
@@ -240,6 +240,11 @@ No deben ejecutar procesos de negocio completos.
 - No uses cascadas que destruyan trazabilidad operacional.
 - Vuelos cerrados no se eliminan.
 - Las cotizaciones deben guardar snapshot de tarifa, tiempo, descuento, IVA y recargos.
+- Estados de cotización permitidos: `draft`, `sent`, `dismissed`, `converted`.
+- No existe estado `approved`; convertir una cotización implica su aprobación.
+- La aeronave se selecciona en la cotización porque define tarifa y tiempo estimado.
+- Piloto, instructor y horarios del vuelo se asignan después de convertir, no en la cotización.
+- La fecha de cotización es `created_at`; no se registra fecha ni hora programada del vuelo en la cotización.
 - El cierre de un vuelo no puede duplicar:
   - horas del estudiante;
   - movimientos de combustible;
@@ -278,10 +283,10 @@ Usa permisos granulares. No autorices solamente por nombre del rol dentro de las
 
 ## 11. UI y responsive
 
-- Dark mode principal.
+- Light mode principal y obligatorio para la demo.
 - Mobile-first.
-- Inspiración en panel aeronáutico, sin simular una cabina real.
-- No copiar literalmente la imagen de referencia.
+- Línea gráfica limpia, profesional y consistente con componentes nativos de Filament.
+- No usar la apariencia oscura aeronáutica anterior.
 - Sidebar y dashboard dependen del rol.
 - Barra superior simple: marca, título, alertas, sincronización y usuario.
 - No mostrar ubicación, fecha, hora ni zona horaria en la barra superior.
