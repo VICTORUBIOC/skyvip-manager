@@ -12,16 +12,16 @@
 }
 
 :root {
-    --skyvip-bg: #0b1117;
-    --skyvip-surface: #14202a;
-    --skyvip-surface-muted: #1d2b36;
-    --skyvip-text: #eef5f8;
-    --skyvip-text-muted: #9fb0bd;
-    --skyvip-primary: #22d3ee;
+    --skyvip-bg: #f8fafc;
+    --skyvip-surface: #ffffff;
+    --skyvip-surface-muted: #f1f5f9;
+    --skyvip-text: #0f172a;
+    --skyvip-text-muted: #64748b;
+    --skyvip-primary: #0891b2;
     --skyvip-success: #22c55e;
     --skyvip-warning: #f59e0b;
     --skyvip-danger: #ef4444;
-    --skyvip-border: #2c3b47;
+    --skyvip-border: #e2e8f0;
 }
 
 .fi-panel {
@@ -46,6 +46,10 @@
 .fi-ta-ctn,
 .fi-dropdown-panel {
     background-color: var(--skyvip-surface);
+}
+
+.fi-sidebar {
+    border-color: var(--skyvip-border);
 }
 
 .fi-sidebar-item-active a,

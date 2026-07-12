@@ -31,7 +31,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->brandName('SKY VIP')
             ->login()
-            ->darkMode()
+            ->darkMode(false)
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('pwa.head'))
             ->renderHook(PanelsRenderHook::BODY_END, fn (): View => view('pwa.register'))

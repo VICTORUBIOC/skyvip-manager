@@ -204,10 +204,10 @@ class FlightDetail extends Page
     public function checklistStatusClass(ChecklistStatus $status): string
     {
         return match ($status) {
-            ChecklistStatus::Completed => 'border-emerald-500/50 bg-emerald-500/10 text-emerald-200',
-            ChecklistStatus::Blocked => 'border-red-500/50 bg-red-500/10 text-red-200',
-            ChecklistStatus::InProgress => 'border-cyan-500/50 bg-cyan-500/10 text-cyan-200',
-            ChecklistStatus::Pending => 'border-slate-600 bg-slate-800 text-slate-200',
+            ChecklistStatus::Completed => 'border-emerald-200 bg-emerald-50 text-emerald-700',
+            ChecklistStatus::Blocked => 'border-red-200 bg-red-50 text-red-700',
+            ChecklistStatus::InProgress => 'border-cyan-200 bg-cyan-50 text-cyan-700',
+            ChecklistStatus::Pending => 'border-slate-200 bg-white text-slate-700',
         };
     }
 
@@ -269,11 +269,11 @@ class FlightDetail extends Page
     public function flightStatusClass(FlightStatus $status): string
     {
         return match ($status) {
-            FlightStatus::AdministrativelyClosed => 'border-emerald-500/50 bg-emerald-500/10 text-emerald-200',
-            FlightStatus::OperationallyClosed => 'border-cyan-500/50 bg-cyan-500/10 text-cyan-200',
-            FlightStatus::Completed => 'border-amber-500/50 bg-amber-500/10 text-amber-200',
-            FlightStatus::Cancelled => 'border-red-500/50 bg-red-500/10 text-red-200',
-            default => 'border-slate-600 bg-slate-800 text-slate-200',
+            FlightStatus::AdministrativelyClosed => 'border-emerald-200 bg-emerald-50 text-emerald-700',
+            FlightStatus::OperationallyClosed => 'border-cyan-200 bg-cyan-50 text-cyan-700',
+            FlightStatus::Completed => 'border-amber-200 bg-amber-50 text-amber-700',
+            FlightStatus::Cancelled => 'border-red-200 bg-red-50 text-red-700',
+            default => 'border-slate-200 bg-white text-slate-700',
         };
     }
 
