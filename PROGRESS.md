@@ -2,17 +2,17 @@
 
 ## Estado
 
-- Ultima tarea completada: QA-001 - Pruebas de flujo principal
-- Tarea actual: QA-002 - Revision de permisos
-- Siguiente tarea: QA-003 - Revision responsive
+- Ultima tarea completada: QA-002 - Revision de permisos
+- Tarea actual: QA-003 - Revision responsive
+- Siguiente tarea: QA-004 - Limpieza, Pint y build
 
 ## Plan actual
 
-1. Marcar QA-002 en progreso.
-2. Revisar navegacion visible por rol y acceso directo por URL.
-3. Verificar que acciones restringidas no se ejecuten sin permiso.
+1. Marcar QA-003 en progreso.
+2. Revisar responsive en 390 px, 768 px y 1440 px.
+3. Corregir inconsistencias visuales razonables.
 4. Ejecutar pruebas, Pint y build.
-5. Marcar QA-002 como DONE y promover QA-003.
+5. Marcar QA-003 como DONE y promover QA-004.
 
 ## Pruebas ejecutadas
 
@@ -297,6 +297,10 @@
 - QA-001: `./vendor/bin/pint --test` - passed.
 - QA-001: `php artisan test` - 179 passed, 769 assertions.
 - QA-001: `npm run build` - passed.
+- QA-002: `php artisan test tests/Feature/Quality/RolePermissionMatrixTest.php` - 2 passed, 100 assertions.
+- QA-002: `php artisan test` - 181 passed, 869 assertions.
+- QA-002: `./vendor/bin/pint --test` - passed.
+- QA-002: `npm run build` - passed.
 - DASH-005: `php artisan db:seed --no-interaction` - passed twice.
 - DASH-005: `php artisan test tests/Feature/Seeders/DemoDataSeederTest.php tests/Feature/Permissions/RoleAccessTest.php` - 9 passed, 91 assertions.
 
@@ -352,6 +356,7 @@
 - `feat(dashboard): polish responsive dashboards` - DASH-005.
 - `feat(pwa): add installable demo shell` - PWA-001.
 - `test(qa): cover main demo flow` - QA-001.
+- `test(qa): verify role permission matrix` - QA-002.
 
 ## Bloqueos
 
