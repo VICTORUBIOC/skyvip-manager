@@ -65,6 +65,7 @@ class RolesAndPermissionsSeeder extends Seeder
         ]);
         $this->syncRole(RoleName::Pilot, [
             PermissionName::AccessAdminPanel->value,
+            PermissionName::ViewCrewDashboard->value,
             PermissionName::ViewFlights->value,
             PermissionName::ChangeFlightStatus->value,
             PermissionName::RecordFlightParameters->value,
@@ -73,6 +74,7 @@ class RolesAndPermissionsSeeder extends Seeder
         ]);
         $this->syncRole(RoleName::Instructor, [
             PermissionName::AccessAdminPanel->value,
+            PermissionName::ViewCrewDashboard->value,
             PermissionName::ViewFlights->value,
             PermissionName::ChangeFlightStatus->value,
             PermissionName::RecordFlightParameters->value,

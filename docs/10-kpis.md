@@ -32,6 +32,8 @@ Los KPIs del MVP deben apoyar decisiones operacionales y de demo, no sustituir c
 - Horas registradas demo.
 - Alertas asignadas.
 
+`DASH-003` calcula estos indicadores desde vuelos donde el usuario esta asociado a `pilots.user_id` como piloto o instructor. Las horas demo salen de `flight_parameters.flight_minutes`.
+
 ## Mantenimiento
 
 - Próximos eventos.
