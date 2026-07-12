@@ -31,11 +31,11 @@ test('demo seeder creates the required fictitious cycle one data', function () {
     expect(Aircraft::where('registration', 'HC-CAI')->exists())->toBeTrue();
     expect(Aircraft::where('registration', 'HC-COV')->exists())->toBeTrue();
     expect(Pilot::count())->toBeGreaterThanOrEqual(2);
-    expect(Student::where('email', 'estudiante.demo@skyvip.test')->exists())->toBeTrue();
+    expect(Student::whereHas('customer', fn ($query) => $query->where('email', 'cliente.demo@skyvip.test'))->exists())->toBeTrue();
     expect(Route::count())->toBeGreaterThanOrEqual(2);
     expect(TariffVersion::where('name', 'Tarifario demo provisional 2026')->exists())->toBeTrue();
     expect(Flight::where('status', FlightStatus::Scheduled)->count())->toBeGreaterThanOrEqual(2);
-    expect(Alert::where('severity', AlertSeverity::Warning)->exists())->toBeTrue();
+    expect(Alert::where('severity', AlertSeverity::High)->exists())->toBeTrue();
     expect(FuelMovement::where('source', 'demo_receipt:initial')->exists())->toBeTrue();
     expect(FlightFinancialEntry::where('category', FinancialCategory::Revenue->value)->exists())->toBeTrue();
     expect(FlightFinancialEntry::where('category', FinancialCategory::DirectMargin->value)->exists())->toBeTrue();

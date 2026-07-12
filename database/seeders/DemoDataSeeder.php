@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\Access\RoleName;
 use App\Enums\Alerts\AlertSeverity;
+use App\Enums\Alerts\AlertSource;
 use App\Enums\Alerts\AlertStatus;
 use App\Enums\Checklists\ChecklistDataType;
 use App\Enums\Customers\CustomerType;
@@ -339,21 +340,50 @@ class DemoDataSeeder extends Seeder
         }
 
         Alert::query()->updateOrCreate(
-            ['title' => 'Alerta demo operacional', 'flight_id' => $flightOne->id],
+            ['source' => 'demo:operational:open'],
             [
-                'severity' => AlertSeverity::Warning->value,
+                'type' => AlertSource::CriticalChecklistPending->value,
+                'fingerprint' => 'demo:operational:open',
+                'severity' => AlertSeverity::High->value,
+                'title' => 'Alerta demo operacional',
                 'message' => 'Alerta ficticia para dashboard demo.',
                 'status' => AlertStatus::Open->value,
+                'detected_at' => now(),
+                'flight_id' => $flightOne->id,
                 'aircraft_id' => $hcCai->id,
             ],
         );
 
         Alert::query()->updateOrCreate(
-            ['title' => 'Alerta demo mantenimiento', 'aircraft_id' => $hcCov->id],
+            ['source' => 'demo:maintenance:acknowledged'],
             [
-                'severity' => AlertSeverity::Info->value,
+                'type' => AlertSource::MaintenanceEvent->value,
+                'fingerprint' => 'demo:maintenance:acknowledged',
+                'severity' => AlertSeverity::Medium->value,
+                'title' => 'Alerta demo mantenimiento',
                 'message' => 'Recordatorio ficticio sin frecuencia real.',
-                'status' => AlertStatus::Open->value,
+                'status' => AlertStatus::Acknowledged->value,
+                'detected_at' => now(),
+                'acknowledged_at' => now(),
+                'acknowledged_by_user_id' => $pilotUser->id,
+                'aircraft_id' => $hcCov->id,
+            ],
+        );
+
+        Alert::query()->updateOrCreate(
+            ['source' => 'demo:administrative:resolved'],
+            [
+                'type' => AlertSource::AdministrativeClosurePending->value,
+                'fingerprint' => 'demo:administrative:resolved',
+                'severity' => AlertSeverity::Info->value,
+                'title' => 'Alerta demo resuelta',
+                'message' => 'Alerta ficticia cerrada para demostrar el ciclo completo.',
+                'status' => AlertStatus::Resolved->value,
+                'detected_at' => now()->subDay(),
+                'resolved_at' => now(),
+                'resolved_by_user_id' => $instructorUser->id,
+                'resolution_notes' => 'Cierre demo sin efecto operacional real.',
+                'flight_id' => $flightOne->id,
             ],
         );
 

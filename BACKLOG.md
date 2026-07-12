@@ -369,8 +369,8 @@ Dashboard de Operaciones obligatorio para la demo.
 |---|---|---|---|
 | CUSTOMER-BILLING-001 | DONE | PRICING-EXCEL-001 | Separar clientes, estudiantes y perfiles de facturacion |
 | CHECKLIST-AUTO-001 | DONE | CUSTOMER-BILLING-001 | Administrar plantillas y generar checklist automaticamente |
-| ALERT-LIFECYCLE-001 | READY | CHECKLIST-AUTO-001 | Completar ciclo de alertas operacionales |
-| PLATFORM-COVERAGE-001 | PENDING | ALERT-LIFECYCLE-001 | Cubrir clientes, checklists y alertas con pruebas finales |
+| ALERT-LIFECYCLE-001 | DONE | CHECKLIST-AUTO-001 | Completar ciclo de alertas operacionales |
+| PLATFORM-COVERAGE-001 | READY | ALERT-LIFECYCLE-001 | Cubrir clientes, checklists y alertas con pruebas finales |
 
 ### NAV-001 — Filament canónico
 

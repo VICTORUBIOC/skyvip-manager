@@ -4,7 +4,6 @@ namespace App\Actions\Alerts;
 
 use App\Enums\Alerts\AlertSeverity;
 use App\Enums\Alerts\AlertSource;
-use App\Enums\Alerts\AlertStatus;
 use App\Enums\Maintenance\MaintenanceEventStatus;
 use App\Models\Alert;
 use App\Models\Flight;
@@ -16,6 +15,8 @@ use Illuminate\Support\Facades\DB;
 
 class GenerateOperationalAlertsForFlight
 {
+    public function __construct(private readonly UpsertOperationalAlert $upsertOperationalAlert) {}
+
     /**
      * @return Collection<int, Alert>
      */
@@ -59,9 +60,10 @@ class GenerateOperationalAlertsForFlight
             return null;
         }
 
-        return $this->upsertAlert(
-            source: AlertSource::FuelConsumption->value.':'.$flight->id,
-            severity: AlertSeverity::Warning,
+        return $this->upsertOperationalAlert->handle(
+            type: AlertSource::FuelConsumption,
+            fingerprint: AlertSource::FuelConsumption->value.':'.$flight->id,
+            severity: AlertSeverity::High,
             title: 'Consumo de combustible demo',
             message: 'Consumo registrado: '.$quantity->value.'. Umbral demo: '.$threshold->value.'.',
             flight: $flight,
@@ -81,8 +83,9 @@ class GenerateOperationalAlertsForFlight
         foreach ($events as $event) {
             $blocks = $event->rule?->blocks_aircraft === true;
 
-            $alerts->push($this->upsertAlert(
-                source: AlertSource::MaintenanceEvent->value.':'.$event->id,
+            $alerts->push($this->upsertOperationalAlert->handle(
+                type: AlertSource::MaintenanceEvent,
+                fingerprint: AlertSource::MaintenanceEvent->value.':'.$event->id,
                 severity: $blocks ? AlertSeverity::Critical : AlertSeverity::Info,
                 title: $blocks ? 'Bloqueo demo de mantenimiento' : 'Mantenimiento demo pendiente',
                 message: $event->title,
@@ -92,29 +95,5 @@ class GenerateOperationalAlertsForFlight
         }
 
         return $alerts;
-    }
-
-    private function upsertAlert(
-        string $source,
-        AlertSeverity $severity,
-        string $title,
-        string $message,
-        Flight $flight,
-        ?int $aircraftId = null,
-    ): Alert {
-        return Alert::query()
-            ->updateOrCreate(
-                ['source' => $source],
-                [
-                    'severity' => $severity,
-                    'title' => $title,
-                    'message' => $message,
-                    'status' => AlertStatus::Open,
-                    'flight_id' => $flight->id,
-                    'aircraft_id' => $aircraftId ?? $flight->aircraft_id,
-                ],
-            )
-            ->refresh()
-            ->load(['flight', 'aircraft']);
     }
 }

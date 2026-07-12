@@ -2,6 +2,7 @@
 
 namespace App\Actions\Flights;
 
+use App\Actions\Alerts\EvaluateFlightAlertsAction;
 use App\Actions\Alerts\GenerateOperationalAlertsForFlight;
 use App\Actions\Fuel\IssueFuelForFlight;
 use App\Actions\Maintenance\GenerateMaintenanceEventsForFlight;
@@ -25,6 +26,7 @@ class OperationallyCloseFlight
         private readonly UpdateAircraftCountersFromFlight $updateAircraftCountersFromFlight,
         private readonly GenerateMaintenanceEventsForFlight $generateMaintenanceEventsForFlight,
         private readonly GenerateOperationalAlertsForFlight $generateOperationalAlertsForFlight,
+        private readonly EvaluateFlightAlertsAction $evaluateFlightAlerts,
     ) {}
 
     public function handle(User $actor, Flight $flight, ?string $notes = null): Flight
@@ -64,6 +66,7 @@ class OperationallyCloseFlight
             $this->updateAircraftCountersFromFlight->handle($flight->refresh());
             $this->generateMaintenanceEventsForFlight->handle($flight->refresh());
             $this->generateOperationalAlertsForFlight->handle($flight->refresh());
+            $this->evaluateFlightAlerts->handle($flight->refresh());
 
             return $flight->refresh()->load(['parameters', 'checklists', 'statusHistory']);
         });

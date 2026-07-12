@@ -2,9 +2,9 @@
 
 ## Estado
 
-- Ultima tarea completada: CHECKLIST-AUTO-001 - Plantillas y generacion automatica de checklist
-- Tarea actual: ALERT-LIFECYCLE-001 READY
-- Siguiente tarea: ALERT-LIFECYCLE-001 - completar ciclo de alertas operacionales
+- Ultima tarea completada: ALERT-LIFECYCLE-001 - Ciclo completo de alertas operacionales
+- Tarea actual: PLATFORM-COVERAGE-001 READY
+- Siguiente tarea: PLATFORM-COVERAGE-001 - pruebas finales del sprint funcional
 
 ## Plan actual
 
@@ -24,7 +24,8 @@
 14. PRICING-EXCEL-001 DONE: Excel local procesado desde `storage/app/imports/TARIFARIO SENECA Y CESSNA 172.xlsx`; se normalizaron 2 hojas, 2 aeronaves, 21 rutas, 30 estimaciones, 3 metodos de pago, IVA 15% y recargo FBO configurable.
 15. CUSTOMER-BILLING-001 DONE: clientes persona/empresa, perfiles de facturacion, estudiantes vinculados a cliente persona y snapshot de facturacion en cotizaciones.
 16. CHECKLIST-AUTO-001 DONE: plantillas por tipo de vuelo/modelo, generacion automatica en creacion/conversion de vuelo, alerta por plantilla faltante y bloqueo de cierre sin checklist o con criticos pendientes.
-17. REL-003 sigue DEFERRED; no se hizo merge a `main`.
+17. ALERT-LIFECYCLE-001 DONE: alertas con tipo, fingerprint, reconocer, resolver, reabrir, resolucion automatica y comando `skyvip:evaluate-alerts`.
+18. REL-003 sigue DEFERRED; no se hizo merge a `main`.
 
 ## Pruebas ejecutadas
 
@@ -46,6 +47,10 @@
 - CUSTOMER-BILLING-001: `php artisan test tests/Feature/Quality/RolePermissionMatrixTest.php` - 2 passed, 124 assertions.
 - CHECKLIST-AUTO-001: `php artisan migrate --no-interaction` - migrated `2026_07_12_020000_extend_checklist_templates_for_automation`.
 - CHECKLIST-AUTO-001: `php artisan test tests/Feature/Checklists/GenerateFlightChecklistTest.php tests/Feature/Checklists/CriticalChecklistBlockTest.php tests/Feature/Flights/OperationalClosureTest.php tests/Feature/Quotes/QuoteConversionTest.php tests/Feature/Quality/RolePermissionMatrixTest.php` - 18 passed, 195 assertions.
+- ALERT-LIFECYCLE-001: `php artisan migrate --no-interaction` - migrated `2026_07_12_030000_extend_alert_lifecycle_metadata`.
+- ALERT-LIFECYCLE-001: `php artisan test tests/Feature/Alerts/AlertLifecycleTest.php tests/Feature/Alerts/OperationalAlertGenerationTest.php tests/Feature/Filament/AlertsHubTest.php tests/Feature/Dashboard/DashboardQueriesTest.php tests/Feature/Filament/CrewDashboardTest.php tests/Feature/Filament/MaintenanceDashboardTest.php tests/Feature/Database/DerivedModulesSchemaTest.php tests/Unit/Enums/BaseEnumsTest.php tests/Feature/Checklists/GenerateFlightChecklistTest.php` - 33 passed, 109 assertions.
+- ALERT-LIFECYCLE-001: `php artisan test tests/Feature/Alerts/AlertLifecycleTest.php tests/Feature/Alerts/OperationalAlertGenerationTest.php tests/Feature/Filament/AlertsHubTest.php tests/Feature/Dashboard/DashboardQueriesTest.php tests/Feature/Filament/CrewDashboardTest.php tests/Feature/Filament/MaintenanceDashboardTest.php tests/Feature/Database/DerivedModulesSchemaTest.php tests/Feature/Seeders/DemoDataSeederTest.php tests/Unit/Enums/BaseEnumsTest.php tests/Feature/Checklists/GenerateFlightChecklistTest.php` - 37 passed, 139 assertions.
+- ALERT-LIFECYCLE-001: `php artisan db:seed --no-interaction` - roles, demo data and tariff data seeded idempotently without wiping database.
 - NAV-001: `php artisan test tests/Feature/DashboardTest.php tests/Feature/Auth/AuthenticationTest.php tests/Feature/Auth/RegistrationTest.php tests/Feature/Auth/PasswordConfirmationTest.php tests/Feature/Auth/EmailVerificationTest.php tests/Feature/Filament/AdminPanelTest.php tests/Feature/Quality/MainDemoFlowTest.php` - 19 passed, 98 assertions.
 - NAV-001: `php artisan test` - first full attempt failed due legacy expectations for `/` and `/settings/profile`; tests updated to expect Filament redirects.
 - NAV-001: `php artisan test` - 186 passed, 939 assertions.

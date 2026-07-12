@@ -1,6 +1,9 @@
 <?php
 
 use App\Actions\Alerts\GenerateOperationalAlertsForFlight;
+use App\Actions\Checklists\CompleteFlightChecklistItem;
+use App\Actions\Checklists\CreateChecklistTemplate;
+use App\Actions\Checklists\GenerateFlightChecklist;
 use App\Actions\Flights\CalculateFlightParameters;
 use App\Actions\Flights\OperationallyCloseFlight;
 use App\Actions\Flights\RecordFlightParameters;
@@ -14,7 +17,10 @@ use App\Models\Airport;
 use App\Models\Flight;
 use App\Models\FuelLocation;
 use App\Models\MaintenanceRule;
+use App\Models\Pilot;
 use App\Models\User;
+use App\ValueObjects\Checklists\ChecklistTemplateData;
+use App\ValueObjects\Checklists\ChecklistTemplateItemData;
 use App\ValueObjects\Flights\FlightParameterData;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Config;
@@ -37,14 +43,15 @@ test('operational closure generates fuel and maintenance alerts once', function 
 
     $alerts = $closed->alerts()->orderBy('severity')->get();
 
-    expect($alerts)->toHaveCount(2)
+    expect($alerts)->toHaveCount(3)
         ->and($alerts->pluck('status')->unique()->first())->toBe(AlertStatus::Open)
         ->and($alerts->firstWhere('severity', AlertSeverity::Critical)?->source)->toStartWith(AlertSource::MaintenanceEvent->value.':')
-        ->and($alerts->firstWhere('severity', AlertSeverity::Warning)?->source)->toBe(AlertSource::FuelConsumption->value.':'.$flight->id);
+        ->and($alerts->firstWhere('severity', AlertSeverity::High)?->source)->toBe(AlertSource::FuelConsumption->value.':'.$flight->id)
+        ->and($alerts->firstWhere('severity', AlertSeverity::Medium)?->source)->toBe(AlertSource::AdministrativeClosurePending->value.':'.$flight->id);
 
     app(OperationallyCloseFlight::class)->handle($actor, $closed->refresh(), 'Reintento con alertas.');
 
-    expect($flight->alerts()->count())->toBe(2);
+    expect($flight->alerts()->count())->toBe(3);
 });
 
 test('operational alerts skip fuel consumption below configured threshold', function () {
@@ -57,7 +64,7 @@ test('operational alerts skip fuel consumption below configured threshold', func
     $alerts = app(GenerateOperationalAlertsForFlight::class)->handle($closed->refresh());
 
     expect($alerts)->toHaveCount(0)
-        ->and($closed->alerts()->count())->toBe(0);
+        ->and($closed->alerts()->where('source', AlertSource::FuelConsumption->value.':'.$closed->id)->exists())->toBeFalse();
 });
 
 function alertReadyFlight(): array
@@ -65,7 +72,10 @@ function alertReadyFlight(): array
     $actor = User::factory()->create();
     $actor->assignRole(RoleName::Operations->value);
 
-    $flight = Flight::factory()->create(['status' => FlightStatus::Completed]);
+    $flight = Flight::factory()->create([
+        'status' => FlightStatus::Completed,
+        'pilot_id' => Pilot::factory()->create()->id,
+    ]);
     alertFuelLocation();
 
     app(RecordFlightParameters::class)->handle($actor, $flight, new FlightParameterData(
@@ -77,6 +87,17 @@ function alertReadyFlight(): array
         fuelAfter: '42.25',
     ));
     app(CalculateFlightParameters::class)->handle($actor, $flight->refresh());
+    $template = app(CreateChecklistTemplate::class)->handle(new ChecklistTemplateData(
+        name: 'Checklist alertas demo',
+        phase: 'preflight',
+        version: 1,
+        items: [new ChecklistTemplateItemData(label: 'Item alerta demo')],
+    ));
+    $checklist = app(GenerateFlightChecklist::class)->handle($flight->refresh(), $template);
+
+    foreach ($checklist->items as $item) {
+        app(CompleteFlightChecklistItem::class)->handle($actor, $item);
+    }
 
     return [$actor, $flight->refresh()];
 }

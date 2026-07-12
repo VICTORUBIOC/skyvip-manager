@@ -52,7 +52,7 @@ test('pilot dashboard renders assigned flights checklists hours and alerts', fun
         'version_snapshot' => 1,
     ]);
     Alert::factory()->create([
-        'severity' => AlertSeverity::Warning,
+        'severity' => AlertSeverity::High,
         'status' => AlertStatus::Open,
         'title' => 'Alerta asignada demo',
         'assigned_to_user_id' => $user->id,

@@ -1,5 +1,8 @@
 <?php
 
+use App\Actions\Alerts\EvaluateFlightAlertsAction;
+use App\Enums\Flights\FlightStatus;
+use App\Models\Flight;
 use Database\Seeders\DemoDataSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Inspiring;
@@ -29,3 +32,28 @@ Artisan::command('skyvip:demo:restore {--force : Run without confirmation}', fun
 
     return 0;
 })->purpose('Restore only fictitious SKY VIP demo data without truncating tables');
+
+Artisan::command('skyvip:evaluate-alerts', function () {
+    $evaluateFlightAlerts = app(EvaluateFlightAlertsAction::class);
+    $evaluated = 0;
+
+    Flight::query()
+        ->whereIn('status', [
+            FlightStatus::PendingAssignment->value,
+            FlightStatus::Scheduled->value,
+            FlightStatus::InProgress->value,
+            FlightStatus::Completed->value,
+            FlightStatus::OperationallyClosed->value,
+        ])
+        ->with(['aircraft', 'flightType', 'checklists.items', 'maintenanceEvents.rule'])
+        ->chunkById(100, function ($flights) use ($evaluateFlightAlerts, &$evaluated): void {
+            foreach ($flights as $flight) {
+                $evaluateFlightAlerts->handle($flight);
+                $evaluated++;
+            }
+        });
+
+    $this->info("Alertas evaluadas para {$evaluated} vuelos.");
+
+    return 0;
+})->purpose('Evaluate SKY VIP operational alerts without modifying demo structure')->everyFifteenMinutes();

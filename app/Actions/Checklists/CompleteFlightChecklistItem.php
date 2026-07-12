@@ -2,6 +2,7 @@
 
 namespace App\Actions\Checklists;
 
+use App\Actions\Alerts\EvaluateFlightAlertsAction;
 use App\Enums\Checklists\ChecklistStatus;
 use App\Models\FlightChecklistItem;
 use App\Models\User;
@@ -11,6 +12,8 @@ use RuntimeException;
 
 class CompleteFlightChecklistItem
 {
+    public function __construct(private readonly EvaluateFlightAlertsAction $evaluateFlightAlerts) {}
+
     public function handle(User $actor, FlightChecklistItem $item, ?string $notes = null): FlightChecklistItem
     {
         return DB::transaction(function () use ($actor, $item, $notes): FlightChecklistItem {
@@ -44,6 +47,8 @@ class CompleteFlightChecklistItem
                     'started_at' => now(),
                 ])->save();
             }
+
+            $this->evaluateFlightAlerts->handle($checklist->flight()->firstOrFail());
 
             return $item->refresh();
         });

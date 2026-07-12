@@ -2,6 +2,7 @@
 
 namespace App\Actions\Flights;
 
+use App\Actions\Alerts\EvaluateFlightAlertsAction;
 use App\Actions\Checklists\GenerateFlightChecklist;
 use App\Enums\Flights\FlightStatus;
 use App\Models\Flight;
@@ -17,6 +18,7 @@ class CreateFlight
     public function __construct(
         private readonly FlightConflictDetector $conflicts,
         private readonly GenerateFlightChecklist $generateFlightChecklist,
+        private readonly EvaluateFlightAlertsAction $evaluateFlightAlerts,
     ) {}
 
     public function handle(User $actor, FlightData $data): Flight
@@ -42,6 +44,7 @@ class CreateFlight
             ]);
 
             $this->generateFlightChecklist->handle($flight);
+            $this->evaluateFlightAlerts->handle($flight->refresh());
 
             return $flight->refresh()->load(['checklists.items']);
         });

@@ -43,6 +43,15 @@ test('alerts hub resolves and reopens alerts', function () {
 
     Livewire::actingAs($user)
         ->test(AlertsHub::class)
+        ->call('acknowledge', $alert->id)
+        ->assertSee('Alerta gestionable demo');
+
+    expect($alert->refresh()->status)->toBe(AlertStatus::Acknowledged);
+    expect($alert->acknowledged_by_user_id)->toBe($user->id);
+
+    Livewire::actingAs($user)
+        ->test(AlertsHub::class)
+        ->set('statusFilter', 'acknowledged')
         ->call('resolve', $alert->id)
         ->assertSee('Alerta gestionable demo');
 

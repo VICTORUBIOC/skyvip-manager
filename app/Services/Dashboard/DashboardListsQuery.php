@@ -69,7 +69,7 @@ final class DashboardListsQuery
             ->with(['flight', 'aircraft'])
             ->where('status', AlertStatus::Open->value)
             ->when($assignedToUserId !== null, fn ($query) => $query->where('assigned_to_user_id', $assignedToUserId))
-            ->orderByRaw("case severity when 'critical' then 0 when 'warning' then 1 else 2 end")
+            ->orderByRaw("case severity when 'critical' then 0 when 'high' then 1 when 'warning' then 1 when 'medium' then 2 else 3 end")
             ->latest()
             ->limit(5)
             ->get()
@@ -139,7 +139,8 @@ final class DashboardListsQuery
     {
         return match ($severity) {
             AlertSeverity::Critical => 'Critica',
-            AlertSeverity::Warning => 'Alta',
+            AlertSeverity::High, AlertSeverity::Warning => 'Alta',
+            AlertSeverity::Medium => 'Media',
             AlertSeverity::Info => 'Informativa',
             default => 'Informativa',
         };
@@ -149,7 +150,7 @@ final class DashboardListsQuery
     {
         return match ($severity) {
             AlertSeverity::Critical => 'danger',
-            AlertSeverity::Warning => 'warning',
+            AlertSeverity::High, AlertSeverity::Warning, AlertSeverity::Medium => 'warning',
             default => 'primary',
         };
     }

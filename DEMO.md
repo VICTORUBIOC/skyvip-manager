@@ -21,6 +21,14 @@ php artisan skyvip:demo:restore --force
 
 El comando solo ejecuta seeders idempotentes con datos ficticios. No trunca tablas, no borra registros existentes y no recrea la base `skyvip`.
 
+Evaluacion manual segura de alertas:
+
+```bash
+php artisan skyvip:evaluate-alerts
+```
+
+El comando revisa vuelos existentes y actualiza alertas deduplicadas. No borra datos ni cambia la estructura de la demo.
+
 ## Guion sugerido
 
 Duracion estimada: 12 a 15 minutos.

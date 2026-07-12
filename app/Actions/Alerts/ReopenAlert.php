@@ -13,7 +13,11 @@ final class ReopenAlert
         return DB::transaction(function () use ($alert): Alert {
             $alert->update([
                 'status' => AlertStatus::Open,
+                'acknowledged_at' => null,
+                'acknowledged_by_user_id' => null,
                 'resolved_at' => null,
+                'resolved_by_user_id' => null,
+                'resolution_notes' => null,
             ]);
 
             return $alert->refresh();

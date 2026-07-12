@@ -36,7 +36,7 @@ test('maintenance dashboard renders events blocks alerts and counters', function
         'due_on' => '2026-07-20',
     ]);
 
-    foreach ([AlertSeverity::Critical, AlertSeverity::Warning, AlertSeverity::Info] as $severity) {
+    foreach ([AlertSeverity::Critical, AlertSeverity::High, AlertSeverity::Info] as $severity) {
         Alert::factory()->create([
             'severity' => $severity,
             'status' => AlertStatus::Open,

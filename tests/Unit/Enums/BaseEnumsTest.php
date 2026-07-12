@@ -37,7 +37,7 @@ test('base enums expose stable string values', function (string $enum, array $va
     ],
     'alert severities' => [
         AlertSeverity::class,
-        ['info', 'warning', 'critical'],
+        ['info', 'medium', 'high', 'warning', 'critical'],
     ],
     'financial categories' => [
         FinancialCategory::class,

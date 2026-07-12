@@ -5,7 +5,7 @@
     @endphp
 
     <div class="space-y-6">
-        <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($this->summaryItems() as $item)
                 <article class="rounded-lg border border-[var(--skyvip-border)] bg-[var(--skyvip-surface)] p-4 shadow-sm">
                     <div class="text-sm text-[var(--skyvip-text-muted)]">{{ $item['label'] }}</div>
@@ -31,7 +31,8 @@
                     <select wire:model.live="severityFilter" class="mt-1 w-full rounded-lg border border-[var(--skyvip-border)] bg-white px-3 py-2 text-sm">
                         <option value="all">Todas</option>
                         <option value="critical">Critica</option>
-                        <option value="warning">Alta</option>
+                        <option value="high">Alta</option>
+                        <option value="medium">Media</option>
                         <option value="info">Informativa</option>
                     </select>
                 </label>
@@ -82,14 +83,11 @@
                                 <span @class([
                                     'rounded-md px-2 py-1 text-xs font-semibold',
                                     'bg-red-50 text-[var(--skyvip-danger)]' => $alert->severity === \App\Enums\Alerts\AlertSeverity::Critical,
-                                    'bg-amber-50 text-[var(--skyvip-warning)]' => $alert->severity === \App\Enums\Alerts\AlertSeverity::Warning,
+                                    'bg-amber-50 text-[var(--skyvip-warning)]' => in_array($alert->severity, [\App\Enums\Alerts\AlertSeverity::High, \App\Enums\Alerts\AlertSeverity::Warning], true),
+                                    'bg-yellow-50 text-yellow-700' => $alert->severity === \App\Enums\Alerts\AlertSeverity::Medium,
                                     'bg-cyan-50 text-[var(--skyvip-primary)]' => $alert->severity === \App\Enums\Alerts\AlertSeverity::Info,
                                 ])>
-                                    {{ match ($alert->severity) {
-                                        \App\Enums\Alerts\AlertSeverity::Critical => 'Critica',
-                                        \App\Enums\Alerts\AlertSeverity::Warning => 'Alta',
-                                        default => 'Info',
-                                    } }}
+                                    {{ $alert->severity->label() }}
                                 </span>
                             </div>
                             <div class="min-w-0">
@@ -105,6 +103,9 @@
                             <div class="text-sm text-[var(--skyvip-text-muted)]">{{ $alert->created_at?->timezone(config('app.timezone'))->format('d/m/Y H:i') }}</div>
                             <div class="flex flex-wrap gap-2 md:justify-end">
                                 <button type="button" wire:click="selectAlert({{ $alert->id }})" class="rounded-md border border-[var(--skyvip-border)] px-3 py-1.5 text-xs font-medium">Ver</button>
+                                @if ($alert->status === \App\Enums\Alerts\AlertStatus::Open)
+                                    <button type="button" wire:click="acknowledge({{ $alert->id }})" class="rounded-md border border-[var(--skyvip-border)] px-3 py-1.5 text-xs font-medium">Reconocer</button>
+                                @endif
                                 @if ($alert->status !== \App\Enums\Alerts\AlertStatus::Resolved)
                                     <button type="button" wire:click="resolve({{ $alert->id }})" wire:confirm="Marcar esta alerta como resuelta?" class="rounded-md bg-[var(--skyvip-success)] px-3 py-1.5 text-xs font-semibold text-white">Resolver</button>
                                 @else
@@ -129,9 +130,15 @@
                         <p class="mt-2 wrap-anywhere text-sm text-[var(--skyvip-text-muted)]">{{ $selectedAlert->message ?? 'Sin mensaje registrado.' }}</p>
                         <div class="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
                             <div><span class="block text-xs text-[var(--skyvip-text-muted)]">Estado</span>{{ $selectedAlert->status->value }}</div>
-                            <div><span class="block text-xs text-[var(--skyvip-text-muted)]">Fuente</span>{{ $selectedAlert->source ?? 'No definida' }}</div>
+                            <div><span class="block text-xs text-[var(--skyvip-text-muted)]">Tipo</span>{{ $selectedAlert->type ?? 'No definido' }}</div>
                             <div><span class="block text-xs text-[var(--skyvip-text-muted)]">Aeronave</span>{{ $selectedAlert->aircraft?->registration ?? 'Sin aeronave' }}</div>
+                            <div><span class="block text-xs text-[var(--skyvip-text-muted)]">Detectada</span>{{ $selectedAlert->detected_at?->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? 'Sin fecha' }}</div>
+                            <div><span class="block text-xs text-[var(--skyvip-text-muted)]">Reconocida por</span>{{ $selectedAlert->acknowledgedByUser?->name ?? 'Pendiente' }}</div>
+                            <div><span class="block text-xs text-[var(--skyvip-text-muted)]">Resuelta por</span>{{ $selectedAlert->resolvedByUser?->name ?? 'Pendiente' }}</div>
                         </div>
+                        @if ($selectedAlert->resolution_notes)
+                            <p class="mt-4 text-sm text-[var(--skyvip-text-muted)]">{{ $selectedAlert->resolution_notes }}</p>
+                        @endif
                     </div>
 
                     <div class="flex flex-col gap-2 sm:flex-row lg:flex-col">
@@ -139,6 +146,9 @@
                             <a href="{{ $url }}" class="inline-flex items-center justify-center rounded-lg bg-[var(--skyvip-primary)] px-4 py-2 text-sm font-semibold text-white">Abrir vuelo</a>
                         @endif
                         @if ($selectedAlert->status !== \App\Enums\Alerts\AlertStatus::Resolved)
+                            @if ($selectedAlert->status === \App\Enums\Alerts\AlertStatus::Open)
+                                <button type="button" wire:click="acknowledge({{ $selectedAlert->id }})" class="rounded-lg border border-[var(--skyvip-border)] px-4 py-2 text-sm font-semibold">Reconocer</button>
+                            @endif
                             <button type="button" wire:click="resolve({{ $selectedAlert->id }})" wire:confirm="Marcar esta alerta como resuelta?" class="rounded-lg bg-[var(--skyvip-success)] px-4 py-2 text-sm font-semibold text-white">Marcar resuelta</button>
                         @else
                             <button type="button" wire:click="reopen({{ $selectedAlert->id }})" class="rounded-lg bg-[var(--skyvip-warning)] px-4 py-2 text-sm font-semibold text-white">Reabrir alerta</button>

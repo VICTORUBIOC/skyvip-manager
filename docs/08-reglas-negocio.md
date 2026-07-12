@@ -112,8 +112,9 @@ Cuando una regla real falte, usar una configuración provisional claramente marc
 
 ## Alertas
 
-`ALERT-001` genera alertas operativas al cierre operacional mediante `GenerateOperationalAlertsForFlight`. Las fuentes iniciales son consumo de combustible sobre umbral demo configurable y eventos de mantenimiento vinculados al vuelo. Las alertas se reintentan por `source` sin duplicarse.
-`ALERT-UX-001` permite resolver y reabrir alertas desde Filament sin crear nuevas reglas de severidad. Resolver registra `resolved_at`; reabrir limpia ese timestamp.
+`ALERT-001` genera alertas operativas al cierre operacional mediante `GenerateOperationalAlertsForFlight`. Las fuentes iniciales son consumo de combustible sobre umbral demo configurable y eventos de mantenimiento vinculados al vuelo.
+`ALERT-LIFECYCLE-001` evalua condiciones existentes del vuelo con `EvaluateFlightAlertsAction`: checklist faltante, items criticos pendientes, piloto o instructor requerido faltante, aeronave inactiva, mantenimiento abierto y cierre administrativo pendiente. Las alertas se deduplican por `fingerprint`, pueden reconocerse, resolverse y reabrirse, y se resuelven automaticamente cuando la condicion deja de existir. No agrega umbrales nuevos.
+`ALERT-UX-001` permite reconocer, resolver y reabrir alertas desde Filament. Resolver registra usuario, fecha y observacion; reabrir limpia reconocimiento y resolucion.
 
 ## Checklist
 

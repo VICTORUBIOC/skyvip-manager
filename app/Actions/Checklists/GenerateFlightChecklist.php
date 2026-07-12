@@ -2,11 +2,10 @@
 
 namespace App\Actions\Checklists;
 
+use App\Actions\Alerts\UpsertOperationalAlert;
 use App\Enums\Alerts\AlertSeverity;
 use App\Enums\Alerts\AlertSource;
-use App\Enums\Alerts\AlertStatus;
 use App\Enums\Checklists\ChecklistStatus;
-use App\Models\Alert;
 use App\Models\ChecklistTemplate;
 use App\Models\Flight;
 use App\Models\FlightChecklist;
@@ -15,6 +14,8 @@ use Illuminate\Support\Facades\DB;
 
 class GenerateFlightChecklist
 {
+    public function __construct(private readonly UpsertOperationalAlert $upsertOperationalAlert) {}
+
     public function handle(Flight $flight, ?ChecklistTemplate $template = null): ?FlightChecklist
     {
         $existing = FlightChecklist::query()
@@ -106,16 +107,13 @@ class GenerateFlightChecklist
 
     private function recordMissingTemplateAlert(Flight $flight): void
     {
-        Alert::query()->updateOrCreate(
-            ['source' => AlertSource::ChecklistTemplateMissing->value.':'.$flight->id],
-            [
-                'severity' => AlertSeverity::Warning,
-                'title' => 'Plantilla de checklist faltante',
-                'message' => 'No existe una plantilla activa compatible para el vuelo demo.',
-                'status' => AlertStatus::Open,
-                'flight_id' => $flight->id,
-                'aircraft_id' => $flight->aircraft_id,
-            ],
+        $this->upsertOperationalAlert->handle(
+            type: AlertSource::ChecklistTemplateMissing,
+            fingerprint: AlertSource::ChecklistTemplateMissing->value.':'.$flight->id,
+            severity: AlertSeverity::High,
+            title: 'Plantilla de checklist faltante',
+            message: 'No existe una plantilla activa compatible para el vuelo demo.',
+            flight: $flight,
         );
     }
 }
