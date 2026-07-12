@@ -98,7 +98,6 @@ test('main demo flow reaches administrative closure and updates derived modules'
     Livewire::actingAs($manager)
         ->test(QuotesHub::class)
         ->call('sendQuote', $quote->id)
-        ->call('approveQuote', $quote->id)
         ->set('scheduledDepartureAt', $departure->format('Y-m-d\TH:i'))
         ->set('scheduledArrivalAt', $arrival->format('Y-m-d\TH:i'))
         ->set('studentId', $fixture['student']->id)
@@ -112,7 +111,7 @@ test('main demo flow reaches administrative closure and updates derived modules'
     $flight = $quote->flight()->firstOrFail();
 
     expect($quote->status)->toBe(QuoteStatus::Converted);
-    expect($flight->status)->toBe(FlightStatus::Scheduled);
+    expect($flight->status)->toBe(FlightStatus::PendingAssignment);
     expect($flight->student_id)->toBe($fixture['student']->id);
     expect($flight->pilot_id)->toBe($fixture['pilot']->id);
     expect($flight->instructor_id)->toBe($fixture['instructor']->id);
@@ -155,6 +154,7 @@ test('main demo flow reaches administrative closure and updates derived modules'
 
     expect($checklist->refresh()->status)->toBe(ChecklistStatus::Completed);
 
+    app(ChangeFlightStatus::class)->handle($manager, $flight->refresh(), FlightStatus::Scheduled, 'QA programado.');
     app(ChangeFlightStatus::class)->handle($manager, $flight->refresh(), FlightStatus::Confirmed, 'QA confirmado.');
     app(ChangeFlightStatus::class)->handle($manager, $flight->refresh(), FlightStatus::InProgress, 'QA en progreso.');
     app(ChangeFlightStatus::class)->handle($manager, $flight->refresh(), FlightStatus::Completed, 'QA completado.');

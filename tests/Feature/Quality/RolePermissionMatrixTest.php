@@ -3,7 +3,7 @@
 use App\Actions\Flights\AdministrativelyCloseFlight;
 use App\Actions\Flights\OperationallyCloseFlight;
 use App\Actions\Flights\RecordFlightParameters;
-use App\Actions\Quotes\ApproveQuote;
+use App\Actions\Quotes\ConvertQuoteToFlight;
 use App\Enums\Access\RoleName;
 use App\Enums\Flights\FlightStatus;
 use App\Enums\Quotes\QuoteStatus;
@@ -26,6 +26,7 @@ use App\Models\Route as FlightRoute;
 use App\Models\TariffVersion;
 use App\Models\User;
 use App\ValueObjects\Flights\FlightParameterData;
+use App\ValueObjects\Quotes\QuoteConversionData;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 
@@ -60,11 +61,11 @@ test('roles cannot execute restricted business actions directly', function () {
     $pilot = roleQaUser(RoleName::Pilot);
     $maintenance = roleQaUser(RoleName::Maintenance);
 
-    $quote = roleQaApprovedQuote();
+    $quote = roleQaConvertibleQuote();
     $completedFlight = Flight::factory()->create(['status' => FlightStatus::Completed]);
     $operationallyClosedFlight = Flight::factory()->create(['status' => FlightStatus::OperationallyClosed]);
 
-    expect(fn () => app(ApproveQuote::class)->handle($operations, $quote))
+    expect(fn () => app(ConvertQuoteToFlight::class)->handle($pilot, $quote, new QuoteConversionData))
         ->toThrow(AuthorizationException::class);
     expect(fn () => app(OperationallyCloseFlight::class)->handle($pilot, $completedFlight))
         ->toThrow(AuthorizationException::class);
@@ -143,7 +144,7 @@ function roleQaUser(RoleName $roleName): User
     return $user;
 }
 
-function roleQaApprovedQuote(): Quote
+function roleQaConvertibleQuote(): Quote
 {
     $customer = Customer::factory()->create();
     $aircraft = Aircraft::factory()->create();
@@ -178,7 +179,7 @@ function roleQaApprovedQuote(): Quote
         'aircraft_id' => $aircraft->id,
         'route_id' => $route->id,
         'flight_type_id' => $flightType->id,
-        'status' => QuoteStatus::Approved,
+        'status' => QuoteStatus::Sent,
         'quoted_flight_minutes' => 60,
         'quoted_hobbs_minutes' => 60,
         'base_amount' => '100.00',
@@ -188,6 +189,5 @@ function roleQaApprovedQuote(): Quote
         'total_amount' => '100.00',
         'currency' => 'USD',
         'pricing_snapshot' => ['provisional' => true],
-        'approved_at' => now(),
     ]);
 }

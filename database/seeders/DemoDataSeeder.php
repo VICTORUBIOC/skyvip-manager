@@ -170,7 +170,7 @@ class DemoDataSeeder extends Seeder
             [
                 'tariff_version_id' => $tariff->id,
                 'flight_type_id' => $charterType->id,
-                'status' => QuoteStatus::Approved->value,
+                'status' => QuoteStatus::Converted->value,
                 'quoted_flight_minutes' => 55,
                 'quoted_hobbs_minutes' => 65,
                 'base_amount' => '220.00',
@@ -183,7 +183,8 @@ class DemoDataSeeder extends Seeder
                     'rule' => 'Provisional demo snapshot; formulas pending.',
                 ],
                 'approved_at' => now(),
-                'notes' => 'Cotizacion ficticia aprobada para demo.',
+                'converted_at' => now(),
+                'notes' => 'Cotizacion ficticia convertida para demo.',
             ],
         );
 

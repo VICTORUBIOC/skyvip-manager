@@ -6,11 +6,8 @@ enum QuoteStatus: string
 {
     case Draft = 'draft';
     case Sent = 'sent';
-    case Approved = 'approved';
-    case Rejected = 'rejected';
+    case Dismissed = 'dismissed';
     case Converted = 'converted';
-    case Cancelled = 'cancelled';
-    case Expired = 'expired';
 
     /**
      * @return list<string>

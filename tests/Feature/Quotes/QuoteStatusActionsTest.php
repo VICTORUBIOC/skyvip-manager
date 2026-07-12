@@ -1,6 +1,5 @@
 <?php
 
-use App\Actions\Quotes\ApproveQuote;
 use App\Actions\Quotes\ChangeQuoteStatus;
 use App\Actions\Quotes\CreateQuote;
 use App\Enums\Access\PermissionName;
@@ -16,9 +15,8 @@ use App\Models\TariffVersion;
 use App\Models\User;
 use App\ValueObjects\Quotes\QuoteData;
 use Database\Seeders\RolesAndPermissionsSeeder;
-use Illuminate\Auth\Access\AuthorizationException;
 
-test('management can send and approve quotes with status history', function () {
+test('management can send and dismiss quotes with status history', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $manager = User::factory()->create();
@@ -38,38 +36,42 @@ test('management can send and approve quotes with status history', function () {
     expect($sent->statusHistory->first()->from_status)->toBe(QuoteStatus::Draft);
     expect($sent->statusHistory->first()->to_status)->toBe(QuoteStatus::Sent);
 
-    $approved = app(ApproveQuote::class)->handle(
+    $dismissed = app(ChangeQuoteStatus::class)->handle(
         actor: $manager,
         quote: $sent,
-        notes: 'Aprobacion demo.',
+        toStatus: QuoteStatus::Dismissed,
+        notes: 'Cliente no continua la cotizacion demo.',
     );
 
-    expect($approved->status)->toBe(QuoteStatus::Approved);
-    expect($approved->approved_at)->not->toBeNull();
-    expect($approved->statusHistory)->toHaveCount(2);
+    expect($dismissed->status)->toBe(QuoteStatus::Dismissed);
+    expect($dismissed->approved_at)->toBeNull();
+    expect($dismissed->statusHistory)->toHaveCount(2);
 
     $this->assertDatabaseHas('quote_status_history', [
-        'quote_id' => $approved->id,
+        'quote_id' => $dismissed->id,
         'from_status' => QuoteStatus::Sent->value,
-        'to_status' => QuoteStatus::Approved->value,
+        'to_status' => QuoteStatus::Dismissed->value,
         'changed_by_user_id' => $manager->id,
-        'notes' => 'Aprobacion demo.',
+        'notes' => 'Cliente no continua la cotizacion demo.',
     ]);
 });
 
-test('operations can change status but cannot approve quotes', function () {
+test('dismissed quotes require a reason', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $operations = User::factory()->create();
     $operations->assignRole(RoleName::Operations->value);
 
     expect($operations->can(PermissionName::ChangeQuoteStatus->value))->toBeTrue();
-    expect($operations->can(PermissionName::ApproveQuotes->value))->toBeFalse();
 
     $quote = statusQuote($operations);
 
-    app(ApproveQuote::class)->handle($operations, $quote);
-})->throws(AuthorizationException::class);
+    app(ChangeQuoteStatus::class)->handle(
+        actor: $operations,
+        quote: $quote,
+        toStatus: QuoteStatus::Dismissed,
+    );
+})->throws(InvalidArgumentException::class, 'Dismissed quotes require a reason.');
 
 test('quote status workflow rejects invalid transitions', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
@@ -78,13 +80,18 @@ test('quote status workflow rejects invalid transitions', function () {
     $manager->assignRole(RoleName::Management->value);
 
     $quote = statusQuote($manager);
+    $sent = app(ChangeQuoteStatus::class)->handle(
+        actor: $manager,
+        quote: $quote,
+        toStatus: QuoteStatus::Sent,
+    );
 
     app(ChangeQuoteStatus::class)->handle(
         actor: $manager,
-        quote: $quote,
-        toStatus: QuoteStatus::Rejected,
+        quote: $sent,
+        toStatus: QuoteStatus::Draft,
     );
-})->throws(InvalidArgumentException::class, 'Quote transition [draft -> rejected] is not allowed.');
+})->throws(InvalidArgumentException::class, 'Quote transition [sent -> draft] is not allowed.');
 
 function statusQuote(User $actor)
 {

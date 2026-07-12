@@ -166,8 +166,11 @@
                             @if ($this->canSendQuote($quote))
                                 <button wire:click="sendQuote({{ $quote->id }})" class="rounded-md border border-slate-600 px-2 py-1 text-xs text-slate-200">Enviar</button>
                             @endif
-                            @if ($this->canApproveQuote($quote))
-                                <button wire:click="approveQuote({{ $quote->id }})" class="rounded-md border border-emerald-500/60 px-2 py-1 text-xs text-emerald-200">Aprobar</button>
+                            @if ($this->canDismissQuote($quote))
+                                <button wire:click="dismissQuote({{ $quote->id }})" class="rounded-md border border-rose-500/60 px-2 py-1 text-xs text-rose-200">Desestimar</button>
+                            @endif
+                            @if ($this->canDuplicateQuote($quote))
+                                <button wire:click="duplicateQuote({{ $quote->id }})" class="rounded-md border border-slate-600 px-2 py-1 text-xs text-slate-200">Duplicar</button>
                             @endif
                             @if ($this->canConvertQuote($quote))
                                 <button wire:click="convertQuote({{ $quote->id }})" class="rounded-md border border-amber-500/60 px-2 py-1 text-xs text-amber-200">Convertir</button>

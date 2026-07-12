@@ -71,7 +71,6 @@ Permisos base:
 - `quotes.create`
 - `quotes.update`
 - `quotes.change-status`
-- `quotes.approve`
 - `quotes.convert`
 - `students.view`
 - `maintenance.view`
@@ -83,8 +82,8 @@ Permisos base:
 
 El acceso al panel Filament requiere `admin.panel.access`. El usuario demo ficticio es `Victor Rubio` con correo `victor.rubio@skyvip.test` y rol `Administrador`.
 
-`QUOTE-002` agrega `QuotePolicy` y permisos granulares para crear y editar cotizaciones. `QUOTE-003` agrega permisos separados para cambiar estado y aprobar.
-Administrador recibe todos los permisos; Gerencia puede crear, editar, cambiar estado, aprobar y convertir cotizaciones; Operaciones puede crear, editar, cambiar estado y convertir, pero no aprobar; Piloto, Instructor y Mantenimiento no reciben permisos de escritura sobre cotizaciones.
+`QUOTE-002` agrega `QuotePolicy` y permisos granulares para crear y editar cotizaciones. `QUOTE-003` agrega permisos para cambiar estado; el sprint correctivo `QUOTE-LIFE-001` elimina la aprobacion separada.
+Administrador recibe todos los permisos vigentes; Gerencia y Operaciones pueden crear, editar, cambiar estado y convertir cotizaciones. Piloto, Instructor y Mantenimiento no reciben permisos de escritura sobre cotizaciones.
 `FLIGHT-001` agrega `FlightPolicy`; Gerencia y Operaciones pueden crear/editar vuelos programados.
 `FLIGHT-002` agrega `flights.change-status`; Gerencia, Operaciones, Piloto e Instructor pueden ejecutar transiciones operativas permitidas.
 `FLIGHT-006` restringe el detalle y la agenda: Administrador, Gerencia y Operaciones ven todos los vuelos; Piloto e Instructor ven solo vuelos donde su registro `pilots.user_id` coincida como piloto o instructor.

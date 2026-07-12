@@ -2,10 +2,10 @@
 
 namespace App\Filament\Pages;
 
-use App\Actions\Quotes\ApproveQuote;
 use App\Actions\Quotes\ChangeQuoteStatus;
 use App\Actions\Quotes\ConvertQuoteToFlight;
 use App\Actions\Quotes\CreateQuote;
+use App\Actions\Quotes\DuplicateQuote;
 use App\Enums\Access\PermissionName;
 use App\Enums\Quotes\QuoteStatus;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
@@ -95,8 +95,10 @@ class QuotesHub extends Page
     {
         return [
             ['label' => 'Total', 'value' => Quote::count()],
-            ['label' => 'Aprobadas', 'value' => Quote::where('status', QuoteStatus::Approved->value)->count()],
+            ['label' => 'Borradores', 'value' => Quote::where('status', QuoteStatus::Draft->value)->count()],
+            ['label' => 'Enviadas', 'value' => Quote::where('status', QuoteStatus::Sent->value)->count()],
             ['label' => 'Convertidas', 'value' => Quote::where('status', QuoteStatus::Converted->value)->count()],
+            ['label' => 'Desestimadas', 'value' => Quote::where('status', QuoteStatus::Dismissed->value)->count()],
         ];
     }
 
@@ -137,12 +139,21 @@ class QuotesHub extends Page
         );
     }
 
-    public function approveQuote(int $quoteId): void
+    public function dismissQuote(int $quoteId, string $reason = 'Desestimada desde pantalla de cotizaciones.'): void
     {
-        app(ApproveQuote::class)->handle(
+        app(ChangeQuoteStatus::class)->handle(
             actor: auth()->user(),
             quote: Quote::query()->findOrFail($quoteId),
-            notes: 'Aprobada desde pantalla de cotizaciones.',
+            toStatus: QuoteStatus::Dismissed,
+            notes: $reason,
+        );
+    }
+
+    public function duplicateQuote(int $quoteId): void
+    {
+        app(DuplicateQuote::class)->handle(
+            actor: auth()->user(),
+            quote: Quote::query()->findOrFail($quoteId),
         );
     }
 
@@ -250,9 +261,16 @@ class QuotesHub extends Page
             && (auth()->user()?->can('changeStatus', $quote) ?? false);
     }
 
-    public function canApproveQuote(Quote $quote): bool
+    public function canDismissQuote(Quote $quote): bool
     {
-        return auth()->user()?->can('approve', $quote) ?? false;
+        return in_array($quote->status, [QuoteStatus::Draft, QuoteStatus::Sent], true)
+            && (auth()->user()?->can('changeStatus', $quote) ?? false);
+    }
+
+    public function canDuplicateQuote(Quote $quote): bool
+    {
+        return auth()->user()?->can('create', Quote::class) === true
+            && (auth()->user()?->can('view', $quote) ?? false);
     }
 
     public function canConvertQuote(Quote $quote): bool

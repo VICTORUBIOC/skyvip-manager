@@ -12,11 +12,12 @@ test('base enums expose stable string values', function (string $enum, array $va
 })->with([
     'quote statuses' => [
         QuoteStatus::class,
-        ['draft', 'sent', 'approved', 'rejected', 'converted', 'cancelled', 'expired'],
+        ['draft', 'sent', 'dismissed', 'converted'],
     ],
     'flight statuses' => [
         FlightStatus::class,
         [
+            'pending_assignment',
             'scheduled',
             'confirmed',
             'in_progress',

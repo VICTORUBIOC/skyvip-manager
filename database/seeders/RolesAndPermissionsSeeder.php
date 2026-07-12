@@ -39,7 +39,6 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::CreateQuotes->value,
             PermissionName::UpdateQuotes->value,
             PermissionName::ChangeQuoteStatus->value,
-            PermissionName::ApproveQuotes->value,
             PermissionName::ConvertQuotes->value,
             PermissionName::ViewAlerts->value,
             PermissionName::ViewUsers->value,

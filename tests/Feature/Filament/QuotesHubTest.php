@@ -28,7 +28,7 @@ test('quotes hub renders for users with quote access', function () {
         ->assertSee('Crear cotizacion');
 });
 
-test('quotes hub creates sends approves and converts a quote', function () {
+test('quotes hub creates sends duplicates dismisses and converts a quote', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $manager = User::factory()->create();
@@ -55,7 +55,7 @@ test('quotes hub creates sends approves and converts a quote', function () {
     Livewire::actingAs($manager)
         ->test(QuotesHub::class)
         ->call('sendQuote', $quote->id)
-        ->call('approveQuote', $quote->id)
+        ->call('duplicateQuote', $quote->id)
         ->set('scheduledDepartureAt', '2026-08-02T09:00')
         ->call('convertQuote', $quote->id)
         ->assertHasNoErrors();
@@ -64,7 +64,17 @@ test('quotes hub creates sends approves and converts a quote', function () {
 
     expect($quote->status)->toBe(QuoteStatus::Converted);
     expect($quote->flight)->not->toBeNull();
-    expect($quote->flight->status)->toBe(FlightStatus::Scheduled);
+    expect($quote->flight->status)->toBe(FlightStatus::PendingAssignment);
+    expect($customer->quotes()->where('status', QuoteStatus::Draft->value)->count())->toBe(1);
+
+    $draft = $customer->quotes()->where('status', QuoteStatus::Draft->value)->firstOrFail();
+
+    Livewire::actingAs($manager)
+        ->test(QuotesHub::class)
+        ->call('dismissQuote', $draft->id, 'Cliente posterga la decision.')
+        ->assertHasNoErrors();
+
+    expect($draft->refresh()->status)->toBe(QuoteStatus::Dismissed);
 });
 
 /**

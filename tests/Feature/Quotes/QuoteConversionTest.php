@@ -1,9 +1,8 @@
 <?php
 
-use App\Actions\Quotes\ApproveQuote;
+use App\Actions\Quotes\ChangeQuoteStatus;
 use App\Actions\Quotes\ConvertQuoteToFlight;
 use App\Actions\Quotes\CreateQuote;
-use App\Enums\Access\PermissionName;
 use App\Enums\Access\RoleName;
 use App\Enums\Flights\FlightStatus;
 use App\Enums\Quotes\QuoteStatus;
@@ -21,7 +20,7 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 
-test('approved quotes can be converted to scheduled flights once', function () {
+test('sent quotes can be converted to pending assignment flights once', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $manager = User::factory()->create();
@@ -30,10 +29,7 @@ test('approved quotes can be converted to scheduled flights once', function () {
     $operations = User::factory()->create();
     $operations->assignRole(RoleName::Operations->value);
 
-    expect($operations->can(PermissionName::ConvertQuotes->value))->toBeTrue();
-    expect($operations->can(PermissionName::ApproveQuotes->value))->toBeFalse();
-
-    $quote = approvedConversionQuote($manager);
+    $quote = sentConversionQuote($manager);
 
     $flight = app(ConvertQuoteToFlight::class)->handle($operations, $quote, new QuoteConversionData(
         scheduledDepartureAt: CarbonImmutable::parse('2026-08-01 09:00:00', 'America/Guayaquil'),
@@ -42,23 +38,24 @@ test('approved quotes can be converted to scheduled flights once', function () {
         dispatchNotes: 'Vuelo creado desde prueba de conversion.',
     ));
 
-    expect($flight->status)->toBe(FlightStatus::Scheduled);
+    expect($flight->status)->toBe(FlightStatus::PendingAssignment);
     expect($flight->quote_id)->toBe($quote->id);
     expect($flight->customer_id)->toBe($quote->customer_id);
     expect($flight->aircraft_id)->toBe($quote->aircraft_id);
     expect($flight->route_id)->toBe($quote->route_id);
     expect($flight->flight_type_id)->toBe($quote->flight_type_id);
     expect($flight->statusHistory)->toHaveCount(1);
-    expect($flight->statusHistory->first()->to_status)->toBe(FlightStatus::Scheduled);
+    expect($flight->statusHistory->first()->to_status)->toBe(FlightStatus::PendingAssignment);
 
     $quote->refresh();
 
     expect($quote->status)->toBe(QuoteStatus::Converted);
+    expect($quote->approved_at)->not->toBeNull();
     expect($quote->converted_at)->not->toBeNull();
 
     $this->assertDatabaseHas('quote_status_history', [
         'quote_id' => $quote->id,
-        'from_status' => QuoteStatus::Approved->value,
+        'from_status' => QuoteStatus::Sent->value,
         'to_status' => QuoteStatus::Converted->value,
         'changed_by_user_id' => $operations->id,
     ]);
@@ -72,7 +69,7 @@ test('approved quotes can be converted to scheduled flights once', function () {
     expect($quote->flight()->count())->toBe(1);
 });
 
-test('draft quotes cannot be converted to flights', function () {
+test('dismissed quotes cannot be converted to flights', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $operations = User::factory()->create();
@@ -87,12 +84,19 @@ test('draft quotes cannot be converted to flights', function () {
         flightTypeId: $flightType->id,
     ));
 
-    app(ConvertQuoteToFlight::class)->handle($operations, $quote, new QuoteConversionData(
+    app(ChangeQuoteStatus::class)->handle(
+        actor: $operations,
+        quote: $quote,
+        toStatus: QuoteStatus::Dismissed,
+        notes: 'Cliente no continua.',
+    );
+
+    app(ConvertQuoteToFlight::class)->handle($operations, $quote->refresh(), new QuoteConversionData(
         scheduledDepartureAt: CarbonImmutable::parse('2026-08-01 09:00:00', 'America/Guayaquil'),
     ));
 })->throws(AuthorizationException::class);
 
-function approvedConversionQuote(User $manager)
+function sentConversionQuote(User $manager)
 {
     [$customer, $aircraft, $route, $flightType] = quoteConversionFixture();
 
@@ -103,7 +107,12 @@ function approvedConversionQuote(User $manager)
         flightTypeId: $flightType->id,
     ));
 
-    return app(ApproveQuote::class)->handle($manager, $quote);
+    return app(ChangeQuoteStatus::class)->handle(
+        actor: $manager,
+        quote: $quote,
+        toStatus: QuoteStatus::Sent,
+        notes: 'Enviada para conversion demo.',
+    );
 }
 
 /**

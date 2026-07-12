@@ -31,8 +31,8 @@ class ConvertQuoteToFlight
                 return $this->convertedFlight($lockedQuote);
             }
 
-            if ($lockedQuote->status !== QuoteStatus::Approved) {
-                throw new RuntimeException('Only approved quotes can be converted to flights.');
+            if (! in_array($lockedQuote->status, [QuoteStatus::Draft, QuoteStatus::Sent], true)) {
+                throw new RuntimeException('Only draft or sent quotes can be converted to flights.');
             }
 
             $flightTypeId = $data->flightTypeId ?? $lockedQuote->flight_type_id;
@@ -50,8 +50,8 @@ class ConvertQuoteToFlight
                 'flight_type_id' => $flightTypeId,
                 'pilot_id' => $data->pilotId,
                 'instructor_id' => $data->instructorId,
-                'status' => FlightStatus::Scheduled,
-                'scheduled_departure_at' => $this->utc($data->scheduledDepartureAt),
+                'status' => FlightStatus::PendingAssignment,
+                'scheduled_departure_at' => $data->scheduledDepartureAt === null ? null : $this->utc($data->scheduledDepartureAt),
                 'scheduled_arrival_at' => $data->scheduledArrivalAt === null ? null : $this->utc($data->scheduledArrivalAt),
                 'passenger_count' => $data->passengerCount,
                 'dispatch_notes' => $data->dispatchNotes,
@@ -59,15 +59,16 @@ class ConvertQuoteToFlight
 
             $flight->statusHistory()->create([
                 'from_status' => null,
-                'to_status' => FlightStatus::Scheduled,
+                'to_status' => FlightStatus::PendingAssignment,
                 'changed_by_user_id' => $actor->id,
-                'notes' => 'Vuelo creado desde cotizacion aprobada.',
+                'notes' => 'Vuelo creado desde cotizacion convertida.',
             ]);
 
             $fromStatus = $lockedQuote->status;
 
             $lockedQuote->forceFill([
                 'status' => QuoteStatus::Converted,
+                'approved_at' => $lockedQuote->approved_at ?? now(),
                 'converted_at' => now(),
             ])->save();
 

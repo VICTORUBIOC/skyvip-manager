@@ -70,7 +70,6 @@ test('operational navigation permissions are assigned by role', function () {
     expect($operations->can(PermissionName::CreateQuotes->value))->toBeTrue();
     expect($operations->can(PermissionName::UpdateQuotes->value))->toBeTrue();
     expect($operations->can(PermissionName::ChangeQuoteStatus->value))->toBeTrue();
-    expect($operations->can(PermissionName::ApproveQuotes->value))->toBeFalse();
     expect($operations->can(PermissionName::ConvertQuotes->value))->toBeTrue();
 });
 

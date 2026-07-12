@@ -39,7 +39,7 @@ class FlightPolicy
     public function update(User $user, Flight $flight): bool
     {
         return $user->can(PermissionName::UpdateFlights->value)
-            && $flight->status === FlightStatus::Scheduled;
+            && in_array($flight->status, [FlightStatus::PendingAssignment, FlightStatus::Scheduled], true);
     }
 
     public function changeStatus(User $user, Flight $flight): bool

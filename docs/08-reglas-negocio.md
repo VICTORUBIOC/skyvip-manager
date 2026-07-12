@@ -24,11 +24,11 @@ La configuracion vive en `config/skyvip.php` y queda marcada como demo/provision
 
 `QUOTE-002` crea y edita cotizaciones desde Actions transaccionales en `app/Actions/Quotes`.
 Las cotizaciones nuevas quedan en estado `draft`, la edicion recalcula snapshot/cargos y solo se permite mientras la cotizacion este en borrador.
-Los cambios de estado, aprobacion e historial quedan para `QUOTE-003`.
+Los cambios de estado e historial quedan para `QUOTE-003`.
 
 `QUOTE-003` centraliza las transiciones en `ChangeQuoteStatus`.
 Cada cambio escribe `quote_status_history` con estado origen, destino, usuario y notas.
-Transiciones MVP permitidas: `draft` a `sent`, `dismissed` o `converted`; `sent` a `dismissed` o `converted`. Los estados `dismissed` y `converted` son finales.
+Transiciones MVP permitidas por cambio de estado: `draft` a `sent` o `dismissed`; `sent` a `dismissed`. Los estados `dismissed` y `converted` son finales. `converted` solo se alcanza mediante la Action de conversion a vuelo.
 
 `QUOTE-004` convierte cotizaciones en vuelos desde `ConvertQuoteToFlight`.
 La conversion es transaccional e idempotente: si la cotizacion ya esta convertida, retorna el vuelo existente y no duplica registros.

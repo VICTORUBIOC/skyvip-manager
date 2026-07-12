@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Quotes\CreateQuote;
+use App\Actions\Quotes\DuplicateQuote;
 use App\Actions\Quotes\UpdateQuote;
 use App\Enums\Access\RoleName;
 use App\Enums\Quotes\QuoteStatus;
@@ -88,7 +89,7 @@ test('authorized users can update draft quotes and replace recalculated charges'
     expect($updated->notes)->toBe('Cotizacion demo ajustada.');
 });
 
-test('approved quotes cannot be edited by quote update action', function () {
+test('sent quotes cannot be edited by quote update action', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $actor = User::factory()->create();
@@ -103,7 +104,7 @@ test('approved quotes cannot be edited by quote update action', function () {
         flightTypeId: $flightType->id,
     ));
 
-    $quote->forceFill(['status' => QuoteStatus::Approved])->save();
+    $quote->forceFill(['status' => QuoteStatus::Sent])->save();
 
     app(UpdateQuote::class)->handle($actor, $quote->refresh(), new QuoteData(
         customerId: $customer->id,
@@ -112,6 +113,40 @@ test('approved quotes cannot be edited by quote update action', function () {
         flightTypeId: $flightType->id,
     ));
 })->throws(AuthorizationException::class);
+
+test('quotes can be duplicated into a new draft without history or flight links', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $actor = User::factory()->create();
+    $actor->assignRole(RoleName::Operations->value);
+
+    [$customer, $aircraft, $route, $flightType] = quoteActionFixture();
+
+    $quote = app(CreateQuote::class)->handle($actor, new QuoteData(
+        customerId: $customer->id,
+        aircraftId: $aircraft->id,
+        routeId: $route->id,
+        flightTypeId: $flightType->id,
+        discountAmount: '5.00',
+        taxPercentage: '10.000',
+    ));
+
+    $quote->statusHistory()->create([
+        'from_status' => QuoteStatus::Draft,
+        'to_status' => QuoteStatus::Sent,
+        'changed_by_user_id' => $actor->id,
+        'notes' => 'Historial original.',
+    ]);
+
+    $duplicate = app(DuplicateQuote::class)->handle($actor, $quote);
+
+    expect($duplicate->id)->not->toBe($quote->id);
+    expect($duplicate->status)->toBe(QuoteStatus::Draft);
+    expect($duplicate->charges)->toHaveCount(1);
+    expect($duplicate->statusHistory)->toHaveCount(0);
+    expect($duplicate->flight)->toBeNull();
+    expect($duplicate->total_amount)->toBe($quote->total_amount);
+});
 
 /**
  * @return array{0: Customer, 1: Aircraft, 2: Route, 3: FlightType}

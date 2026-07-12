@@ -35,17 +35,7 @@ class QuotePolicy
         return $user->can(PermissionName::ChangeQuoteStatus->value)
             && ! in_array($quote->status, [
                 QuoteStatus::Converted,
-                QuoteStatus::Cancelled,
-                QuoteStatus::Expired,
-            ], true);
-    }
-
-    public function approve(User $user, Quote $quote): bool
-    {
-        return $user->can(PermissionName::ApproveQuotes->value)
-            && in_array($quote->status, [
-                QuoteStatus::Draft,
-                QuoteStatus::Sent,
+                QuoteStatus::Dismissed,
             ], true);
     }
 
@@ -53,7 +43,8 @@ class QuotePolicy
     {
         return $user->can(PermissionName::ConvertQuotes->value)
             && in_array($quote->status, [
-                QuoteStatus::Approved,
+                QuoteStatus::Draft,
+                QuoteStatus::Sent,
                 QuoteStatus::Converted,
             ], true);
     }

@@ -7,7 +7,7 @@ use Carbon\CarbonInterface;
 final readonly class QuoteConversionData
 {
     public function __construct(
-        public CarbonInterface $scheduledDepartureAt,
+        public ?CarbonInterface $scheduledDepartureAt = null,
         public ?CarbonInterface $scheduledArrivalAt = null,
         public ?int $flightTypeId = null,
         public ?int $studentId = null,

@@ -40,6 +40,7 @@ class ChangeFlightStatus
     private function assertAllowedTransition(FlightStatus $fromStatus, FlightStatus $toStatus): void
     {
         $allowed = match ($fromStatus) {
+            FlightStatus::PendingAssignment => [FlightStatus::Scheduled, FlightStatus::Cancelled],
             FlightStatus::Scheduled => [FlightStatus::Confirmed, FlightStatus::Cancelled],
             FlightStatus::Confirmed => [FlightStatus::InProgress, FlightStatus::Cancelled],
             FlightStatus::InProgress => [FlightStatus::Completed, FlightStatus::Cancelled],

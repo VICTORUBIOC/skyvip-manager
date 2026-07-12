@@ -4,6 +4,7 @@ namespace App\Enums\Flights;
 
 enum FlightStatus: string
 {
+    case PendingAssignment = 'pending_assignment';
     case Scheduled = 'scheduled';
     case Confirmed = 'confirmed';
     case InProgress = 'in_progress';

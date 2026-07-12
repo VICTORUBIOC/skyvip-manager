@@ -2,15 +2,16 @@
 
 ## Estado
 
-- Ultima tarea completada: NAV-001 - Hacer Filament la aplicacion canonica y redirigir Starter Kit
-- Tarea actual: QUOTE-LIFE-001 - Alinear estados de cotizacion y reglas de conversion
-- Siguiente tarea: QUOTE-UI-001 - Crear Wizard Filament de cotizacion y gestion inicial de vuelo
+- Ultima tarea completada: QUOTE-LIFE-001 - Alinear estados de cotizacion y reglas de conversion
+- Tarea actual: QUOTE-UI-001 - Crear Wizard Filament de cotizacion y gestion inicial de vuelo
+- Siguiente tarea: QUOTE-IDEMP-001 - Blindar conversion idempotente ante reintentos
 
 ## Plan actual
 
 1. REL-003 queda DEFERRED y no se ejecuta por instruccion del usuario.
 2. NAV-001 DONE: fuente de verdad, redirecciones y pruebas de entrada canonica actualizadas.
-3. QUOTE-LIFE-001 READY: alinear estados de cotizacion y reglas de conversion.
+3. QUOTE-LIFE-001 DONE: estados `draft`, `sent`, `dismissed`, `converted`; conversion implica aprobacion.
+4. QUOTE-UI-001 READY: redisenar listado, Wizard y gestion inicial.
 
 ## Pruebas ejecutadas
 
@@ -20,6 +21,13 @@
 - NAV-001: `./vendor/bin/pint --test` - passed.
 - NAV-001: `npm run build` - passed.
 - NAV-001: `php artisan migrate:status` - all migrations ran through `2026_07_11_222300_add_source_to_alerts_table`.
+- QUOTE-LIFE-001: `php artisan test tests/Unit/Enums/BaseEnumsTest.php tests/Feature/Quotes/QuoteActionsTest.php tests/Feature/Quotes/QuoteStatusActionsTest.php tests/Feature/Quotes/QuoteConversionTest.php tests/Feature/Filament/QuotesHubTest.php tests/Feature/Permissions/RoleAccessTest.php tests/Feature/Quality/RolePermissionMatrixTest.php tests/Feature/Quality/MainDemoFlowTest.php` - 26 passed, 302 assertions.
+- QUOTE-LIFE-001: `php artisan migrate --no-interaction` - migrated `2026_07_11_223000_align_quote_lifecycle_and_pending_assignment`.
+- QUOTE-LIFE-001: `php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction` - passed.
+- QUOTE-LIFE-001: `php artisan test` - 187 passed, 945 assertions.
+- QUOTE-LIFE-001: `./vendor/bin/pint --test` - passed.
+- QUOTE-LIFE-001: `npm run build` - passed.
+- QUOTE-LIFE-001: `php artisan migrate:status` - all migrations ran through `2026_07_11_223000_align_quote_lifecycle_and_pending_assignment`.
 - `php artisan test` - 29 passed, 64 assertions.
 - `./vendor/bin/pint --test` - passed.
 - `npm run build` - passed.
