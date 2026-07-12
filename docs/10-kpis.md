@@ -41,6 +41,8 @@ Los KPIs del MVP deben apoyar decisiones operacionales y de demo, no sustituir c
 - Alertas por severidad.
 - Contadores demo.
 
+`DASH-004` implementa estos indicadores desde `maintenance_events`, `alerts` y contadores actuales de aeronave. Los bloqueos siguen siendo demo y no desactivan aeronaves automaticamente.
+
 ## Restricción
 
 No presentar fórmulas definitivas de rentabilidad, impuestos o mantenimiento sin reglas confirmadas.

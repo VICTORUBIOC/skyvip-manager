@@ -320,8 +320,8 @@ No bloquear la demo; usar configuración claramente provisional y datos ficticio
 | DASH-001 | DONE | FIN-002, ALERT-001, UI-002 | Dashboard Operaciones |
 | DASH-002 | DONE | DASH-001 | Dashboard Gerencia |
 | DASH-003 | DONE | STUDENT-001 | Dashboard Piloto/Instructor |
-| DASH-004 | READY | MAINT-002 | Dashboard Mantenimiento |
-| DASH-005 | PENDING | DASH-004 | Responsive y visualización final |
+| DASH-004 | DONE | MAINT-002 | Dashboard Mantenimiento |
+| DASH-005 | READY | DASH-004 | Responsive y visualización final |
 
 Dashboard de Operaciones obligatorio para la demo.
 

@@ -2,18 +2,18 @@
 
 ## Estado
 
-- Ultima tarea completada: DASH-003 - Dashboard Piloto/Instructor
-- Tarea actual: DASH-004 - Dashboard Mantenimiento
-- Siguiente tarea: DASH-005 - Responsive y visualizacion final
+- Ultima tarea completada: DASH-004 - Dashboard Mantenimiento
+- Tarea actual: DASH-005 - Responsive y visualizacion final
+- Siguiente tarea: PWA-001 - Manifest e instalacion
 
 ## Plan actual
 
-1. Marcar DASH-004 en progreso.
-2. Implementar KPIs de Mantenimiento desde eventos, alertas y contadores.
-3. Mantener acceso por permiso `maintenance.view` y responsive.
-4. Cubrir eventos, bloqueos demo y alertas con pruebas.
+1. Marcar DASH-005 en progreso.
+2. Revisar consistencia responsive de dashboards y textos.
+3. Ajustar visualizacion final sin cambiar reglas de negocio.
+4. Cubrir smoke de dashboards por rol.
 5. Ejecutar pruebas, Pint y build.
-6. Marcar DASH-004 como DONE y promover DASH-005.
+6. Marcar DASH-005 como DONE y promover PWA-001.
 
 ## Pruebas ejecutadas
 
@@ -271,6 +271,11 @@
 - DASH-003: `php artisan test` - 174 passed, 676 assertions.
 - DASH-003: `./vendor/bin/pint --test` - passed.
 - DASH-003: `npm run build` - passed.
+- DASH-004: `php artisan test tests/Feature/Filament/MaintenanceDashboardTest.php` - 1 passed, 8 assertions.
+- DASH-004: `php artisan test tests/Feature/Filament/PanelNavigationTest.php tests/Feature/Permissions/RoleAccessTest.php` - 9 passed, 80 assertions.
+- DASH-004: `php artisan test` - 175 passed, 684 assertions.
+- DASH-004: `./vendor/bin/pint --test` - passed.
+- DASH-004: `npm run build` - passed.
 
 ## Commits
 
@@ -320,6 +325,7 @@
 - `feat(dashboard): add operations dashboard` - DASH-001.
 - `feat(dashboard): add management dashboard` - DASH-002.
 - `feat(dashboard): add crew dashboard` - DASH-003.
+- `feat(dashboard): add maintenance dashboard` - DASH-004.
 
 ## Bloqueos
 
