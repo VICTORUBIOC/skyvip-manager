@@ -3,6 +3,7 @@
 namespace App\Actions\Quotes;
 
 use App\Actions\Quotes\Concerns\WritesQuoteCharges;
+use App\Actions\Quotes\Concerns\ResolvesQuoteBillingProfile;
 use App\Enums\Quotes\QuoteStatus;
 use App\Models\Quote;
 use App\Models\User;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Gate;
 class CreateQuote
 {
     use WritesQuoteCharges;
+    use ResolvesQuoteBillingProfile;
 
     public function __construct(private readonly QuotePricingService $pricing) {}
 
@@ -21,12 +23,15 @@ class CreateQuote
     {
         Gate::forUser($actor)->authorize('create', Quote::class);
 
-        return DB::transaction(function () use ($data): Quote {
+        return DB::transaction(function () use ($actor, $data): Quote {
             $price = $this->pricing->calculate($data->pricingInput());
+            $billingProfile = $this->resolveBillingProfile($actor, $data->customerId, $data->billingProfileId);
 
             $quote = Quote::query()->create([
                 ...$price->quoteAttributes(),
                 'customer_id' => $data->customerId,
+                'billing_profile_id' => $billingProfile->id,
+                'billing_snapshot' => $billingProfile->snapshot(),
                 'student_id' => $data->studentId,
                 'flight_type_id' => $data->flightTypeId,
                 'status' => QuoteStatus::Draft,

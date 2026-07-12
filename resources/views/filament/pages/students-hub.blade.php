@@ -57,21 +57,20 @@
                 <form wire:submit="saveStudent" class="mt-4 rounded-lg border border-[var(--skyvip-border)] bg-[var(--skyvip-surface-muted)] p-4">
                     <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                         <label class="min-w-0">
-                            <span class="text-xs font-medium text-[var(--skyvip-text-muted)]">Nombre</span>
-                            <input wire:model="studentName" class="mt-1 w-full rounded-lg border border-[var(--skyvip-border)] bg-white px-3 py-2 text-sm" />
-                            @error('studentName') <span class="mt-1 block text-xs text-[var(--skyvip-danger)]">{{ $message }}</span> @enderror
+                            <span class="text-xs font-medium text-[var(--skyvip-text-muted)]">Cliente persona</span>
+                            <select wire:model="studentCustomerId" class="mt-1 w-full rounded-lg border border-[var(--skyvip-border)] bg-white px-3 py-2 text-sm">
+                                <option value="">Selecciona cliente</option>
+                                @foreach ($this->personCustomers() as $customer)
+                                    <option value="{{ $customer->id }}">{{ $customer->displayName() }} · {{ $customer->identification_number ?? 'sin identificacion' }}</option>
+                                @endforeach
+                            </select>
+                            @error('studentCustomerId') <span class="mt-1 block text-xs text-[var(--skyvip-danger)]">{{ $message }}</span> @enderror
                         </label>
 
-                        <label class="min-w-0">
-                            <span class="text-xs font-medium text-[var(--skyvip-text-muted)]">Email</span>
-                            <input type="email" wire:model="studentEmail" class="mt-1 w-full rounded-lg border border-[var(--skyvip-border)] bg-white px-3 py-2 text-sm" />
-                            @error('studentEmail') <span class="mt-1 block text-xs text-[var(--skyvip-danger)]">{{ $message }}</span> @enderror
-                        </label>
-
-                        <label class="min-w-0">
-                            <span class="text-xs font-medium text-[var(--skyvip-text-muted)]">Telefono</span>
-                            <input wire:model="studentPhone" class="mt-1 w-full rounded-lg border border-[var(--skyvip-border)] bg-white px-3 py-2 text-sm" />
-                            @error('studentPhone') <span class="mt-1 block text-xs text-[var(--skyvip-danger)]">{{ $message }}</span> @enderror
+                        <label class="min-w-0 md:col-span-2">
+                            <span class="text-xs font-medium text-[var(--skyvip-text-muted)]">Notas academicas</span>
+                            <textarea wire:model="studentNotes" rows="2" class="mt-1 w-full rounded-lg border border-[var(--skyvip-border)] bg-white px-3 py-2 text-sm"></textarea>
+                            @error('studentNotes') <span class="mt-1 block text-xs text-[var(--skyvip-danger)]">{{ $message }}</span> @enderror
                         </label>
 
                         <label class="flex items-center gap-2 pt-6 text-sm text-[var(--skyvip-text)]">
@@ -107,10 +106,10 @@
 
                         <article class="grid grid-cols-1 gap-3 bg-white px-4 py-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_8rem_9rem_10rem] md:items-center">
                             <div class="min-w-0">
-                                <div class="truncate text-sm font-semibold text-[var(--skyvip-text)]">{{ $student->name }}</div>
+                                <div class="truncate text-sm font-semibold text-[var(--skyvip-text)]">{{ $student->displayName() }}</div>
                                 <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--skyvip-text-muted)]">
-                                    <span>{{ $student->email ?? 'Sin email' }}</span>
-                                    <span>{{ $student->phone ?? 'Sin telefono' }}</span>
+                                    <span>{{ $student->customer?->email ?? 'Sin email' }}</span>
+                                    <span>{{ $student->customer?->phone ?? 'Sin telefono' }}</span>
                                     <span>{{ $student->is_active ? 'Activo' : 'Inactivo' }}</span>
                                 </div>
                             </div>
@@ -135,7 +134,7 @@
             <section class="rounded-lg border border-[var(--skyvip-border)] bg-[var(--skyvip-surface)] p-4 shadow-sm">
                 <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
                     <div class="min-w-0">
-                        <h2 class="text-lg font-semibold text-[var(--skyvip-text)]">{{ $selectedStudent->name }}</h2>
+                        <h2 class="text-lg font-semibold text-[var(--skyvip-text)]">{{ $selectedStudent->displayName() }}</h2>
                         <p class="mt-1 text-sm text-[var(--skyvip-text-muted)]">Detalle de inscripciones y horas acreditadas.</p>
 
                         <div class="mt-4 divide-y divide-[var(--skyvip-border)] overflow-hidden rounded-lg border border-[var(--skyvip-border)]">

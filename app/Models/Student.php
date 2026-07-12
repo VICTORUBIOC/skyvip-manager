@@ -23,6 +23,11 @@ class Student extends Model
         return $this->belongsTo(Customer::class);
     }
 
+    public function displayName(): string
+    {
+        return $this->customer?->displayName() ?: $this->name;
+    }
+
     public function enrollments()
     {
         return $this->hasMany(StudentEnrollment::class);

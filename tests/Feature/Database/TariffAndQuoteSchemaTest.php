@@ -68,6 +68,7 @@ test('tariff and quote tables exist with expected columns', function (string $ta
         [
             'id',
             'customer_id',
+            'billing_profile_id',
             'student_id',
             'tariff_version_id',
             'aircraft_id',
@@ -83,6 +84,7 @@ test('tariff and quote tables exist with expected columns', function (string $ta
             'total_amount',
             'currency',
             'pricing_snapshot',
+            'billing_snapshot',
             'approved_at',
             'converted_at',
             'expires_at',

@@ -6,7 +6,9 @@ use App\Actions\Students\CreateStudent;
 use App\Actions\Students\ManageStudentEnrollment;
 use App\Actions\Students\UpdateStudent;
 use App\Enums\Access\PermissionName;
+use App\Enums\Customers\CustomerType;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
+use App\Models\Customer;
 use App\Models\Student;
 use App\Models\StudentEnrollment;
 use App\Models\StudentProgram;
@@ -41,13 +43,11 @@ class StudentsHub extends Page
 
     public ?int $selectedStudentId = null;
 
-    public string $studentName = '';
-
-    public ?string $studentEmail = null;
-
-    public ?string $studentPhone = null;
+    public ?int $studentCustomerId = null;
 
     public bool $studentIsActive = true;
+
+    public ?string $studentNotes = null;
 
     public ?int $enrollmentProgramId = null;
 
@@ -87,18 +87,34 @@ class StudentsHub extends Page
     public function students(): Collection
     {
         return Student::query()
-            ->with(['enrollments.program'])
+            ->with(['customer', 'enrollments.program'])
             ->when($this->search !== '', function ($query): void {
                 $query->where(function ($nested): void {
                     $nested->where('name', 'like', '%'.$this->search.'%')
-                        ->orWhere('email', 'like', '%'.$this->search.'%')
-                        ->orWhere('phone', 'like', '%'.$this->search.'%');
+                        ->orWhereHas('customer', function ($customerQuery): void {
+                            $customerQuery->where('name', 'like', '%'.$this->search.'%')
+                                ->orWhere('email', 'like', '%'.$this->search.'%')
+                                ->orWhere('phone', 'like', '%'.$this->search.'%')
+                                ->orWhere('identification_number', 'like', '%'.$this->search.'%');
+                        });
                 });
             })
             ->when($this->statusFilter === 'active', fn ($query) => $query->where('is_active', true))
             ->when($this->statusFilter === 'inactive', fn ($query) => $query->where('is_active', false))
             ->orderBy('name')
             ->limit(25)
+            ->get();
+    }
+
+    /**
+     * @return Collection<int, Customer>
+     */
+    public function personCustomers(): Collection
+    {
+        return Customer::query()
+            ->where('customer_type', CustomerType::Person->value)
+            ->where('is_active', true)
+            ->orderBy('name')
             ->get();
     }
 
@@ -135,10 +151,9 @@ class StudentsHub extends Page
         $student = Student::query()->findOrFail($studentId);
 
         $this->editingStudentId = $student->id;
-        $this->studentName = $student->name;
-        $this->studentEmail = $student->email;
-        $this->studentPhone = $student->phone;
+        $this->studentCustomerId = $student->customer_id;
         $this->studentIsActive = $student->is_active;
+        $this->studentNotes = $student->notes;
         $this->showStudentForm = true;
         $this->selectedStudentId = $student->id;
     }
@@ -203,37 +218,33 @@ class StudentsHub extends Page
     }
 
     /**
-     * @return array{name: string, email?: string|null, phone?: string|null, is_active: bool}
+     * @return array{customer_id: int, is_active: bool, notes?: string|null}
      */
     private function validateStudentForm(): array
     {
         $data = $this->validate([
-            'studentName' => ['required', 'string', 'max:255'],
-            'studentEmail' => [
-                'nullable',
-                'email',
-                'max:255',
-                Rule::unique('students', 'email')->ignore($this->editingStudentId),
+            'studentCustomerId' => [
+                'required',
+                'integer',
+                Rule::exists('customers', 'id')->where('customer_type', CustomerType::Person->value),
             ],
-            'studentPhone' => ['nullable', 'string', 'max:255'],
             'studentIsActive' => ['boolean'],
+            'studentNotes' => ['nullable', 'string', 'max:1000'],
         ]);
 
         return [
-            'name' => $data['studentName'],
-            'email' => $data['studentEmail'],
-            'phone' => $data['studentPhone'],
+            'customer_id' => (int) $data['studentCustomerId'],
             'is_active' => (bool) $data['studentIsActive'],
+            'notes' => $data['studentNotes'],
         ];
     }
 
     private function resetStudentForm(): void
     {
         $this->editingStudentId = null;
-        $this->studentName = '';
-        $this->studentEmail = null;
-        $this->studentPhone = null;
+        $this->studentCustomerId = null;
         $this->studentIsActive = true;
+        $this->studentNotes = null;
         $this->showStudentForm = false;
     }
 

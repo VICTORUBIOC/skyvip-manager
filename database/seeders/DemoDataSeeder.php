@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\Alerts\AlertSeverity;
 use App\Enums\Alerts\AlertStatus;
+use App\Enums\Customers\CustomerType;
 use App\Enums\Finance\FinancialCategory;
 use App\Enums\Finance\FinancialEntrySource;
 use App\Enums\Flights\FlightStatus;
@@ -15,6 +16,7 @@ use App\Models\AircraftModel;
 use App\Models\AircraftRouteEstimate;
 use App\Models\Airport;
 use App\Models\Alert;
+use App\Models\BillingProfile;
 use App\Models\ChecklistTemplate;
 use App\Models\ChecklistTemplateItem;
 use App\Models\Customer;
@@ -80,20 +82,64 @@ class DemoDataSeeder extends Seeder
         $customer = Customer::query()->updateOrCreate(
             ['email' => 'cliente.demo@skyvip.test'],
             [
+                'customer_type' => CustomerType::Person,
+                'identification_type' => 'demo_id',
+                'identification_number' => 'DEMO-CUSTOMER-001',
+                'first_name' => 'Cliente',
+                'last_name' => 'Demo SKY VIP',
                 'name' => 'Cliente Demo SKY VIP',
                 'phone' => '0990000000',
+                'address' => 'Direccion ficticia cliente demo',
                 'document_reference' => 'DEMO-CUSTOMER-001',
                 'is_active' => true,
             ],
         );
 
+        $companyCustomer = Customer::query()->updateOrCreate(
+            ['email' => 'empresa.demo@skyvip.test'],
+            [
+                'customer_type' => CustomerType::Company,
+                'identification_type' => 'demo_ruc',
+                'identification_number' => 'DEMO-COMPANY-001',
+                'legal_name' => 'Empresa Demo SKY VIP S.A.',
+                'trade_name' => 'Empresa Demo SKY VIP',
+                'name' => 'Empresa Demo SKY VIP',
+                'phone' => '0990000002',
+                'address' => 'Direccion ficticia empresa demo',
+                'document_reference' => 'DEMO-COMPANY-001',
+                'is_active' => true,
+            ],
+        );
+
+        $payerCompany = Customer::query()->updateOrCreate(
+            ['email' => 'pagadora.demo@skyvip.test'],
+            [
+                'customer_type' => CustomerType::Company,
+                'identification_type' => 'demo_ruc',
+                'identification_number' => 'DEMO-PAYER-001',
+                'legal_name' => 'Empresa Pagadora Demo S.A.',
+                'trade_name' => 'Pagadora Demo',
+                'name' => 'Pagadora Demo',
+                'phone' => '0990000003',
+                'address' => 'Direccion ficticia pagadora demo',
+                'document_reference' => 'DEMO-PAYER-001',
+                'is_active' => true,
+            ],
+        );
+
+        $defaultBilling = $this->billingProfile($customer, 'Cliente Demo SKY VIP', 'DEMO-CUSTOMER-001', true);
+        $this->billingProfile($companyCustomer, 'Empresa Demo SKY VIP S.A.', 'DEMO-COMPANY-001', true);
+        $this->billingProfile($customer, 'Empresa Pagadora Demo S.A.', 'DEMO-PAYER-001', false, $payerCompany);
+
         $student = Student::query()->updateOrCreate(
-            ['email' => 'estudiante.demo@skyvip.test'],
+            ['customer_id' => $customer->id],
             [
                 'customer_id' => $customer->id,
-                'name' => 'Estudiante Demo',
-                'phone' => '0990000001',
+                'name' => $customer->displayName(),
+                'email' => $customer->email,
+                'phone' => $customer->phone,
                 'is_active' => true,
+                'notes' => 'Perfil academico ficticio vinculado al cliente persona.',
             ],
         );
 
@@ -182,6 +228,8 @@ class DemoDataSeeder extends Seeder
                     'demo' => true,
                     'rule' => 'Provisional demo snapshot; formulas pending.',
                 ],
+                'billing_profile_id' => $defaultBilling->id,
+                'billing_snapshot' => $defaultBilling->snapshot(),
                 'approved_at' => now(),
                 'converted_at' => now(),
                 'notes' => 'Cotizacion ficticia convertida para demo.',
@@ -297,6 +345,32 @@ class DemoDataSeeder extends Seeder
         );
 
         $flightTwo->update(['dispatch_notes' => 'Vuelo de entrenamiento ficticio para demo.']);
+    }
+
+    private function billingProfile(Customer $owner, string $name, string $identification, bool $default, ?Customer $source = null): BillingProfile
+    {
+        $source ??= $owner;
+
+        if ($default) {
+            BillingProfile::query()
+                ->where('customer_id', $owner->id)
+                ->update(['is_default' => false]);
+        }
+
+        return BillingProfile::query()->updateOrCreate(
+            ['customer_id' => $owner->id, 'identification_number' => $identification],
+            [
+                'profile_type' => $source->customer_type,
+                'identification_type' => $source->identification_type,
+                'billing_name' => $name,
+                'email' => $source->email,
+                'phone' => $source->phone,
+                'address' => $source->address,
+                'is_active' => true,
+                'is_default' => $default,
+                'notes' => 'Perfil de facturacion ficticio para demo.',
+            ],
+        );
     }
 
     private function aircraft(AircraftModel $model, string $registration): Aircraft

@@ -35,11 +35,16 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::AdministrativelyCloseFlights->value,
             PermissionName::ExecuteChecklists->value,
             PermissionName::RecordFuelMovements->value,
+            PermissionName::ViewCustomers->value,
+            PermissionName::CreateCustomers->value,
+            PermissionName::UpdateCustomers->value,
+            PermissionName::ManageBillingProfiles->value,
             PermissionName::ViewQuotes->value,
             PermissionName::CreateQuotes->value,
             PermissionName::UpdateQuotes->value,
             PermissionName::ChangeQuoteStatus->value,
             PermissionName::ConvertQuotes->value,
+            PermissionName::ManageChecklistTemplates->value,
             PermissionName::ViewAlerts->value,
             PermissionName::ViewUsers->value,
         ]);
@@ -54,11 +59,16 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::OperationallyCloseFlights->value,
             PermissionName::ExecuteChecklists->value,
             PermissionName::RecordFuelMovements->value,
+            PermissionName::ViewCustomers->value,
+            PermissionName::CreateCustomers->value,
+            PermissionName::UpdateCustomers->value,
+            PermissionName::ManageBillingProfiles->value,
             PermissionName::ViewQuotes->value,
             PermissionName::CreateQuotes->value,
             PermissionName::UpdateQuotes->value,
             PermissionName::ChangeQuoteStatus->value,
             PermissionName::ConvertQuotes->value,
+            PermissionName::ManageChecklistTemplates->value,
             PermissionName::ViewAlerts->value,
             PermissionName::ViewUsers->value,
         ]);
@@ -84,6 +94,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $this->syncRole(RoleName::Maintenance, [
             PermissionName::AccessAdminPanel->value,
             PermissionName::ViewMaintenance->value,
+            PermissionName::ManageChecklistTemplates->value,
             PermissionName::ViewAlerts->value,
         ]);
 

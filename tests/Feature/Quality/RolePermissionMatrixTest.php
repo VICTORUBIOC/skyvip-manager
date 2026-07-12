@@ -9,6 +9,7 @@ use App\Enums\Flights\FlightStatus;
 use App\Enums\Quotes\QuoteStatus;
 use App\Filament\Pages\AlertsHub;
 use App\Filament\Pages\CrewDashboard;
+use App\Filament\Pages\CustomersHub;
 use App\Filament\Pages\FlightBoard;
 use App\Filament\Pages\MaintenanceHub;
 use App\Filament\Pages\ManagementDashboard;
@@ -92,6 +93,7 @@ function roleQaPages(): array
         ManagementDashboard::class,
         CrewDashboard::class,
         FlightBoard::class,
+        CustomersHub::class,
         QuotesHub::class,
         NewQuote::class,
         StudentsHub::class,
@@ -111,6 +113,7 @@ function roleQaExpectedPageAccess(): array
             OperationsDashboard::class,
             ManagementDashboard::class,
             FlightBoard::class,
+            CustomersHub::class,
             QuotesHub::class,
             NewQuote::class,
             AlertsHub::class,
@@ -118,6 +121,7 @@ function roleQaExpectedPageAccess(): array
         RoleName::Operations->value => [
             OperationsDashboard::class,
             FlightBoard::class,
+            CustomersHub::class,
             QuotesHub::class,
             NewQuote::class,
             AlertsHub::class,

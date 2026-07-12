@@ -17,12 +17,17 @@ enum PermissionName: string
     case AdministrativelyCloseFlights = 'flights.administrative-close';
     case ExecuteChecklists = 'checklists.execute';
     case RecordFuelMovements = 'fuel.record-movements';
+    case ViewCustomers = 'customers.view';
+    case CreateCustomers = 'customers.create';
+    case UpdateCustomers = 'customers.update';
+    case ManageBillingProfiles = 'billing-profiles.manage';
     case ViewQuotes = 'quotes.view';
     case CreateQuotes = 'quotes.create';
     case UpdateQuotes = 'quotes.update';
     case ChangeQuoteStatus = 'quotes.change-status';
     case ConvertQuotes = 'quotes.convert';
     case ViewStudents = 'students.view';
+    case ManageChecklistTemplates = 'checklist-templates.manage';
     case ViewMaintenance = 'maintenance.view';
     case ViewAlerts = 'alerts.view';
     case ViewUsers = 'users.view';

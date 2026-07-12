@@ -22,6 +22,7 @@ class Quote extends Model
             'surcharge_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
             'pricing_snapshot' => 'array',
+            'billing_snapshot' => 'array',
             'approved_at' => 'datetime',
             'converted_at' => 'datetime',
             'expires_at' => 'datetime',
@@ -36,6 +37,11 @@ class Quote extends Model
     public function student()
     {
         return $this->belongsTo(Student::class);
+    }
+
+    public function billingProfile()
+    {
+        return $this->belongsTo(BillingProfile::class);
     }
 
     public function tariffVersion()

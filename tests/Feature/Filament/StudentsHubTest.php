@@ -2,6 +2,7 @@
 
 use App\Enums\Access\RoleName;
 use App\Filament\Pages\StudentsHub;
+use App\Models\Customer;
 use App\Models\Student;
 use App\Models\StudentEnrollment;
 use App\Models\StudentProgram;
@@ -15,7 +16,9 @@ test('students hub renders searchable list and creates students', function () {
     $user = User::factory()->create();
     $user->assignRole(RoleName::Administrator->value);
 
-    Student::factory()->create(['name' => 'Alumno Existente Demo']);
+    $existingCustomer = Customer::factory()->create(['first_name' => 'Alumno', 'last_name' => 'Existente Demo', 'name' => 'Alumno Existente Demo']);
+    Student::factory()->create(['customer_id' => $existingCustomer->id, 'name' => 'Alumno Existente Demo']);
+    $newCustomer = Customer::factory()->create(['first_name' => 'Nuevo', 'last_name' => 'Alumno Demo', 'name' => 'Nuevo Alumno Demo']);
 
     $this->actingAs($user)
         ->get(StudentsHub::getUrl(panel: 'admin', isAbsolute: false))
@@ -26,14 +29,12 @@ test('students hub renders searchable list and creates students', function () {
     Livewire::actingAs($user)
         ->test(StudentsHub::class)
         ->call('openCreateForm')
-        ->set('studentName', 'Nuevo Alumno Demo')
-        ->set('studentEmail', 'nuevo.alumno@skyvip.test')
-        ->set('studentPhone', '099111222')
+        ->set('studentCustomerId', $newCustomer->id)
         ->call('saveStudent')
         ->assertSet('showStudentForm', false)
         ->assertSee('Nuevo Alumno Demo');
 
-    expect(Student::where('email', 'nuevo.alumno@skyvip.test')->exists())->toBeTrue();
+    expect(Student::where('customer_id', $newCustomer->id)->exists())->toBeTrue();
 });
 
 test('students hub manages enrollment after selecting a student', function () {

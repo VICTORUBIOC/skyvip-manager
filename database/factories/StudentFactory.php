@@ -21,8 +21,8 @@ class StudentFactory extends Factory
         return [
             'customer_id' => Customer::factory(),
             'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'phone' => fake()->phoneNumber(),
+            'email' => null,
+            'phone' => null,
             'is_active' => true,
         ];
     }

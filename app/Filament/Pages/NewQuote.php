@@ -5,10 +5,14 @@ namespace App\Filament\Pages;
 use App\Actions\Quotes\ChangeQuoteStatus;
 use App\Actions\Quotes\CreateQuote;
 use App\Actions\Quotes\UpdateQuote;
+use App\Actions\Customers\CreateCustomer as CreateCustomerAction;
+use App\Actions\Customers\SaveBillingProfile;
 use App\Enums\Access\PermissionName;
+use App\Enums\Customers\CustomerType;
 use App\Enums\Quotes\QuoteStatus;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\Aircraft;
+use App\Models\BillingProfile;
 use App\Models\Customer;
 use App\Models\FlightType;
 use App\Models\Quote;
@@ -48,6 +52,32 @@ class NewQuote extends Page
     public ?int $quoteId = null;
 
     public ?int $customerId = null;
+
+    public bool $billToSameCustomer = true;
+
+    public ?int $billingProfileId = null;
+
+    public bool $showQuickCustomerForm = false;
+
+    public string $quickCustomerType = 'person';
+
+    public ?string $quickIdentificationType = null;
+
+    public ?string $quickIdentificationNumber = null;
+
+    public ?string $quickFirstName = null;
+
+    public ?string $quickLastName = null;
+
+    public ?string $quickLegalName = null;
+
+    public ?string $quickTradeName = null;
+
+    public ?string $quickEmail = null;
+
+    public ?string $quickPhone = null;
+
+    public ?string $quickAddress = null;
 
     public ?int $flightTypeId = null;
 
@@ -184,6 +214,15 @@ class NewQuote extends Page
         return Customer::query()->find($this->customerId);
     }
 
+    public function selectedBillingProfile(): ?BillingProfile
+    {
+        if ($this->billingProfileId === null) {
+            return null;
+        }
+
+        return BillingProfile::query()->find($this->billingProfileId);
+    }
+
     public function selectedFlightType(): ?FlightType
     {
         if ($this->flightTypeId === null) {
@@ -211,6 +250,46 @@ class NewQuote extends Page
     public function customers(): Collection
     {
         return Customer::query()->where('is_active', true)->orderBy('name')->get();
+    }
+
+    /**
+     * @return Collection<int, BillingProfile>
+     */
+    public function billingProfileOptions(): Collection
+    {
+        if ($this->customerId === null) {
+            return collect();
+        }
+
+        return BillingProfile::query()
+            ->where('customer_id', $this->customerId)
+            ->where('is_active', true)
+            ->orderByDesc('is_default')
+            ->orderBy('billing_name')
+            ->get();
+    }
+
+    public function updatedCustomerId(): void
+    {
+        $this->billingProfileId = null;
+        $this->billToSameCustomer = true;
+    }
+
+    public function createQuickCustomer(CreateCustomerAction $createCustomer, SaveBillingProfile $saveBillingProfile): void
+    {
+        $data = $this->validateQuickCustomerForm();
+        $customer = $createCustomer->handle($this->actor(), $data);
+        $saveBillingProfile->sameAsCustomer($this->actor(), $customer);
+
+        $this->customerId = $customer->id;
+        $this->billToSameCustomer = true;
+        $this->billingProfileId = null;
+        $this->resetQuickCustomerForm();
+
+        Notification::make()
+            ->title('Cliente creado y seleccionado.')
+            ->success()
+            ->send();
     }
 
     /**
@@ -322,6 +401,7 @@ class NewQuote extends Page
             customerId: (int) $this->customerId,
             aircraftId: (int) $this->aircraftId,
             routeId: (int) $this->routeId,
+            billingProfileId: $this->billToSameCustomer ? null : $this->billingProfileId,
             studentId: $this->studentId,
             flightTypeId: $this->flightTypeId,
             flightMinutes: $this->flightMinutes,
@@ -358,6 +438,8 @@ class NewQuote extends Page
     {
         $rules = [
             'customerId' => ['required', 'integer', 'exists:customers,id'],
+            'billToSameCustomer' => ['boolean'],
+            'billingProfileId' => [$this->billToSameCustomer ? 'nullable' : 'required', 'nullable', 'integer', 'exists:billing_profiles,id'],
             'flightTypeId' => ['required', 'integer', 'exists:flight_types,id'],
             'passengerCount' => ['required', 'integer', 'min:0', 'max:20'],
             'notes' => ['nullable', 'string', 'max:1000'],
@@ -403,5 +485,59 @@ class NewQuote extends Page
         abort_unless($user instanceof User, 403);
 
         return $user;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateQuickCustomerForm(): array
+    {
+        $rules = [
+            'quickCustomerType' => ['required', 'string', 'in:person,company'],
+            'quickIdentificationType' => ['nullable', 'string', 'max:32'],
+            'quickIdentificationNumber' => ['nullable', 'string', 'max:64'],
+            'quickEmail' => ['nullable', 'email', 'max:255'],
+            'quickPhone' => ['nullable', 'string', 'max:255'],
+            'quickAddress' => ['nullable', 'string', 'max:1000'],
+        ];
+
+        if ($this->quickCustomerType === CustomerType::Company->value) {
+            $rules['quickLegalName'] = ['required', 'string', 'max:255'];
+            $rules['quickTradeName'] = ['nullable', 'string', 'max:255'];
+        } else {
+            $rules['quickFirstName'] = ['required', 'string', 'max:255'];
+            $rules['quickLastName'] = ['required', 'string', 'max:255'];
+        }
+
+        $data = $this->validate($rules);
+
+        return [
+            'customer_type' => $data['quickCustomerType'],
+            'identification_type' => $data['quickIdentificationType'],
+            'identification_number' => $data['quickIdentificationNumber'],
+            'first_name' => $data['quickFirstName'] ?? null,
+            'last_name' => $data['quickLastName'] ?? null,
+            'legal_name' => $data['quickLegalName'] ?? null,
+            'trade_name' => $data['quickTradeName'] ?? null,
+            'email' => $data['quickEmail'],
+            'phone' => $data['quickPhone'],
+            'address' => $data['quickAddress'],
+            'is_active' => true,
+        ];
+    }
+
+    private function resetQuickCustomerForm(): void
+    {
+        $this->showQuickCustomerForm = false;
+        $this->quickCustomerType = CustomerType::Person->value;
+        $this->quickIdentificationType = null;
+        $this->quickIdentificationNumber = null;
+        $this->quickFirstName = null;
+        $this->quickLastName = null;
+        $this->quickLegalName = null;
+        $this->quickTradeName = null;
+        $this->quickEmail = null;
+        $this->quickPhone = null;
+        $this->quickAddress = null;
     }
 }
