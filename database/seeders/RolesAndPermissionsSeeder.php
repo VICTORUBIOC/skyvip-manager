@@ -88,16 +88,12 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::ViewAlerts->value,
         ]);
 
-        $demoUser = User::query()->updateOrCreate(
-            ['email' => 'victor.rubio@skyvip.test'],
-            [
-                'name' => 'Victor Rubio',
-                'password' => Hash::make('password'),
-                'email_verified_at' => now(),
-            ],
-        );
-
-        $demoUser->syncRoles([RoleName::Administrator->value]);
+        $this->syncDemoUser('Victor Rubio', 'victor.rubio@skyvip.test', RoleName::Administrator);
+        $this->syncDemoUser('Gerencia Demo', 'gerencia.demo@skyvip.test', RoleName::Management);
+        $this->syncDemoUser('Operaciones Demo', 'operaciones.demo@skyvip.test', RoleName::Operations);
+        $this->syncDemoUser('Piloto Demo', 'piloto.demo@skyvip.test', RoleName::Pilot);
+        $this->syncDemoUser('Instructor Demo', 'instructor.demo@skyvip.test', RoleName::Instructor);
+        $this->syncDemoUser('Mantenimiento Demo', 'mantenimiento.demo@skyvip.test', RoleName::Maintenance);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
@@ -109,5 +105,19 @@ class RolesAndPermissionsSeeder extends Seeder
     {
         Role::findOrCreate($roleName->value)
             ->syncPermissions($permissions);
+    }
+
+    private function syncDemoUser(string $name, string $email, RoleName $roleName): void
+    {
+        $user = User::query()->updateOrCreate(
+            ['email' => $email],
+            [
+                'name' => $name,
+                'password' => Hash::make('password'),
+                'email_verified_at' => now(),
+            ],
+        );
+
+        $user->syncRoles([$roleName->value]);
     }
 }

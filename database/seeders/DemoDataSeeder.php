@@ -4,7 +4,10 @@ namespace Database\Seeders;
 
 use App\Enums\Alerts\AlertSeverity;
 use App\Enums\Alerts\AlertStatus;
+use App\Enums\Finance\FinancialCategory;
+use App\Enums\Finance\FinancialEntrySource;
 use App\Enums\Flights\FlightStatus;
+use App\Enums\Fuel\FuelMovementType;
 use App\Enums\Quotes\QuoteStatus;
 use App\Models\Aircraft;
 use App\Models\AircraftHourlyRate;
@@ -18,8 +21,10 @@ use App\Models\Customer;
 use App\Models\Flight;
 use App\Models\FlightChecklist;
 use App\Models\FlightChecklistItem;
+use App\Models\FlightFinancialEntry;
 use App\Models\FlightType;
 use App\Models\FuelLocation;
+use App\Models\FuelMovement;
 use App\Models\MaintenanceRule;
 use App\Models\Pilot;
 use App\Models\Quote;
@@ -37,8 +42,11 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
-        $victor = User::query()
-            ->where('email', 'victor.rubio@skyvip.test')
+        $pilotUser = User::query()
+            ->where('email', 'piloto.demo@skyvip.test')
+            ->firstOrFail();
+        $instructorUser = User::query()
+            ->where('email', 'instructor.demo@skyvip.test')
             ->firstOrFail();
 
         $model = AircraftModel::query()->updateOrCreate(
@@ -50,20 +58,21 @@ class DemoDataSeeder extends Seeder
         $hcCov = $this->aircraft($model, 'HC-COV');
 
         $pilot = Pilot::query()->updateOrCreate(
-            ['email' => 'victor.rubio@skyvip.test'],
+            ['license_number' => 'DEMO-PILOT-001'],
             [
-                'user_id' => $victor->id,
-                'name' => 'Victor Rubio',
-                'license_number' => 'DEMO-PILOT-001',
+                'email' => 'piloto.demo@skyvip.test',
+                'user_id' => $pilotUser->id,
+                'name' => 'Piloto Demo',
                 'is_active' => true,
             ],
         );
 
         $instructor = Pilot::query()->updateOrCreate(
-            ['email' => 'ana.torres@skyvip.test'],
+            ['license_number' => 'DEMO-INST-001'],
             [
+                'email' => 'instructor.demo@skyvip.test',
+                'user_id' => $instructorUser->id,
                 'name' => 'Ana Torres Demo',
-                'license_number' => 'DEMO-INST-001',
                 'is_active' => true,
             ],
         );
@@ -241,10 +250,17 @@ class DemoDataSeeder extends Seeder
             ],
         );
 
-        FuelLocation::query()->updateOrCreate(
+        $fuelLocation = FuelLocation::query()->updateOrCreate(
             ['name' => 'Tanque demo SKY VIP'],
             ['airport_id' => $origin->id, 'is_active' => true, 'notes' => 'Ubicacion ficticia de combustible.'],
         );
+
+        $this->fuelMovement($fuelLocation, null, null, FuelMovementType::Receipt, '120.00', 'demo_receipt:initial', 'Recepcion ficticia inicial para demo.');
+        $this->fuelMovement($fuelLocation, $hcCai, $flightOne, FuelMovementType::Issue, '18.25', 'flight_consumption', 'Consumo ficticio asociado a vuelo demo.');
+        $this->financialEntry($flightOne, FinancialCategory::Revenue, FinancialEntrySource::RevenueSnapshot, 'Ingreso demo desde cotizacion', '245.00');
+        $this->financialEntry($flightOne, FinancialCategory::DirectCost, FinancialEntrySource::FuelConsumption, 'Costo directo demo combustible', '109.50');
+        $this->financialEntry($flightOne, FinancialCategory::DirectCost, FinancialEntrySource::MaintenanceReserve, 'Reserva directa demo mantenimiento', '43.33');
+        $this->financialEntry($flightOne, FinancialCategory::DirectMargin, FinancialEntrySource::DirectMargin, 'Margen directo demo provisional', '92.17');
 
         foreach ([$hcCai, $hcCov] as $aircraft) {
             MaintenanceRule::query()->updateOrCreate(
@@ -349,6 +365,61 @@ class DemoDataSeeder extends Seeder
                 'scheduled_arrival_at' => $arrival->utc(),
                 'passenger_count' => $student === null ? 2 : 1,
                 'dispatch_notes' => 'Vuelo ficticio para demo interna.',
+            ],
+        );
+    }
+
+    private function fuelMovement(
+        FuelLocation $location,
+        ?Aircraft $aircraft,
+        ?Flight $flight,
+        FuelMovementType $type,
+        string $quantity,
+        string $source,
+        string $notes,
+    ): void {
+        $identity = $flight instanceof Flight
+            ? ['flight_id' => $flight->id, 'source' => $source]
+            : ['source' => $source];
+
+        FuelMovement::query()->updateOrCreate(
+            $identity,
+            [
+                'fuel_location_id' => $location->id,
+                'aircraft_id' => $aircraft?->id,
+                'flight_id' => $flight?->id,
+                'type' => $type,
+                'quantity' => $quantity,
+                'unit_cost' => '6.0000',
+                'currency' => 'USD',
+                'occurred_at' => now(),
+                'notes' => $notes,
+            ],
+        );
+    }
+
+    private function financialEntry(
+        Flight $flight,
+        FinancialCategory $category,
+        FinancialEntrySource $source,
+        string $description,
+        string $amount,
+    ): void {
+        FlightFinancialEntry::query()->updateOrCreate(
+            [
+                'flight_id' => $flight->id,
+                'category' => $category->value,
+                'source' => $source->value,
+            ],
+            [
+                'description' => $description,
+                'amount' => $amount,
+                'currency' => 'USD',
+                'snapshot' => [
+                    'provisional' => true,
+                    'demo_seeded' => true,
+                    'note' => 'Dato financiero ficticio para demo; no representa rentabilidad final.',
+                ],
             ],
         );
     }

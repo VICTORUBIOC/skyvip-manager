@@ -144,13 +144,16 @@ Los campos de mantenimiento y finanzas permiten datos demo/provisionales. Esta t
 `DATA-007` agrega modelos, relaciones, factories principales y seeders ficticios. El seeder demo incluye:
 
 - usuario demo Victor Rubio con roles/permisos iniciales;
+- usuarios ficticios por rol para demostracion;
 - aeronaves `HC-CAI` y `HC-COV`;
 - pilotos/instructores ficticios;
 - cliente, estudiante y programa demo;
 - aeropuertos y rutas ficticias;
 - tarifario provisional con snapshot demo;
 - regla de mantenimiento demo sin frecuencia real;
-- vuelos próximos y alertas ficticias.
+- vuelos proximos, combustible, finanzas demo y alertas ficticias.
+
+`DEMO-001` agrega el comando seguro `php artisan skyvip:demo:restore --force` para restaurar datos ficticios mediante seeders idempotentes. El comando no trunca tablas, no borra registros existentes y no recrea la base local.
 
 ## Seguridad
 
