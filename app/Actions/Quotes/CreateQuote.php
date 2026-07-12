@@ -27,6 +27,7 @@ class CreateQuote
             $quote = Quote::query()->create([
                 ...$price->quoteAttributes(),
                 'customer_id' => $data->customerId,
+                'student_id' => $data->studentId,
                 'flight_type_id' => $data->flightTypeId,
                 'status' => QuoteStatus::Draft,
                 'expires_at' => $data->expiresAt,

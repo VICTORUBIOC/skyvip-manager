@@ -66,7 +66,7 @@ Las relaciones iniciales usan borrado restringido para preservar trazabilidad. E
 - `quote_charges`
 - `quote_status_history`
 
-Las cotizaciones guardan campos separados para base, descuento, IVA/impuesto, recargos, total y `pricing_snapshot`. Esta tarea no define formulas tributarias, financieras ni de rentabilidad.
+Las cotizaciones guardan estudiante opcional cuando aplica, campos separados para base, descuento, IVA/impuesto, recargos, total y `pricing_snapshot`. Esta tarea no define formulas tributarias, financieras ni de rentabilidad.
 Los estados versionados para la demo son `draft`, `sent`, `dismissed` y `converted`; no existe `approved` como estado. El campo `approved_at` se conserva para trazabilidad historica y se llena al convertir, porque la conversion implica aprobacion.
 
 `QUOTE-001` usa esos campos desde un resultado de pricing tipado. El snapshot guarda tarifa, tiempo, forma de pago, descuento, IVA, recargos y una marca provisional. Las formas de pago, fuente de minutos facturables e IVA inicial se configuran en `config/skyvip.php`.

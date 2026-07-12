@@ -26,6 +26,7 @@ class UpdateQuote
             $quote->update([
                 ...$price->quoteAttributes(),
                 'customer_id' => $data->customerId,
+                'student_id' => $data->studentId,
                 'flight_type_id' => $data->flightTypeId,
                 'expires_at' => $data->expiresAt,
                 'notes' => $data->notes,

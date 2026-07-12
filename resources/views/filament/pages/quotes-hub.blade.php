@@ -1,179 +1,111 @@
 <x-filament-panels::page>
     <div class="space-y-6">
-        <section class="grid gap-3 sm:grid-cols-3">
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div>
+                <h2 class="text-lg font-semibold text-slate-100">Cotizaciones</h2>
+                <p class="text-sm text-slate-400">Listado comercial con acciones por estado.</p>
+            </div>
+            @if ($this->canCreateQuote())
+                <a href="{{ $this->newQuoteUrl() }}" class="inline-flex min-h-10 items-center justify-center rounded-md bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950">
+                    Nueva cotizacion
+                </a>
+            @endif
+        </div>
+
+        <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($this->summaryItems() as $item)
                 <div class="min-w-0 rounded-lg border border-slate-700/70 bg-slate-900/70 p-4">
                     <div class="text-xs uppercase tracking-normal text-slate-400">{{ $item['label'] }}</div>
-                    <div class="wrap-anywhere mt-2 text-2xl font-semibold text-slate-50">{{ $item['value'] }}</div>
+                    <div class="wrap-anywhere mt-2 text-2xl font-semibold tabular-nums text-slate-50">{{ $item['value'] }}</div>
                 </div>
             @endforeach
         </section>
 
-        @if ($this->canCreateQuote())
-            <section class="rounded-lg border border-cyan-500/25 bg-slate-950/70 p-4">
-                <form wire:submit="createQuote" class="grid gap-4 lg:grid-cols-4">
-                    <label class="space-y-1 text-sm">
-                        <span class="text-slate-300">Cliente</span>
-                        <select wire:model="customerId" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
-                            <option value="">Seleccionar</option>
-                            @foreach ($this->customers() as $customer)
-                                <option value="{{ $customer->id }}">{{ $customer->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('customerId') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
-                    </label>
-
-                    <label class="space-y-1 text-sm">
-                        <span class="text-slate-300">Aeronave</span>
-                        <select wire:model="aircraftId" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
-                            <option value="">Seleccionar</option>
-                            @foreach ($this->aircraftOptions() as $aircraft)
-                                <option value="{{ $aircraft->id }}">{{ $aircraft->registration }}</option>
-                            @endforeach
-                        </select>
-                        @error('aircraftId') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
-                    </label>
-
-                    <label class="space-y-1 text-sm">
-                        <span class="text-slate-300">Ruta</span>
-                        <select wire:model="routeId" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
-                            <option value="">Seleccionar</option>
-                            @foreach ($this->routeOptions() as $route)
-                                <option value="{{ $route->id }}">{{ $route->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('routeId') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
-                    </label>
-
-                    <label class="space-y-1 text-sm">
-                        <span class="text-slate-300">Tipo</span>
-                        <select wire:model="flightTypeId" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
-                            <option value="">Seleccionar</option>
-                            @foreach ($this->flightTypeOptions() as $flightType)
-                                <option value="{{ $flightType->id }}">{{ $flightType->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('flightTypeId') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
-                    </label>
-
-                    <label class="space-y-1 text-sm">
-                        <span class="text-slate-300">Pago</span>
-                        <select wire:model="paymentMethod" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
-                            <option value="transfer">Transferencia</option>
-                            <option value="cash">Efectivo</option>
-                            <option value="card">Tarjeta</option>
-                        </select>
-                    </label>
-
-                    <label class="space-y-1 text-sm">
-                        <span class="text-slate-300">Descuento USD</span>
-                        <input wire:model="discountAmount" inputmode="decimal" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
-                        @error('discountAmount') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
-                    </label>
-
-                    <label class="space-y-1 text-sm">
-                        <span class="text-slate-300">IVA % provisional</span>
-                        <input wire:model="taxPercentage" inputmode="decimal" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
-                        @error('taxPercentage') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
-                    </label>
-
-                    <label class="space-y-1 text-sm">
-                        <span class="text-slate-300">Salida conversion</span>
-                        <input wire:model="scheduledDepartureAt" type="datetime-local" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
-                        @error('scheduledDepartureAt') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
-                    </label>
-
-                    <label class="space-y-1 text-sm">
-                        <span class="text-slate-300">Llegada conversion</span>
-                        <input wire:model="scheduledArrivalAt" type="datetime-local" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
-                        @error('scheduledArrivalAt') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
-                    </label>
-
-                    <label class="space-y-1 text-sm">
-                        <span class="text-slate-300">Estudiante</span>
-                        <select wire:model="studentId" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
-                            <option value="">No aplica</option>
-                            @foreach ($this->studentOptions() as $student)
-                                <option value="{{ $student->id }}">{{ $student->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('studentId') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
-                    </label>
-
-                    <label class="space-y-1 text-sm">
-                        <span class="text-slate-300">Piloto</span>
-                        <select wire:model="pilotId" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
-                            <option value="">Pendiente</option>
-                            @foreach ($this->pilotOptions() as $pilot)
-                                <option value="{{ $pilot->id }}">{{ $pilot->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('pilotId') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
-                    </label>
-
-                    <label class="space-y-1 text-sm">
-                        <span class="text-slate-300">Instructor</span>
-                        <select wire:model="instructorId" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
-                            <option value="">No aplica</option>
-                            @foreach ($this->pilotOptions() as $pilot)
-                                <option value="{{ $pilot->id }}">{{ $pilot->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('instructorId') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
-                    </label>
-
-                    <label class="space-y-1 text-sm">
-                        <span class="text-slate-300">Pasajeros</span>
-                        <input wire:model="passengerCount" type="number" min="0" max="20" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
-                        @error('passengerCount') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
-                    </label>
-
-                    <label class="space-y-1 text-sm lg:col-span-3">
-                        <span class="text-slate-300">Notas</span>
-                        <input wire:model="notes" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
-                    </label>
-
-                    <div class="flex items-end">
-                        <button type="submit" class="w-full rounded-md bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950">
-                            Crear cotizacion
-                        </button>
-                    </div>
-                </form>
-            </section>
-        @endif
+        <section class="rounded-lg border border-slate-700/70 bg-slate-950/70 p-4">
+            <div class="grid gap-3 md:grid-cols-5">
+                <label class="space-y-1 text-sm md:col-span-2">
+                    <span class="text-slate-300">Buscador</span>
+                    <input wire:model.live.debounce.300ms="search" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" placeholder="Codigo, cliente o ruta" />
+                </label>
+                <label class="space-y-1 text-sm">
+                    <span class="text-slate-300">Estado</span>
+                    <select wire:model.live="statusFilter" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
+                        <option value="">Todos</option>
+                        @foreach ($this->statusOptions() as $value => $label)
+                            <option value="{{ $value }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="space-y-1 text-sm">
+                    <span class="text-slate-300">Cliente</span>
+                    <select wire:model.live="customerFilter" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
+                        <option value="">Todos</option>
+                        @foreach ($this->customers() as $customer)
+                            <option value="{{ $customer->id }}">{{ $customer->name }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="space-y-1 text-sm">
+                    <span class="text-slate-300">Fecha</span>
+                    <input wire:model.live="createdDateFilter" type="date" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                </label>
+                <label class="space-y-1 text-sm md:col-span-2">
+                    <span class="text-slate-300">Aeronave</span>
+                    <select wire:model.live="aircraftFilter" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
+                        <option value="">Todas</option>
+                        @foreach ($this->aircraftOptions() as $aircraft)
+                            <option value="{{ $aircraft->id }}">{{ $aircraft->registration }}</option>
+                        @endforeach
+                    </select>
+                </label>
+            </div>
+        </section>
 
         <section class="overflow-hidden rounded-lg border border-slate-700/70">
-            <div class="hidden grid-cols-6 gap-3 bg-slate-900 px-4 py-3 text-xs font-semibold uppercase tracking-normal text-slate-400 md:grid">
+            <div class="hidden grid-cols-[0.7fr_1fr_1.2fr_1fr_1fr_1fr_0.8fr_0.8fr_1.5fr] gap-3 bg-slate-900 px-4 py-3 text-xs font-semibold uppercase tracking-normal text-slate-400 lg:grid">
+                <div>Codigo</div>
+                <div>Fecha</div>
                 <div>Cliente</div>
-                <div>Aeronave</div>
+                <div>Tipo</div>
                 <div>Ruta</div>
-                <div>Estado</div>
+                <div>Aeronave</div>
                 <div>Total</div>
+                <div>Estado</div>
                 <div>Acciones</div>
             </div>
 
             <div class="divide-y divide-slate-800 bg-slate-950/70">
                 @forelse ($this->quotes() as $quote)
-                    <div class="grid grid-cols-1 gap-3 px-4 py-4 text-sm text-slate-100 md:grid-cols-6 md:items-center">
+                    <div class="grid grid-cols-1 gap-3 px-4 py-4 text-sm text-slate-100 lg:grid-cols-[0.7fr_1fr_1.2fr_1fr_1fr_1fr_0.8fr_0.8fr_1.5fr] lg:items-center">
+                        <div class="min-w-0 font-semibold">#{{ $quote->id }}</div>
+                        <div class="min-w-0">{{ $quote->created_at->timezone('America/Guayaquil')->format('Y-m-d') }}</div>
                         <div class="min-w-0 truncate">{{ $quote->customer?->name }}</div>
+                        <div class="min-w-0 truncate">{{ $quote->flightType?->name ?? 'Sin tipo' }}</div>
+                        <div class="min-w-0 truncate">{{ $this->routeLabel($quote->route) }}</div>
                         <div class="min-w-0 truncate">{{ $quote->aircraft?->registration ?? 'Sin aeronave' }}</div>
-                        <div class="min-w-0 truncate">{{ $quote->route?->name ?? 'Sin ruta' }}</div>
+                        <div class="tabular-nums">{{ $quote->currency }} {{ $quote->total_amount }}</div>
                         <div>
-                            <span class="rounded-md border border-cyan-400/30 px-2 py-1 text-xs text-cyan-200">{{ $quote->status->value }}</span>
+                            <span class="rounded-md border border-cyan-400/30 px-2 py-1 text-xs text-cyan-200">{{ $this->statusOptions()[$quote->status->value] ?? $quote->status->value }}</span>
                         </div>
-                        <div>{{ $quote->currency }} {{ $quote->total_amount }}</div>
                         <div class="flex flex-wrap gap-2">
-                            @if ($this->canSendQuote($quote))
-                                <button wire:click="sendQuote({{ $quote->id }})" class="rounded-md border border-slate-600 px-2 py-1 text-xs text-slate-200">Enviar</button>
-                            @endif
-                            @if ($this->canDismissQuote($quote))
-                                <button wire:click="dismissQuote({{ $quote->id }})" class="rounded-md border border-rose-500/60 px-2 py-1 text-xs text-rose-200">Desestimar</button>
+                            <a href="{{ $this->quoteDetailUrl($quote) }}" class="rounded-md border border-slate-600 px-2 py-1 text-xs text-slate-300">Ver</a>
+                            @if ($quote->status === \App\Enums\Quotes\QuoteStatus::Draft && auth()->user()?->can('update', $quote))
+                                <a href="{{ $this->editQuoteUrl($quote) }}" class="rounded-md border border-slate-600 px-2 py-1 text-xs text-slate-300">Editar</a>
                             @endif
                             @if ($this->canDuplicateQuote($quote))
-                                <button wire:click="duplicateQuote({{ $quote->id }})" class="rounded-md border border-slate-600 px-2 py-1 text-xs text-slate-200">Duplicar</button>
+                                <button wire:click="duplicateQuote({{ $quote->id }})" wire:loading.attr="disabled" class="rounded-md border border-slate-600 px-2 py-1 text-xs text-slate-200 disabled:opacity-60">Duplicar</button>
+                            @endif
+                            @if ($this->canSendQuote($quote))
+                                <button wire:click="sendQuote({{ $quote->id }})" wire:loading.attr="disabled" class="rounded-md border border-slate-600 px-2 py-1 text-xs text-slate-200 disabled:opacity-60">Enviar</button>
+                            @endif
+                            @if ($this->canDismissQuote($quote))
+                                <button wire:click="dismissQuote({{ $quote->id }})" wire:loading.attr="disabled" class="rounded-md border border-rose-500/60 px-2 py-1 text-xs text-rose-200 disabled:opacity-60">Desestimar</button>
                             @endif
                             @if ($this->canConvertQuote($quote))
-                                <button wire:click="convertQuote({{ $quote->id }})" class="rounded-md border border-amber-500/60 px-2 py-1 text-xs text-amber-200">Convertir</button>
+                                <button wire:click="convertQuote({{ $quote->id }})" wire:loading.attr="disabled" class="rounded-md border border-amber-500/60 px-2 py-1 text-xs text-amber-200 disabled:opacity-60">Convertir</button>
+                            @endif
+                            @if ($quote->status === \App\Enums\Quotes\QuoteStatus::Converted && $this->manageFlightUrl($quote))
+                                <a href="{{ $this->manageFlightUrl($quote) }}" class="rounded-md border border-cyan-500/60 px-2 py-1 text-xs text-cyan-200">Gestionar vuelo</a>
                             @endif
                         </div>
                     </div>

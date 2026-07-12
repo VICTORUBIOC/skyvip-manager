@@ -7,6 +7,7 @@ use App\Actions\Checklists\CompleteFlightChecklistItem;
 use App\Actions\Checklists\StartFlightChecklist;
 use App\Actions\Flights\AdministrativelyCloseFlight;
 use App\Actions\Flights\CalculateFlightParameters;
+use App\Actions\Flights\ManageConvertedFlight;
 use App\Actions\Flights\OperationallyCloseFlight;
 use App\Actions\Flights\RecordFlightParameters;
 use App\Enums\Access\PermissionName;
@@ -16,7 +17,9 @@ use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\Flight;
 use App\Models\FlightChecklist;
 use App\Models\FlightChecklistItem;
+use App\Models\Pilot;
 use App\Models\User;
+use App\ValueObjects\Flights\FlightData;
 use App\ValueObjects\Flights\FlightParameterData;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -53,6 +56,18 @@ class FlightDetail extends Page
 
     public ?string $parameterNotes = null;
 
+    public string $manageScheduledDepartureAt = '';
+
+    public string $manageScheduledArrivalAt = '';
+
+    public ?int $managePilotId = null;
+
+    public ?int $manageInstructorId = null;
+
+    public int $managePassengerCount = 0;
+
+    public ?string $manageDispatchNotes = null;
+
     public function mount(int|string $record): void
     {
         $this->flight = Flight::query()
@@ -62,6 +77,38 @@ class FlightDetail extends Page
         abort_unless(auth()->user()?->can('view', $this->flight), 403);
 
         $this->syncParameterForm();
+        $this->syncManagementForm();
+    }
+
+    public function manageFlight(): void
+    {
+        $validated = $this->validate([
+            'manageScheduledDepartureAt' => ['required', 'date'],
+            'manageScheduledArrivalAt' => ['nullable', 'date', 'after_or_equal:manageScheduledDepartureAt'],
+            'managePilotId' => ['nullable', 'integer', 'exists:pilots,id'],
+            'manageInstructorId' => ['nullable', 'integer', 'exists:pilots,id', 'different:managePilotId'],
+            'managePassengerCount' => ['required', 'integer', 'min:0', 'max:20'],
+            'manageDispatchNotes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        app(ManageConvertedFlight::class)->handle($this->actor(), $this->flight, new FlightData(
+            customerId: $this->flight->customer_id,
+            aircraftId: $this->flight->aircraft_id,
+            flightTypeId: $this->flight->flight_type_id,
+            scheduledDepartureAt: CarbonImmutable::parse($validated['manageScheduledDepartureAt'], 'America/Guayaquil'),
+            scheduledArrivalAt: filled($validated['manageScheduledArrivalAt'] ?? null)
+                ? CarbonImmutable::parse($validated['manageScheduledArrivalAt'], 'America/Guayaquil')
+                : null,
+            quoteId: $this->flight->quote_id,
+            studentId: $this->flight->student_id,
+            routeId: $this->flight->route_id,
+            pilotId: $validated['managePilotId'] ?? null,
+            instructorId: $validated['manageInstructorId'] ?? null,
+            passengerCount: $validated['managePassengerCount'],
+            dispatchNotes: $validated['manageDispatchNotes'] ?? null,
+        ));
+
+        $this->reloadFlight();
     }
 
     public function recordParameters(): void
@@ -195,6 +242,16 @@ class FlightDetail extends Page
         return auth()->user()?->can('recordParameters', $this->flight) ?? false;
     }
 
+    public function canManageFlightAssignment(): bool
+    {
+        return auth()->user()?->can('update', $this->flight) ?? false;
+    }
+
+    public function pilotOptions()
+    {
+        return Pilot::query()->where('is_active', true)->orderBy('name')->get();
+    }
+
     public function completedChecklistsCount(): int
     {
         return $this->flight->checklists
@@ -263,6 +320,7 @@ class FlightDetail extends Page
             ->findOrFail($this->flight->id);
 
         $this->syncParameterForm();
+        $this->syncManagementForm();
     }
 
     private function actor(): User
@@ -307,5 +365,21 @@ class FlightDetail extends Page
         $this->fuelBefore = $parameters?->fuel_before;
         $this->fuelAfter = $parameters?->fuel_after;
         $this->parameterNotes = $parameters?->notes;
+    }
+
+    private function syncManagementForm(): void
+    {
+        $timezone = 'America/Guayaquil';
+
+        $this->manageScheduledDepartureAt = $this->flight->scheduled_departure_at
+            ?->timezone($timezone)
+            ->format('Y-m-d\TH:i') ?? '';
+        $this->manageScheduledArrivalAt = $this->flight->scheduled_arrival_at
+            ?->timezone($timezone)
+            ->format('Y-m-d\TH:i') ?? '';
+        $this->managePilotId = $this->flight->pilot_id;
+        $this->manageInstructorId = $this->flight->instructor_id;
+        $this->managePassengerCount = $this->flight->passenger_count;
+        $this->manageDispatchNotes = $this->flight->dispatch_notes;
     }
 }

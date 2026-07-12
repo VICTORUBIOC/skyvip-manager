@@ -33,6 +33,11 @@ class Quote extends Model
         return $this->belongsTo(Customer::class);
     }
 
+    public function student()
+    {
+        return $this->belongsTo(Student::class);
+    }
+
     public function tariffVersion()
     {
         return $this->belongsTo(TariffVersion::class);

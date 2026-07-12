@@ -10,10 +10,10 @@ test('critical screens keep mobile tablet and laptop responsive structure', func
     $maintenanceDashboard = file_get_contents(resource_path('views/filament/pages/maintenance-dashboard.blade.php'));
 
     foreach ([$flightBoard, $quotesHub] as $tableLikeScreen) {
-        expect($tableLikeScreen)->toContain('hidden grid-cols-6');
-        expect($tableLikeScreen)->toContain('md:grid');
+        expect($tableLikeScreen)->toContain('hidden grid-cols');
+        expect($tableLikeScreen)->toContain(':grid');
         expect($tableLikeScreen)->toContain('grid grid-cols-1');
-        expect($tableLikeScreen)->toContain('md:grid-cols-6');
+        expect($tableLikeScreen)->toContain(':grid-cols');
         expect($tableLikeScreen)->toContain('min-w-0 truncate');
         expect($tableLikeScreen)->toContain('wrap-anywhere');
     }

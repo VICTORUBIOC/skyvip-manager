@@ -44,7 +44,7 @@ class ConvertQuoteToFlight
             $flight = Flight::query()->create([
                 'quote_id' => $lockedQuote->id,
                 'customer_id' => $lockedQuote->customer_id,
-                'student_id' => $data->studentId,
+                'student_id' => $lockedQuote->student_id,
                 'aircraft_id' => $lockedQuote->aircraft_id,
                 'route_id' => $lockedQuote->route_id,
                 'flight_type_id' => $flightTypeId,

@@ -13,6 +13,7 @@
 - Estados permitidos: `draft`, `sent`, `dismissed`, `converted`.
 - No existe estado `approved`; convertir una cotización implica su aprobación.
 - La aeronave se selecciona en la cotización porque define tarifa y tiempo estimado.
+- El estudiante se selecciona en la cotización únicamente cuando el tipo de vuelo aplica a entrenamiento.
 - Piloto, instructor y horarios del vuelo no se asignan en la cotización.
 - Al convertir, la aeronave se hereda y no se vuelve a pedir.
 - La fecha de la cotización es únicamente `created_at`; no se registra fecha ni hora programada del vuelo dentro de la cotización.

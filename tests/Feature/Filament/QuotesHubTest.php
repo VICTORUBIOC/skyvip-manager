@@ -3,6 +3,9 @@
 use App\Enums\Access\RoleName;
 use App\Enums\Flights\FlightStatus;
 use App\Enums\Quotes\QuoteStatus;
+use App\Filament\Pages\EditQuote;
+use App\Filament\Pages\NewQuote;
+use App\Filament\Pages\QuoteDetail;
 use App\Filament\Pages\QuotesHub;
 use App\Models\Aircraft;
 use App\Models\AircraftHourlyRate;
@@ -25,10 +28,10 @@ test('quotes hub renders for users with quote access', function () {
         ->get(QuotesHub::getUrl(panel: 'admin', isAbsolute: false))
         ->assertOk()
         ->assertSee('Cotizaciones')
-        ->assertSee('Crear cotizacion');
+        ->assertSee('Nueva cotizacion');
 });
 
-test('quotes hub creates sends duplicates dismisses and converts a quote', function () {
+test('new quote wizard creates sent quotes and hub duplicates dismisses and converts', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $manager = User::factory()->create();
@@ -37,26 +40,25 @@ test('quotes hub creates sends duplicates dismisses and converts a quote', funct
     [$customer, $aircraft, $route, $flightType] = quoteHubFixture();
 
     Livewire::actingAs($manager)
-        ->test(QuotesHub::class)
+        ->test(NewQuote::class)
         ->set('customerId', $customer->id)
-        ->set('aircraftId', $aircraft->id)
-        ->set('routeId', $route->id)
         ->set('flightTypeId', $flightType->id)
+        ->set('passengerCount', 2)
+        ->set('routeId', $route->id)
+        ->set('aircraftId', $aircraft->id)
         ->set('discountAmount', '0.00')
         ->set('taxPercentage', '0.000')
-        ->call('createQuote')
+        ->call('saveSent')
         ->assertHasNoErrors();
 
     $quote = $customer->quotes()->firstOrFail();
 
-    expect($quote->status)->toBe(QuoteStatus::Draft);
+    expect($quote->status)->toBe(QuoteStatus::Sent);
     expect($quote->total_amount)->toBe('100.00');
 
     Livewire::actingAs($manager)
         ->test(QuotesHub::class)
-        ->call('sendQuote', $quote->id)
         ->call('duplicateQuote', $quote->id)
-        ->set('scheduledDepartureAt', '2026-08-02T09:00')
         ->call('convertQuote', $quote->id)
         ->assertHasNoErrors();
 
@@ -75,6 +77,47 @@ test('quotes hub creates sends duplicates dismisses and converts a quote', funct
         ->assertHasNoErrors();
 
     expect($draft->refresh()->status)->toBe(QuoteStatus::Dismissed);
+});
+
+test('quotes can be viewed and draft quotes can be edited from dedicated pages', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $manager = User::factory()->create();
+    $manager->assignRole(RoleName::Management->value);
+
+    [$customer, $aircraft, $route, $flightType] = quoteHubFixture();
+
+    Livewire::actingAs($manager)
+        ->test(NewQuote::class)
+        ->set('customerId', $customer->id)
+        ->set('flightTypeId', $flightType->id)
+        ->set('routeId', $route->id)
+        ->set('aircraftId', $aircraft->id)
+        ->set('discountAmount', '0.00')
+        ->set('taxPercentage', '0.000')
+        ->call('saveDraft')
+        ->assertHasNoErrors();
+
+    $quote = $customer->quotes()->firstOrFail();
+
+    $this->actingAs($manager)
+        ->get(QuoteDetail::getUrl(['record' => $quote->id], panel: 'admin', isAbsolute: false))
+        ->assertOk()
+        ->assertSee('Cotizacion #'.$quote->id);
+
+    Livewire::actingAs($manager)
+        ->test(EditQuote::class, ['record' => $quote->id])
+        ->set('discountAmount', '5.00')
+        ->call('saveDraft')
+        ->assertHasNoErrors();
+
+    expect($quote->refresh()->discount_amount)->toBe('5.00');
+
+    $quote->forceFill(['status' => QuoteStatus::Sent])->save();
+
+    $this->actingAs($manager)
+        ->get(EditQuote::getUrl(['record' => $quote->id], panel: 'admin', isAbsolute: false))
+        ->assertForbidden();
 });
 
 /**

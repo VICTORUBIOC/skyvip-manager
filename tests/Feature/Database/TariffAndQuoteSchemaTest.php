@@ -39,6 +39,7 @@ test('tariff and quote tables exist with expected columns', function (string $ta
         [
             'id',
             'customer_id',
+            'student_id',
             'tariff_version_id',
             'aircraft_id',
             'route_id',

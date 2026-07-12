@@ -20,6 +20,7 @@ class DuplicateQuote
 
             $duplicate = Quote::query()->create([
                 'customer_id' => $quote->customer_id,
+                'student_id' => $quote->student_id,
                 'tariff_version_id' => $quote->tariff_version_id,
                 'aircraft_id' => $quote->aircraft_id,
                 'route_id' => $quote->route_id,

@@ -2,16 +2,17 @@
 
 ## Estado
 
-- Ultima tarea completada: QUOTE-LIFE-001 - Alinear estados de cotizacion y reglas de conversion
-- Tarea actual: QUOTE-UI-001 - Crear Wizard Filament de cotizacion y gestion inicial de vuelo
-- Siguiente tarea: QUOTE-IDEMP-001 - Blindar conversion idempotente ante reintentos
+- Ultima tarea completada: QUOTE-UI-001 - Crear Wizard Filament de cotizacion y gestion inicial de vuelo
+- Tarea actual: QUOTE-IDEMP-001 - Blindar conversion idempotente ante reintentos
+- Siguiente tarea: LIGHT-001 - Aplicar Light mode Filament global y revision visual
 
 ## Plan actual
 
 1. REL-003 queda DEFERRED y no se ejecuta por instruccion del usuario.
 2. NAV-001 DONE: fuente de verdad, redirecciones y pruebas de entrada canonica actualizadas.
 3. QUOTE-LIFE-001 DONE: estados `draft`, `sent`, `dismissed`, `converted`; conversion implica aprobacion.
-4. QUOTE-UI-001 READY: redisenar listado, Wizard y gestion inicial.
+4. QUOTE-UI-001 DONE: listado separado, Wizard de cotizacion, ver/editar y gestion inicial de vuelo.
+5. QUOTE-IDEMP-001 READY: blindar conversion ante doble envio y duplicados.
 
 ## Pruebas ejecutadas
 
@@ -28,6 +29,12 @@
 - QUOTE-LIFE-001: `./vendor/bin/pint --test` - passed.
 - QUOTE-LIFE-001: `npm run build` - passed.
 - QUOTE-LIFE-001: `php artisan migrate:status` - all migrations ran through `2026_07_11_223000_align_quote_lifecycle_and_pending_assignment`.
+- QUOTE-UI-001: `php artisan test tests/Feature/Filament/QuotesHubTest.php tests/Feature/Database/TariffAndQuoteSchemaTest.php tests/Feature/Quality/MainDemoFlowTest.php tests/Feature/Quality/RolePermissionMatrixTest.php tests/Feature/Flights/FlightStatusActionsTest.php` - 17 passed, 223 assertions.
+- QUOTE-UI-001: `php artisan test` - first full attempt failed because responsive review expected the old 6-column quote table; updated to validate responsive tracks generically.
+- QUOTE-UI-001: `php artisan test` - 188 passed, 967 assertions.
+- QUOTE-UI-001: `./vendor/bin/pint --test` - passed.
+- QUOTE-UI-001: `npm run build` - passed.
+- QUOTE-UI-001: `php artisan migrate:status` - all migrations ran through `2026_07_11_223100_add_student_to_quotes_table`.
 - `php artisan test` - 29 passed, 64 assertions.
 - `./vendor/bin/pint --test` - passed.
 - `npm run build` - passed.

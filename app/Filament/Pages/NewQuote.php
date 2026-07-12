@@ -1,0 +1,327 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Actions\Quotes\ChangeQuoteStatus;
+use App\Actions\Quotes\CreateQuote;
+use App\Actions\Quotes\UpdateQuote;
+use App\Enums\Access\PermissionName;
+use App\Enums\Quotes\QuoteStatus;
+use App\Filament\Pages\Concerns\RequiresPanelPermission;
+use App\Models\Aircraft;
+use App\Models\Customer;
+use App\Models\FlightType;
+use App\Models\Quote;
+use App\Models\Route;
+use App\Models\Student;
+use App\Models\User;
+use App\Services\Pricing\QuotePricingService;
+use App\ValueObjects\Pricing\QuotePrice;
+use App\ValueObjects\Quotes\QuoteData;
+use BackedEnum;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Illuminate\Support\Collection;
+use Throwable;
+use UnitEnum;
+
+class NewQuote extends Page
+{
+    use RequiresPanelPermission;
+
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-plus-circle';
+
+    protected static ?string $navigationLabel = 'Nueva cotizacion';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Comercial';
+
+    protected static ?int $navigationSort = 31;
+
+    protected static ?string $slug = 'quotes/new';
+
+    protected string $view = 'filament.pages.new-quote';
+
+    public int $step = 1;
+
+    public ?int $quoteId = null;
+
+    public ?int $customerId = null;
+
+    public ?int $flightTypeId = null;
+
+    public ?int $studentId = null;
+
+    public int $passengerCount = 0;
+
+    public ?string $notes = null;
+
+    public ?int $routeId = null;
+
+    public ?int $aircraftId = null;
+
+    public string $paymentMethod = 'transfer';
+
+    public ?int $flightMinutes = null;
+
+    public ?string $discountAmount = '0.00';
+
+    public ?string $taxPercentage = '0.000';
+
+    protected static function requiredPermission(): string
+    {
+        return PermissionName::CreateQuotes->value;
+    }
+
+    public function getTitle(): string
+    {
+        return 'Nueva cotizacion';
+    }
+
+    public function nextStep(): void
+    {
+        $this->validateStep($this->step);
+        $this->step = min(4, $this->step + 1);
+    }
+
+    public function previousStep(): void
+    {
+        $this->step = max(1, $this->step - 1);
+    }
+
+    public function saveDraft(): void
+    {
+        $this->persistQuote();
+
+        Notification::make()
+            ->title('Cotizacion guardada como borrador')
+            ->success()
+            ->send();
+
+        $this->redirect(QuotesHub::getUrl(panel: 'admin', isAbsolute: false), navigate: true);
+    }
+
+    public function saveSent(): void
+    {
+        $quote = $this->persistQuote();
+
+        if ($quote->status === QuoteStatus::Draft) {
+            app(ChangeQuoteStatus::class)->handle(
+                actor: $this->actor(),
+                quote: $quote,
+                toStatus: QuoteStatus::Sent,
+                notes: 'Guardada y marcada como enviada desde Wizard.',
+            );
+        }
+
+        Notification::make()
+            ->title('Cotizacion guardada como enviada')
+            ->success()
+            ->send();
+
+        $this->redirect(QuotesHub::getUrl(panel: 'admin', isAbsolute: false), navigate: true);
+    }
+
+    public function cancel(): void
+    {
+        $this->redirect(QuotesHub::getUrl(panel: 'admin', isAbsolute: false), navigate: true);
+    }
+
+    public function currentPrice(): ?QuotePrice
+    {
+        if ($this->aircraftId === null || $this->routeId === null) {
+            return null;
+        }
+
+        try {
+            return app(QuotePricingService::class)->calculate($this->quoteData()->pricingInput());
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    public function selectedFlightTypeIsTraining(): bool
+    {
+        if ($this->flightTypeId === null) {
+            return false;
+        }
+
+        return FlightType::query()
+            ->whereKey($this->flightTypeId)
+            ->where('is_training', true)
+            ->exists();
+    }
+
+    public function selectedRoute(): ?Route
+    {
+        if ($this->routeId === null) {
+            return null;
+        }
+
+        return Route::query()
+            ->with(['originAirport', 'destinationAirport'])
+            ->find($this->routeId);
+    }
+
+    public function selectedAircraft(): ?Aircraft
+    {
+        if ($this->aircraftId === null) {
+            return null;
+        }
+
+        return Aircraft::query()
+            ->with('aircraftModel')
+            ->find($this->aircraftId);
+    }
+
+    /**
+     * @return Collection<int, Customer>
+     */
+    public function customers(): Collection
+    {
+        return Customer::query()->where('is_active', true)->orderBy('name')->get();
+    }
+
+    /**
+     * @return Collection<int, FlightType>
+     */
+    public function flightTypes(): Collection
+    {
+        return FlightType::query()->where('is_active', true)->orderBy('name')->get();
+    }
+
+    /**
+     * @return Collection<int, Student>
+     */
+    public function students(): Collection
+    {
+        return Student::query()->where('is_active', true)->orderBy('name')->get();
+    }
+
+    /**
+     * @return Collection<int, Route>
+     */
+    public function routeOptions(): Collection
+    {
+        return Route::query()
+            ->with(['originAirport', 'destinationAirport'])
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * @return Collection<int, Aircraft>
+     */
+    public function aircraftOptions(): Collection
+    {
+        return Aircraft::query()
+            ->with('aircraftModel')
+            ->where('is_active', true)
+            ->orderBy('registration')
+            ->get();
+    }
+
+    protected function persistQuote()
+    {
+        $this->validateAll();
+
+        if ($this->quoteId !== null) {
+            return app(UpdateQuote::class)->handle(
+                $this->actor(),
+                Quote::query()->findOrFail($this->quoteId),
+                $this->quoteData(),
+            );
+        }
+
+        return app(CreateQuote::class)->handle($this->actor(), $this->quoteData());
+    }
+
+    protected function quoteData(): QuoteData
+    {
+        return new QuoteData(
+            customerId: (int) $this->customerId,
+            aircraftId: (int) $this->aircraftId,
+            routeId: (int) $this->routeId,
+            studentId: $this->studentId,
+            flightTypeId: $this->flightTypeId,
+            flightMinutes: $this->flightMinutes,
+            paymentMethod: $this->paymentMethod,
+            discountAmount: (string) $this->discountAmount,
+            taxPercentage: $this->taxPercentage,
+            notes: $this->notes,
+        );
+    }
+
+    private function validateStep(int $step): void
+    {
+        match ($step) {
+            1 => $this->validate($this->stepOneRules()),
+            2 => $this->validate($this->stepTwoRules()),
+            3 => $this->validate($this->stepThreeRules()),
+            default => $this->validateAll(),
+        };
+    }
+
+    private function validateAll(): void
+    {
+        $this->validate([
+            ...$this->stepOneRules(),
+            ...$this->stepTwoRules(),
+            ...$this->stepThreeRules(),
+        ]);
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private function stepOneRules(): array
+    {
+        $rules = [
+            'customerId' => ['required', 'integer', 'exists:customers,id'],
+            'flightTypeId' => ['required', 'integer', 'exists:flight_types,id'],
+            'passengerCount' => ['required', 'integer', 'min:0', 'max:20'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ];
+
+        if ($this->selectedFlightTypeIsTraining()) {
+            $rules['studentId'] = ['required', 'integer', 'exists:students,id'];
+        } else {
+            $rules['studentId'] = ['nullable', 'integer', 'exists:students,id'];
+        }
+
+        return $rules;
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private function stepTwoRules(): array
+    {
+        return [
+            'routeId' => ['required', 'integer', 'exists:routes,id'],
+            'aircraftId' => ['required', 'integer', 'exists:aircraft,id'],
+        ];
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private function stepThreeRules(): array
+    {
+        return [
+            'paymentMethod' => ['required', 'string'],
+            'flightMinutes' => ['nullable', 'integer', 'min:1', 'max:1440'],
+            'discountAmount' => ['required', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'taxPercentage' => ['required', 'regex:/^\d+(\.\d{1,3})?$/'],
+        ];
+    }
+
+    private function actor(): User
+    {
+        $user = auth()->user();
+
+        abort_unless($user instanceof User, 403);
+
+        return $user;
+    }
+}

@@ -349,8 +349,8 @@ Dashboard de Operaciones obligatorio para la demo.
 |---|---|---|---|
 | NAV-001 | DONE | REL-002 | Hacer Filament la aplicación canónica y redirigir Starter Kit |
 | QUOTE-LIFE-001 | DONE | NAV-001 | Alinear estados de cotización y reglas de conversión |
-| QUOTE-UI-001 | READY | QUOTE-LIFE-001 | Crear Wizard Filament de cotización y gestión inicial de vuelo |
-| QUOTE-IDEMP-001 | PENDING | QUOTE-UI-001 | Blindar conversión idempotente ante reintentos |
+| QUOTE-UI-001 | DONE | QUOTE-LIFE-001 | Crear Wizard Filament de cotización y gestión inicial de vuelo |
+| QUOTE-IDEMP-001 | READY | QUOTE-UI-001 | Blindar conversión idempotente ante reintentos |
 | LIGHT-001 | PENDING | QUOTE-IDEMP-001 | Aplicar Light mode Filament global y revisión visual |
 
 ### NAV-001 — Filament canónico

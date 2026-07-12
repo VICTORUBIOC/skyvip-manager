@@ -23,7 +23,7 @@
             <div class="rounded-lg border border-slate-700/70 bg-slate-950/70 p-4">
                 <h2 class="text-base font-semibold text-slate-100">Programacion</h2>
                 <dl class="mt-4 grid gap-3 text-sm text-slate-300">
-                    <div class="flex justify-between gap-4"><dt>Salida</dt><dd>{{ $flight->scheduled_departure_at->timezone('America/Guayaquil')->format('Y-m-d H:i') }}</dd></div>
+                    <div class="flex justify-between gap-4"><dt>Salida</dt><dd>{{ $flight->scheduled_departure_at?->timezone('America/Guayaquil')->format('Y-m-d H:i') ?? 'Pendiente' }}</dd></div>
                     <div class="flex justify-between gap-4"><dt>Llegada</dt><dd>{{ $flight->scheduled_arrival_at?->timezone('America/Guayaquil')->format('Y-m-d H:i') ?? 'Pendiente' }}</dd></div>
                     <div class="flex justify-between gap-4"><dt>Ruta</dt><dd>{{ $flight->route?->name ?? 'Sin ruta' }}</dd></div>
                     <div class="flex justify-between gap-4"><dt>Pasajeros</dt><dd>{{ $flight->passenger_count }}</dd></div>
@@ -40,6 +40,66 @@
                 </dl>
             </div>
         </section>
+
+        @if ($this->canManageFlightAssignment())
+            <section class="rounded-lg border border-cyan-500/25 bg-slate-950/70 p-4">
+                <div class="grid gap-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+                    <div>
+                        <h2 class="text-base font-semibold text-slate-100">Gestion inicial del vuelo</h2>
+                        <p class="mt-1 text-sm text-slate-400">Aeronave heredada: {{ $flight->aircraft?->registration }}. La aeronave no se vuelve a seleccionar en este flujo.</p>
+                    </div>
+                    <span class="rounded-md border border-cyan-500/40 px-2 py-1 text-xs text-cyan-200">{{ $flight->status->value }}</span>
+                </div>
+
+                <form wire:submit="manageFlight" class="mt-5 grid gap-3 md:grid-cols-3">
+                    <label class="space-y-1 text-sm">
+                        <span class="text-slate-300">Salida programada</span>
+                        <input wire:model="manageScheduledDepartureAt" type="datetime-local" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                        @error('manageScheduledDepartureAt') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                    </label>
+                    <label class="space-y-1 text-sm">
+                        <span class="text-slate-300">Llegada programada</span>
+                        <input wire:model="manageScheduledArrivalAt" type="datetime-local" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                        @error('manageScheduledArrivalAt') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                    </label>
+                    <label class="space-y-1 text-sm">
+                        <span class="text-slate-300">Pasajeros</span>
+                        <input wire:model="managePassengerCount" type="number" min="0" max="20" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                        @error('managePassengerCount') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                    </label>
+                    <label class="space-y-1 text-sm">
+                        <span class="text-slate-300">Piloto</span>
+                        <select wire:model="managePilotId" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
+                            <option value="">Pendiente</option>
+                            @foreach ($this->pilotOptions() as $pilot)
+                                <option value="{{ $pilot->id }}">{{ $pilot->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('managePilotId') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                    </label>
+                    <label class="space-y-1 text-sm">
+                        <span class="text-slate-300">Instructor</span>
+                        <select wire:model="manageInstructorId" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
+                            <option value="">No aplica</option>
+                            @foreach ($this->pilotOptions() as $pilot)
+                                <option value="{{ $pilot->id }}">{{ $pilot->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('manageInstructorId') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                    </label>
+                    <label class="space-y-1 text-sm md:col-span-3">
+                        <span class="text-slate-300">Notas despacho</span>
+                        <input wire:model="manageDispatchNotes" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                        @error('manageDispatchNotes') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                    </label>
+                    <div class="md:col-span-3">
+                        <button type="submit" wire:loading.attr="disabled" class="min-h-10 rounded-md bg-cyan-500 px-3 py-2 text-sm font-semibold text-slate-950 disabled:opacity-60">
+                            Guardar gestion
+                        </button>
+                    </div>
+                </form>
+            </section>
+        @endif
 
         <section class="grid gap-4 lg:grid-cols-2">
             <div class="rounded-lg border border-slate-700/70 bg-slate-950/70 p-4">

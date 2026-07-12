@@ -4,23 +4,18 @@ namespace App\Filament\Pages;
 
 use App\Actions\Quotes\ChangeQuoteStatus;
 use App\Actions\Quotes\ConvertQuoteToFlight;
-use App\Actions\Quotes\CreateQuote;
 use App\Actions\Quotes\DuplicateQuote;
 use App\Enums\Access\PermissionName;
 use App\Enums\Quotes\QuoteStatus;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\Aircraft;
 use App\Models\Customer;
-use App\Models\FlightType;
-use App\Models\Pilot;
 use App\Models\Quote;
 use App\Models\Route;
-use App\Models\Student;
 use App\ValueObjects\Quotes\QuoteConversionData;
-use App\ValueObjects\Quotes\QuoteData;
 use BackedEnum;
-use Carbon\CarbonImmutable;
 use Filament\Pages\Page;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use UnitEnum;
 
@@ -36,47 +31,17 @@ class QuotesHub extends Page
 
     protected static ?int $navigationSort = 30;
 
-    public ?int $customerId = null;
+    public string $search = '';
 
-    public ?int $aircraftId = null;
+    public string $statusFilter = '';
 
-    public ?int $routeId = null;
+    public ?int $customerFilter = null;
 
-    public ?int $flightTypeId = null;
+    public ?int $aircraftFilter = null;
 
-    public string $paymentMethod = 'transfer';
-
-    public string $discountAmount = '0.00';
-
-    public string $taxPercentage = '0.000';
-
-    public ?string $notes = null;
-
-    public string $scheduledDepartureAt = '';
-
-    public string $scheduledArrivalAt = '';
-
-    public ?int $studentId = null;
-
-    public ?int $pilotId = null;
-
-    public ?int $instructorId = null;
-
-    public int $passengerCount = 0;
+    public string $createdDateFilter = '';
 
     protected string $view = 'filament.pages.quotes-hub';
-
-    public function mount(): void
-    {
-        $this->scheduledDepartureAt = CarbonImmutable::now('America/Guayaquil')
-            ->addDay()
-            ->setTime(9, 0)
-            ->format('Y-m-d\TH:i');
-        $this->scheduledArrivalAt = CarbonImmutable::now('America/Guayaquil')
-            ->addDay()
-            ->setTime(10, 0)
-            ->format('Y-m-d\TH:i');
-    }
 
     protected static function requiredPermission(): string
     {
@@ -100,33 +65,6 @@ class QuotesHub extends Page
             ['label' => 'Convertidas', 'value' => Quote::where('status', QuoteStatus::Converted->value)->count()],
             ['label' => 'Desestimadas', 'value' => Quote::where('status', QuoteStatus::Dismissed->value)->count()],
         ];
-    }
-
-    public function createQuote(): void
-    {
-        $validated = $this->validate([
-            'customerId' => ['required', 'integer', 'exists:customers,id'],
-            'aircraftId' => ['required', 'integer', 'exists:aircraft,id'],
-            'routeId' => ['required', 'integer', 'exists:routes,id'],
-            'flightTypeId' => ['required', 'integer', 'exists:flight_types,id'],
-            'paymentMethod' => ['required', 'string'],
-            'discountAmount' => ['required', 'regex:/^\d+(\.\d{1,2})?$/'],
-            'taxPercentage' => ['required', 'regex:/^\d+(\.\d{1,3})?$/'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ]);
-
-        app(CreateQuote::class)->handle(auth()->user(), new QuoteData(
-            customerId: $validated['customerId'],
-            aircraftId: $validated['aircraftId'],
-            routeId: $validated['routeId'],
-            flightTypeId: $validated['flightTypeId'],
-            paymentMethod: $validated['paymentMethod'],
-            discountAmount: $validated['discountAmount'],
-            taxPercentage: $validated['taxPercentage'],
-            notes: $validated['notes'] ?? null,
-        ));
-
-        $this->resetQuoteForm();
     }
 
     public function sendQuote(int $quoteId): void
@@ -159,35 +97,15 @@ class QuotesHub extends Page
 
     public function convertQuote(int $quoteId): void
     {
-        $validated = $this->validate([
-            'scheduledDepartureAt' => ['required', 'date'],
-            'scheduledArrivalAt' => ['nullable', 'date'],
-            'studentId' => ['nullable', 'integer', 'exists:students,id'],
-            'pilotId' => ['nullable', 'integer', 'exists:pilots,id'],
-            'instructorId' => ['nullable', 'integer', 'exists:pilots,id', 'different:pilotId'],
-            'passengerCount' => ['required', 'integer', 'min:0', 'max:20'],
-        ]);
-
-        $scheduledDepartureAt = CarbonImmutable::parse($validated['scheduledDepartureAt'], 'America/Guayaquil');
-        $scheduledArrivalAt = filled($validated['scheduledArrivalAt'] ?? null)
-            ? CarbonImmutable::parse($validated['scheduledArrivalAt'], 'America/Guayaquil')
-            : null;
-
-        app(ConvertQuoteToFlight::class)->handle(
+        $flight = app(ConvertQuoteToFlight::class)->handle(
             actor: auth()->user(),
             quote: Quote::query()->findOrFail($quoteId),
             data: new QuoteConversionData(
-                scheduledDepartureAt: $scheduledDepartureAt,
-                scheduledArrivalAt: $scheduledArrivalAt?->greaterThanOrEqualTo($scheduledDepartureAt) === true
-                    ? $scheduledArrivalAt
-                    : null,
-                studentId: $validated['studentId'] ?? null,
-                pilotId: $validated['pilotId'] ?? null,
-                instructorId: $validated['instructorId'] ?? null,
-                passengerCount: $validated['passengerCount'],
                 dispatchNotes: 'Vuelo creado desde pantalla de cotizaciones.',
             ),
         );
+
+        $this->redirect(FlightDetail::getUrl(['record' => $flight->id], panel: 'admin', isAbsolute: false), navigate: true);
     }
 
     /**
@@ -196,9 +114,20 @@ class QuotesHub extends Page
     public function quotes(): Collection
     {
         return Quote::query()
-            ->with(['customer', 'aircraft', 'route', 'flightType'])
+            ->with(['customer', 'aircraft', 'route', 'flightType', 'flight'])
+            ->when($this->search !== '', function (Builder $query): void {
+                $query->where(function (Builder $searchQuery): void {
+                    $searchQuery->where('id', $this->search)
+                        ->orWhereHas('customer', fn (Builder $customerQuery) => $customerQuery->where('name', 'like', '%'.$this->search.'%'))
+                        ->orWhereHas('route', fn (Builder $routeQuery) => $routeQuery->where('name', 'like', '%'.$this->search.'%'));
+                });
+            })
+            ->when($this->statusFilter !== '', fn (Builder $query) => $query->where('status', $this->statusFilter))
+            ->when($this->customerFilter !== null, fn (Builder $query) => $query->where('customer_id', $this->customerFilter))
+            ->when($this->aircraftFilter !== null, fn (Builder $query) => $query->where('aircraft_id', $this->aircraftFilter))
+            ->when($this->createdDateFilter !== '', fn (Builder $query) => $query->whereDate('created_at', $this->createdDateFilter))
             ->latest()
-            ->limit(20)
+            ->limit(50)
             ->get();
     }
 
@@ -221,33 +150,19 @@ class QuotesHub extends Page
     /**
      * @return Collection<int, Route>
      */
-    public function routeOptions(): Collection
+    public function statusOptions(): array
     {
-        return Route::query()->where('is_active', true)->orderBy('name')->get();
+        return [
+            QuoteStatus::Draft->value => 'Borrador',
+            QuoteStatus::Sent->value => 'Enviada',
+            QuoteStatus::Converted->value => 'Convertida',
+            QuoteStatus::Dismissed->value => 'Desestimada',
+        ];
     }
 
-    /**
-     * @return Collection<int, FlightType>
-     */
-    public function flightTypeOptions(): Collection
+    public function routeLabel(?Route $route): string
     {
-        return FlightType::query()->where('is_active', true)->orderBy('name')->get();
-    }
-
-    /**
-     * @return Collection<int, Student>
-     */
-    public function studentOptions(): Collection
-    {
-        return Student::query()->where('is_active', true)->orderBy('name')->get();
-    }
-
-    /**
-     * @return Collection<int, Pilot>
-     */
-    public function pilotOptions(): Collection
-    {
-        return Pilot::query()->where('is_active', true)->orderBy('name')->get();
+        return $route?->name ?? 'Sin ruta';
     }
 
     public function canCreateQuote(): bool
@@ -278,18 +193,27 @@ class QuotesHub extends Page
         return auth()->user()?->can('convert', $quote) ?? false;
     }
 
-    private function resetQuoteForm(): void
+    public function newQuoteUrl(): string
     {
-        $this->reset([
-            'customerId',
-            'aircraftId',
-            'routeId',
-            'flightTypeId',
-            'notes',
-        ]);
+        return NewQuote::getUrl(panel: 'admin', isAbsolute: false);
+    }
 
-        $this->paymentMethod = 'transfer';
-        $this->discountAmount = '0.00';
-        $this->taxPercentage = '0.000';
+    public function manageFlightUrl(Quote $quote): ?string
+    {
+        if ($quote->flight === null) {
+            return null;
+        }
+
+        return FlightDetail::getUrl(['record' => $quote->flight->id], panel: 'admin', isAbsolute: false);
+    }
+
+    public function quoteDetailUrl(Quote $quote): string
+    {
+        return QuoteDetail::getUrl(['record' => $quote->id], panel: 'admin', isAbsolute: false);
+    }
+
+    public function editQuoteUrl(Quote $quote): string
+    {
+        return EditQuote::getUrl(['record' => $quote->id], panel: 'admin', isAbsolute: false);
     }
 }

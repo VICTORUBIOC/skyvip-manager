@@ -12,6 +12,7 @@ use App\Filament\Pages\CrewDashboard;
 use App\Filament\Pages\FlightBoard;
 use App\Filament\Pages\MaintenanceHub;
 use App\Filament\Pages\ManagementDashboard;
+use App\Filament\Pages\NewQuote;
 use App\Filament\Pages\OperationsDashboard;
 use App\Filament\Pages\QuotesHub;
 use App\Filament\Pages\StudentsHub;
@@ -92,6 +93,7 @@ function roleQaPages(): array
         CrewDashboard::class,
         FlightBoard::class,
         QuotesHub::class,
+        NewQuote::class,
         StudentsHub::class,
         MaintenanceHub::class,
         AlertsHub::class,
@@ -110,12 +112,14 @@ function roleQaExpectedPageAccess(): array
             ManagementDashboard::class,
             FlightBoard::class,
             QuotesHub::class,
+            NewQuote::class,
             AlertsHub::class,
         ],
         RoleName::Operations->value => [
             OperationsDashboard::class,
             FlightBoard::class,
             QuotesHub::class,
+            NewQuote::class,
             AlertsHub::class,
         ],
         RoleName::Pilot->value => [

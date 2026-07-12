@@ -17,6 +17,7 @@ use App\Enums\Quotes\QuoteStatus;
 use App\Filament\Pages\FlightBoard;
 use App\Filament\Pages\FlightDetail;
 use App\Filament\Pages\ManagementDashboard;
+use App\Filament\Pages\NewQuote;
 use App\Filament\Pages\OperationsDashboard;
 use App\Filament\Pages\QuotesHub;
 use App\Models\Aircraft;
@@ -71,39 +72,33 @@ test('main demo flow reaches administrative closure and updates derived modules'
         ->assertSee('Vuelos hoy');
 
     $this->actingAs($manager)
-        ->get(QuotesHub::getUrl(panel: 'admin', isAbsolute: false))
+        ->get(NewQuote::getUrl(panel: 'admin', isAbsolute: false))
         ->assertOk()
-        ->assertSee('Crear cotizacion')
-        ->assertSee('Estudiante')
-        ->assertSee('Piloto');
+        ->assertSee('Nueva cotizacion')
+        ->assertSee('Cliente y servicio');
 
     Livewire::actingAs($manager)
-        ->test(QuotesHub::class)
+        ->test(NewQuote::class)
         ->set('customerId', $fixture['customer']->id)
-        ->set('aircraftId', $fixture['aircraft']->id)
-        ->set('routeId', $fixture['route']->id)
         ->set('flightTypeId', $fixture['flightType']->id)
+        ->set('studentId', $fixture['student']->id)
+        ->set('passengerCount', 1)
+        ->set('routeId', $fixture['route']->id)
+        ->set('aircraftId', $fixture['aircraft']->id)
         ->set('paymentMethod', 'transfer')
         ->set('discountAmount', '0.00')
         ->set('taxPercentage', '0.000')
         ->set('notes', 'Cotizacion QA demo.')
-        ->call('createQuote')
+        ->call('saveSent')
         ->assertHasNoErrors();
 
     $quote = Quote::query()->firstOrFail();
 
-    expect($quote->status)->toBe(QuoteStatus::Draft);
+    expect($quote->status)->toBe(QuoteStatus::Sent);
     expect($quote->total_amount)->toBe('180.00');
 
     Livewire::actingAs($manager)
         ->test(QuotesHub::class)
-        ->call('sendQuote', $quote->id)
-        ->set('scheduledDepartureAt', $departure->format('Y-m-d\TH:i'))
-        ->set('scheduledArrivalAt', $arrival->format('Y-m-d\TH:i'))
-        ->set('studentId', $fixture['student']->id)
-        ->set('pilotId', $fixture['pilot']->id)
-        ->set('instructorId', $fixture['instructor']->id)
-        ->set('passengerCount', 1)
         ->call('convertQuote', $quote->id)
         ->assertHasNoErrors();
 
@@ -113,6 +108,24 @@ test('main demo flow reaches administrative closure and updates derived modules'
     expect($quote->status)->toBe(QuoteStatus::Converted);
     expect($flight->status)->toBe(FlightStatus::PendingAssignment);
     expect($flight->student_id)->toBe($fixture['student']->id);
+    expect($flight->aircraft_id)->toBe($fixture['aircraft']->id);
+
+    Livewire::actingAs($manager)
+        ->test(FlightDetail::class, ['record' => $flight->id])
+        ->assertSee('Gestion inicial del vuelo')
+        ->assertSee($fixture['aircraft']->registration)
+        ->set('manageScheduledDepartureAt', $departure->format('Y-m-d\TH:i'))
+        ->set('manageScheduledArrivalAt', $arrival->format('Y-m-d\TH:i'))
+        ->set('managePilotId', $fixture['pilot']->id)
+        ->set('manageInstructorId', $fixture['instructor']->id)
+        ->set('managePassengerCount', 1)
+        ->set('manageDispatchNotes', 'Gestion inicial QA demo.')
+        ->call('manageFlight')
+        ->assertHasNoErrors();
+
+    $flight->refresh();
+
+    expect($flight->status)->toBe(FlightStatus::Scheduled);
     expect($flight->pilot_id)->toBe($fixture['pilot']->id);
     expect($flight->instructor_id)->toBe($fixture['instructor']->id);
 
@@ -154,7 +167,6 @@ test('main demo flow reaches administrative closure and updates derived modules'
 
     expect($checklist->refresh()->status)->toBe(ChecklistStatus::Completed);
 
-    app(ChangeFlightStatus::class)->handle($manager, $flight->refresh(), FlightStatus::Scheduled, 'QA programado.');
     app(ChangeFlightStatus::class)->handle($manager, $flight->refresh(), FlightStatus::Confirmed, 'QA confirmado.');
     app(ChangeFlightStatus::class)->handle($manager, $flight->refresh(), FlightStatus::InProgress, 'QA en progreso.');
     app(ChangeFlightStatus::class)->handle($manager, $flight->refresh(), FlightStatus::Completed, 'QA completado.');

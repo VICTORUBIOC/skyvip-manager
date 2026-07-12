@@ -14,6 +14,7 @@ final readonly class QuoteData
         public int $customerId,
         public int $aircraftId,
         public int $routeId,
+        public ?int $studentId = null,
         public ?int $flightTypeId = null,
         public ?int $flightMinutes = null,
         public ?int $hobbsMinutes = null,
