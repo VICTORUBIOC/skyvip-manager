@@ -31,6 +31,16 @@ class ConvertQuoteToFlight
                 return $this->convertedFlight($lockedQuote);
             }
 
+            $existingFlight = Flight::query()
+                ->where('quote_id', $lockedQuote->id)
+                ->first();
+
+            if ($existingFlight instanceof Flight) {
+                $this->markQuoteConverted($actor, $lockedQuote, 'Cotizacion ya tenia vuelo asociado; se reutiliza vuelo existente.');
+
+                return $existingFlight->load(['quote', 'statusHistory']);
+            }
+
             if (! in_array($lockedQuote->status, [QuoteStatus::Draft, QuoteStatus::Sent], true)) {
                 throw new RuntimeException('Only draft or sent quotes can be converted to flights.');
             }
@@ -64,20 +74,7 @@ class ConvertQuoteToFlight
                 'notes' => 'Vuelo creado desde cotizacion convertida.',
             ]);
 
-            $fromStatus = $lockedQuote->status;
-
-            $lockedQuote->forceFill([
-                'status' => QuoteStatus::Converted,
-                'approved_at' => $lockedQuote->approved_at ?? now(),
-                'converted_at' => now(),
-            ])->save();
-
-            $lockedQuote->statusHistory()->create([
-                'from_status' => $fromStatus,
-                'to_status' => QuoteStatus::Converted,
-                'changed_by_user_id' => $actor->id,
-                'notes' => 'Cotizacion convertida a vuelo.',
-            ]);
+            $this->markQuoteConverted($actor, $lockedQuote, 'Cotizacion convertida a vuelo.');
 
             return $flight->refresh()->load(['quote', 'statusHistory']);
         });
@@ -92,6 +89,28 @@ class ConvertQuoteToFlight
         }
 
         throw new RuntimeException('Converted quote does not have an associated flight.');
+    }
+
+    private function markQuoteConverted(User $actor, Quote $quote, string $notes): void
+    {
+        if ($quote->status === QuoteStatus::Converted) {
+            return;
+        }
+
+        $fromStatus = $quote->status;
+
+        $quote->forceFill([
+            'status' => QuoteStatus::Converted,
+            'approved_at' => $quote->approved_at ?? now(),
+            'converted_at' => $quote->converted_at ?? now(),
+        ])->save();
+
+        $quote->statusHistory()->create([
+            'from_status' => $fromStatus,
+            'to_status' => QuoteStatus::Converted,
+            'changed_by_user_id' => $actor->id,
+            'notes' => $notes,
+        ]);
     }
 
     private function utc($date): CarbonImmutable

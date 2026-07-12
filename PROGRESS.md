@@ -2,9 +2,9 @@
 
 ## Estado
 
-- Ultima tarea completada: QUOTE-UI-001 - Crear Wizard Filament de cotizacion y gestion inicial de vuelo
-- Tarea actual: QUOTE-IDEMP-001 - Blindar conversion idempotente ante reintentos
-- Siguiente tarea: LIGHT-001 - Aplicar Light mode Filament global y revision visual
+- Ultima tarea completada: QUOTE-IDEMP-001 - Blindar conversion idempotente ante reintentos
+- Tarea actual: LIGHT-001 - Aplicar Light mode Filament global y revision visual
+- Siguiente tarea: ninguna del sprint correctivo antes de cierre
 
 ## Plan actual
 
@@ -12,7 +12,8 @@
 2. NAV-001 DONE: fuente de verdad, redirecciones y pruebas de entrada canonica actualizadas.
 3. QUOTE-LIFE-001 DONE: estados `draft`, `sent`, `dismissed`, `converted`; conversion implica aprobacion.
 4. QUOTE-UI-001 DONE: listado separado, Wizard de cotizacion, ver/editar y gestion inicial de vuelo.
-5. QUOTE-IDEMP-001 READY: blindar conversion ante doble envio y duplicados.
+5. QUOTE-IDEMP-001 DONE: conversion reutiliza vuelo existente y evita duplicado por `quote_id`.
+6. LIGHT-001 READY: aplicar tema claro global y revision visual.
 
 ## Pruebas ejecutadas
 
@@ -35,6 +36,11 @@
 - QUOTE-UI-001: `./vendor/bin/pint --test` - passed.
 - QUOTE-UI-001: `npm run build` - passed.
 - QUOTE-UI-001: `php artisan migrate:status` - all migrations ran through `2026_07_11_223100_add_student_to_quotes_table`.
+- QUOTE-IDEMP-001: `php artisan test tests/Feature/Quotes/QuoteConversionTest.php tests/Feature/Filament/QuotesHubTest.php tests/Feature/Quality/MainDemoFlowTest.php` - 7 passed, 97 assertions.
+- QUOTE-IDEMP-001: `php artisan test` - 189 passed, 971 assertions.
+- QUOTE-IDEMP-001: `./vendor/bin/pint --test` - passed.
+- QUOTE-IDEMP-001: `npm run build` - passed.
+- QUOTE-IDEMP-001: `php artisan migrate:status` - all migrations ran through `2026_07_11_223100_add_student_to_quotes_table`.
 - `php artisan test` - 29 passed, 64 assertions.
 - `./vendor/bin/pint --test` - passed.
 - `npm run build` - passed.

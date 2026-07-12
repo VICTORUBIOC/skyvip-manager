@@ -10,6 +10,7 @@ use App\Models\Aircraft;
 use App\Models\AircraftHourlyRate;
 use App\Models\AircraftRouteEstimate;
 use App\Models\Customer;
+use App\Models\Flight;
 use App\Models\FlightType;
 use App\Models\Route;
 use App\Models\TariffVersion;
@@ -95,6 +96,35 @@ test('dismissed quotes cannot be converted to flights', function () {
         scheduledDepartureAt: CarbonImmutable::parse('2026-08-01 09:00:00', 'America/Guayaquil'),
     ));
 })->throws(AuthorizationException::class);
+
+test('conversion reuses an existing flight when quote status is stale', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $manager = User::factory()->create();
+    $manager->assignRole(RoleName::Management->value);
+
+    $operations = User::factory()->create();
+    $operations->assignRole(RoleName::Operations->value);
+
+    $quote = sentConversionQuote($manager);
+
+    $existingFlight = Flight::factory()->create([
+        'quote_id' => $quote->id,
+        'customer_id' => $quote->customer_id,
+        'aircraft_id' => $quote->aircraft_id,
+        'route_id' => $quote->route_id,
+        'flight_type_id' => $quote->flight_type_id,
+        'status' => FlightStatus::PendingAssignment,
+        'scheduled_departure_at' => null,
+    ]);
+
+    $flight = app(ConvertQuoteToFlight::class)->handle($operations, $quote->refresh(), new QuoteConversionData);
+
+    expect($flight->id)->toBe($existingFlight->id);
+    expect($quote->refresh()->status)->toBe(QuoteStatus::Converted);
+    expect(Flight::where('quote_id', $quote->id)->count())->toBe(1);
+    expect($quote->statusHistory()->where('to_status', QuoteStatus::Converted->value)->count())->toBe(1);
+});
 
 function sentConversionQuote(User $manager)
 {

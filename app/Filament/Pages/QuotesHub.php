@@ -14,6 +14,7 @@ use App\Models\Quote;
 use App\Models\Route;
 use App\ValueObjects\Quotes\QuoteConversionData;
 use BackedEnum;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -97,13 +98,25 @@ class QuotesHub extends Page
 
     public function convertQuote(int $quoteId): void
     {
+        $quote = Quote::query()
+            ->with('flight')
+            ->findOrFail($quoteId);
+        $alreadyConverted = $quote->flight !== null || $quote->status === QuoteStatus::Converted;
+
         $flight = app(ConvertQuoteToFlight::class)->handle(
             actor: auth()->user(),
-            quote: Quote::query()->findOrFail($quoteId),
+            quote: $quote,
             data: new QuoteConversionData(
                 dispatchNotes: 'Vuelo creado desde pantalla de cotizaciones.',
             ),
         );
+
+        if ($alreadyConverted) {
+            Notification::make()
+                ->title('Esta cotizacion ya fue convertida. Abriendo el vuelo existente.')
+                ->info()
+                ->send();
+        }
 
         $this->redirect(FlightDetail::getUrl(['record' => $flight->id], panel: 'admin', isAbsolute: false), navigate: true);
     }
