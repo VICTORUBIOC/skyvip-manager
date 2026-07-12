@@ -4,6 +4,7 @@ namespace App\Services\Pricing;
 
 use App\Models\AircraftHourlyRate;
 use App\Models\AircraftRouteEstimate;
+use App\Models\TariffPaymentMethod;
 use App\Models\TariffSurcharge;
 use App\Models\TariffVersion;
 use App\ValueObjects\Pricing\QuotePrice;
@@ -31,18 +32,32 @@ class QuotePricingService
         );
 
         $baseCents = $this->hourlyAmount((string) $rate->hourly_rate, $chargeableMinutes);
-        $discountCents = $this->moneyToCents($input->discountAmount);
+        $manualDiscountCents = $this->moneyToCents($input->discountAmount);
+
+        if ($manualDiscountCents > $baseCents) {
+            throw new InvalidArgumentException('Quote discount cannot be greater than the base amount.');
+        }
+
+        $paymentAdjustment = $this->paymentAdjustment($tariff, $input->paymentMethod, $baseCents - $manualDiscountCents);
+        $discountCents = $manualDiscountCents + $paymentAdjustment['discount_cents'];
 
         if ($discountCents > $baseCents) {
             throw new InvalidArgumentException('Quote discount cannot be greater than the base amount.');
         }
 
-        $surchargeCharges = $this->surchargeCharges($tariff, $input->surchargeCodes, $baseCents - $discountCents);
-        $paymentCharge = $this->paymentCharge($input->paymentMethod, $baseCents - $discountCents);
-        $charges = array_values(array_filter([...$surchargeCharges, $paymentCharge]));
+        $surchargeCharges = $this->surchargeCharges(
+            tariff: $tariff,
+            aircraftId: $input->aircraftId,
+            routeId: $input->routeId,
+            codes: $input->surchargeCodes,
+            baseAfterDiscountCents: $baseCents - $discountCents,
+        );
+        $charges = array_values(array_filter([...$surchargeCharges, $paymentAdjustment['charge']]));
         $surchargeCents = array_sum(array_column($charges, 'amount_cents'));
 
-        $taxPercentage = $input->taxPercentage ?? (string) config('skyvip.pricing.tax_percentage', '0.000');
+        $taxPercentage = $input->taxPercentage
+            ?? $tariff->tax_percentage
+            ?? (string) config('skyvip.pricing.tax_percentage', '0.000');
         $taxableCents = $baseCents - $discountCents + $surchargeCents;
         $taxCents = $this->percentageOf($taxableCents, $taxPercentage);
         $totalCents = $taxableCents + $taxCents;
@@ -76,8 +91,15 @@ class QuotePricingService
                 'billing_minutes_source' => (string) config('skyvip.pricing.billing_minutes_source', 'flight'),
                 'chargeable_minutes' => $chargeableMinutes,
             ],
-            'payment_method' => $input->paymentMethod,
+            'payment_method' => [
+                'code' => $input->paymentMethod,
+                'name' => $paymentAdjustment['name'],
+                'discount_percentage' => $paymentAdjustment['discount_percentage'],
+                'surcharge_percentage' => $paymentAdjustment['surcharge_percentage'],
+            ],
             'discount' => $this->centsToMoney($discountCents),
+            'manual_discount' => $this->centsToMoney($manualDiscountCents),
+            'payment_discount' => $this->centsToMoney($paymentAdjustment['discount_cents']),
             'tax' => [
                 'percentage' => $taxPercentage,
                 'amount' => $this->centsToMoney($taxCents),
@@ -174,11 +196,18 @@ class QuotePricingService
      * @param  list<string>|null  $codes
      * @return list<array<string, mixed>>
      */
-    private function surchargeCharges(TariffVersion $tariff, ?array $codes, int $baseAfterDiscountCents): array
-    {
+    private function surchargeCharges(
+        TariffVersion $tariff,
+        int $aircraftId,
+        int $routeId,
+        ?array $codes,
+        int $baseAfterDiscountCents,
+    ): array {
         $query = TariffSurcharge::query()
             ->where('tariff_version_id', $tariff->id)
             ->where('is_active', true)
+            ->where(fn ($query) => $query->whereNull('aircraft_id')->orWhere('aircraft_id', $aircraftId))
+            ->where(fn ($query) => $query->whereNull('route_id')->orWhere('route_id', $routeId))
             ->orderBy('code');
 
         if ($codes !== null) {
@@ -215,9 +244,66 @@ class QuotePricingService
     }
 
     /**
-     * @return array<string, mixed>|null
+     * @return array{
+     *     name: string,
+     *     discount_cents: int,
+     *     discount_percentage: string|null,
+     *     surcharge_percentage: string|null,
+     *     charge: array<string, mixed>|null
+     * }
      */
-    private function paymentCharge(string $paymentMethod, int $baseAfterDiscountCents): ?array
+    private function paymentAdjustment(TariffVersion $tariff, string $paymentMethod, int $baseAfterDiscountCents): array
+    {
+        $method = TariffPaymentMethod::query()
+            ->where('tariff_version_id', $tariff->id)
+            ->where('code', $paymentMethod)
+            ->where('is_active', true)
+            ->first();
+
+        if ($method instanceof TariffPaymentMethod) {
+            $discountCents = $method->discount_percentage === null
+                ? 0
+                : $this->percentageOf($baseAfterDiscountCents, (string) $method->discount_percentage);
+
+            $fixedCents = $method->amount === null ? 0 : $this->moneyToCents((string) $method->amount);
+            $surchargeCents = $method->surcharge_percentage === null
+                ? 0
+                : $this->percentageOf($baseAfterDiscountCents, (string) $method->surcharge_percentage);
+            $chargeCents = $fixedCents + $surchargeCents;
+
+            return [
+                'name' => $method->name,
+                'discount_cents' => $discountCents,
+                'discount_percentage' => $method->discount_percentage,
+                'surcharge_percentage' => $method->surcharge_percentage,
+                'charge' => $chargeCents === 0 ? null : [
+                    'code' => 'PAYMENT-'.strtoupper($paymentMethod),
+                    'name' => $method->name,
+                    'category' => 'payment_method',
+                    'amount_cents' => $chargeCents,
+                    'source' => [
+                        'type' => 'tariff_payment_method',
+                        'tariff_payment_method_id' => $method->id,
+                        'fixed_amount' => $method->amount,
+                        'percentage' => $method->surcharge_percentage,
+                    ],
+                ],
+            ];
+        }
+
+        return $this->configuredPaymentAdjustment($paymentMethod, $baseAfterDiscountCents);
+    }
+
+    /**
+     * @return array{
+     *     name: string,
+     *     discount_cents: int,
+     *     discount_percentage: string|null,
+     *     surcharge_percentage: string|null,
+     *     charge: array<string, mixed>|null
+     * }
+     */
+    private function configuredPaymentAdjustment(string $paymentMethod, int $baseAfterDiscountCents): array
     {
         $methods = config('skyvip.pricing.payment_methods', []);
         $method = $methods[$paymentMethod] ?? null;
@@ -231,20 +317,22 @@ class QuotePricingService
         $percentageCents = $percentage === null ? 0 : $this->percentageOf($baseAfterDiscountCents, (string) $percentage);
         $amountCents = $fixedCents + $percentageCents;
 
-        if ($amountCents === 0) {
-            return null;
-        }
-
         return [
-            'code' => 'PAYMENT-'.strtoupper($paymentMethod),
             'name' => $method['label'] ?? $paymentMethod,
-            'category' => 'payment_method',
-            'amount_cents' => $amountCents,
-            'source' => [
-                'type' => 'payment_method',
-                'payment_method' => $paymentMethod,
-                'fixed_amount' => $method['adjustment_amount'] ?? '0.00',
-                'percentage' => $percentage,
+            'discount_cents' => 0,
+            'discount_percentage' => null,
+            'surcharge_percentage' => $percentage === null ? null : (string) $percentage,
+            'charge' => $amountCents === 0 ? null : [
+                'code' => 'PAYMENT-'.strtoupper($paymentMethod),
+                'name' => $method['label'] ?? $paymentMethod,
+                'category' => 'payment_method',
+                'amount_cents' => $amountCents,
+                'source' => [
+                    'type' => 'payment_method',
+                    'payment_method' => $paymentMethod,
+                    'fixed_amount' => $method['adjustment_amount'] ?? '0.00',
+                    'percentage' => $percentage,
+                ],
             ],
         ];
     }

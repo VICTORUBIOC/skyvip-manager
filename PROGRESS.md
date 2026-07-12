@@ -2,8 +2,8 @@
 
 ## Estado
 
-- Ultima tarea completada: DASH-REFINE-001 - Redisenar dashboard principal por rol en Light mode
-- Tarea actual: PRICING-EXCEL-001 BLOCKED por archivo Excel no disponible
+- Ultima tarea completada: PRICING-EXCEL-001 - Importar y normalizar tarifario Seneca/Cessna 172
+- Tarea actual: REL-003 DEFERRED hasta autorizacion explicita de merge
 - Siguiente tarea: REL-003 queda DEFERRED hasta autorizacion explicita de merge
 
 ## Plan actual
@@ -21,11 +21,24 @@
 11. QUOTE-ACTIONS-001 DONE: matriz explicita de acciones visibles por estado.
 12. QUOTE-WIZARD-UX-001 DONE: wizard con resumen de calculo y avance deshabilitado si faltan campos esenciales.
 13. FLIGHT-MANAGE-UX-001 DONE: detalle de vuelo muestra resumen de cotizacion convertida y aeronave heredada.
-14. PRICING-EXCEL-001 BLOCKED: no existe `/mnt/data/TARIFARIO SENECA Y CESSNA 172.xlsx`; tampoco se encontro `.xlsx` en repo o adjuntos.
+14. PRICING-EXCEL-001 DONE: Excel local procesado desde `storage/app/imports/TARIFARIO SENECA Y CESSNA 172.xlsx`; se normalizaron 2 hojas, 2 aeronaves, 21 rutas, 30 estimaciones, 3 metodos de pago, IVA 15% y recargo FBO configurable.
 15. REL-003 sigue DEFERRED; no se hizo merge a `main`.
 
 ## Pruebas ejecutadas
 
+- PRICING-EXCEL-001: `php artisan migrate --no-interaction` - migrated `2026_07_12_000100_add_tariff_payment_methods_and_surcharge_scope`.
+- PRICING-EXCEL-001: `php artisan db:seed --no-interaction` - roles, demo data and normalized tariff data seeded without wiping database.
+- PRICING-EXCEL-001: `php artisan test` - 200 passed, 1040 assertions.
+- PRICING-EXCEL-001: `./vendor/bin/pint --test` - first attempt failed on formatting in `QuotePricingService`; fixed with Pint.
+- PRICING-EXCEL-001: `./vendor/bin/pint --test` - passed.
+- PRICING-EXCEL-001: `npm run build` - passed.
+- PRICING-EXCEL-001: `php artisan test` - repeated after formatting; 200 passed, 1040 assertions.
+- PRICING-EXCEL-001: `php artisan migrate --no-interaction` - migrated `2026_07_12_000200_add_tax_percentage_to_tariff_versions`.
+- PRICING-EXCEL-001: `php artisan db:seed --no-interaction` - repeated after tax column; normalized tariff data reseeded without wiping database.
+- PRICING-EXCEL-001: `php artisan test` - final run passed, 200 passed, 1041 assertions.
+- PRICING-EXCEL-001: `./vendor/bin/pint --test` - final run passed.
+- PRICING-EXCEL-001: `npm run build` - final run passed.
+- PRICING-EXCEL-001: `php artisan migrate:status` - all migrations ran through `2026_07_12_000200_add_tax_percentage_to_tariff_versions`.
 - NAV-001: `php artisan test tests/Feature/DashboardTest.php tests/Feature/Auth/AuthenticationTest.php tests/Feature/Auth/RegistrationTest.php tests/Feature/Auth/PasswordConfirmationTest.php tests/Feature/Auth/EmailVerificationTest.php tests/Feature/Filament/AdminPanelTest.php tests/Feature/Quality/MainDemoFlowTest.php` - 19 passed, 98 assertions.
 - NAV-001: `php artisan test` - first full attempt failed due legacy expectations for `/` and `/settings/profile`; tests updated to expect Filament redirects.
 - NAV-001: `php artisan test` - 186 passed, 939 assertions.

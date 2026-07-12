@@ -22,6 +22,7 @@
 `QUOTE-001` agrega un servicio de pricing provisional en `app/Services/Pricing/QuotePricingService.php`.
 El calculo usa tarifa horaria, estimado de ruta, tiempo facturable, descuento, recargos activos, forma de pago e IVA configurable.
 La configuracion vive en `config/skyvip.php` y queda marcada como demo/provisional; no define reglas finales tributarias, financieras ni comerciales.
+`PRICING-EXCEL-001` importa el tarifario local Seneca/Cessna 172 a datos versionados en base. Las formas de pago y sus descuentos se consultan desde `tariff_payment_methods` cuando existen; `config/skyvip.php` queda solo como respaldo provisional para tarifarios antiguos o pruebas sin metodos sembrados. El FBO detectado para `GYE-QUITO-GYE` queda registrado como recargo configurable inactivo hasta confirmar aplicacion e IVA.
 
 `QUOTE-002` crea y edita cotizaciones desde Actions transaccionales en `app/Actions/Quotes`.
 Las cotizaciones nuevas quedan en estado `draft`, la edicion recalcula snapshot/cargos y solo se permite mientras la cotizacion este en borrador.

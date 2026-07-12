@@ -70,6 +70,7 @@ Las cotizaciones guardan estudiante opcional cuando aplica, campos separados par
 Los estados versionados para la demo son `draft`, `sent`, `dismissed` y `converted`; no existe `approved` como estado. El campo `approved_at` se conserva para trazabilidad historica y se llena al convertir, porque la conversion implica aprobacion.
 
 `QUOTE-001` usa esos campos desde un resultado de pricing tipado. El snapshot guarda tarifa, tiempo, forma de pago, descuento, IVA, recargos y una marca provisional. Las formas de pago, fuente de minutos facturables e IVA inicial se configuran en `config/skyvip.php`.
+`PRICING-EXCEL-001` agrega `tariff_payment_methods` para descuentos/ajustes por forma de pago versionados por tarifario, `tax_percentage` en `tariff_versions` y alcance opcional `aircraft_id`/`route_id` a `tariff_surcharges`. El seeder `TariffDataSeeder` consume `database/seeders/data/tarifario_skyvip.php` y es repetible mediante `updateOrCreate`.
 
 `QUOTE-002` persiste cotizaciones y sus `quote_charges` desde Actions. Al editar un borrador, los cargos se reemplazan por el resultado recalculado para evitar totales y snapshots divergentes.
 

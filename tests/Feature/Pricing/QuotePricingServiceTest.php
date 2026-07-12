@@ -4,10 +4,12 @@ use App\Models\Aircraft;
 use App\Models\AircraftHourlyRate;
 use App\Models\AircraftRouteEstimate;
 use App\Models\Route;
+use App\Models\TariffPaymentMethod;
 use App\Models\TariffSurcharge;
 use App\Models\TariffVersion;
 use App\Services\Pricing\QuotePricingService;
 use App\ValueObjects\Pricing\QuotePricingInput;
+use Database\Seeders\TariffDataSeeder;
 
 test('quote pricing calculates aircraft route time discount tax surcharges and snapshot', function () {
     [$aircraft, $route, $tariff] = pricingFixture();
@@ -113,6 +115,60 @@ test('quote pricing supports configured payment method adjustments and selected 
         'category' => 'payment_method',
         'amount' => '1.80',
     ]);
+});
+
+test('quote pricing matches normalized Seneca and Cessna tariff spreadsheet cases', function () {
+    $this->seed(TariffDataSeeder::class);
+
+    /** @var array<string, mixed> $tariffData */
+    $tariffData = require database_path('seeders/data/tarifario_skyvip.php');
+    $tariff = TariffVersion::query()->where('name', $tariffData['tariff_version']['name'])->firstOrFail();
+
+    expect(Route::query()->where('notes', 'like', '%tarifario Excel%')->count())->toBe(21);
+    expect(AircraftRouteEstimate::query()->where('tariff_version_id', $tariff->id)->count())->toBe(30);
+    expect(AircraftHourlyRate::query()->where('tariff_version_id', $tariff->id)->count())->toBe(2);
+    expect(TariffPaymentMethod::query()->where('tariff_version_id', $tariff->id)->count())->toBe(3);
+
+    $fbo = TariffSurcharge::query()
+        ->where('tariff_version_id', $tariff->id)
+        ->where('code', 'FBO-GYE-UIO')
+        ->firstOrFail();
+
+    expect($fbo->amount)->toBe('600.00');
+    expect($fbo->is_active)->toBeFalse();
+
+    foreach ($tariffData['test_cases'] as $case) {
+        $aircraft = Aircraft::query()->where('registration', $case['aircraft_registration'])->firstOrFail();
+        $route = Route::query()->where('name', $case['route_name'])->firstOrFail();
+
+        $price = app(QuotePricingService::class)->calculate(new QuotePricingInput(
+            aircraftId: $aircraft->id,
+            routeId: $route->id,
+            tariffVersionId: $tariff->id,
+            paymentMethod: $case['payment_method'],
+            taxPercentage: $tariffData['tax_percentage'],
+        ));
+
+        expect($price->baseAmount)->toBe($case['base_amount']);
+        expect($price->discountAmount)->toBe($case['discount_amount']);
+        expect($price->taxAmount)->toBe($case['tax_amount']);
+        expect($price->totalAmount)->toBe($case['total_amount']);
+        expect($price->snapshot['payment_method']['code'])->toBe($case['payment_method']);
+        expect($price->snapshot['tax']['percentage'])->toBe($tariffData['tax_percentage']);
+    }
+
+    $defaultTaxCase = $tariffData['test_cases'][0];
+    $aircraft = Aircraft::query()->where('registration', $defaultTaxCase['aircraft_registration'])->firstOrFail();
+    $route = Route::query()->where('name', $defaultTaxCase['route_name'])->firstOrFail();
+
+    $price = app(QuotePricingService::class)->calculate(new QuotePricingInput(
+        aircraftId: $aircraft->id,
+        routeId: $route->id,
+        tariffVersionId: $tariff->id,
+        paymentMethod: $defaultTaxCase['payment_method'],
+    ));
+
+    expect($price->taxAmount)->toBe($defaultTaxCase['tax_amount']);
 });
 
 test('quote pricing fails when aircraft rate is missing', function () {

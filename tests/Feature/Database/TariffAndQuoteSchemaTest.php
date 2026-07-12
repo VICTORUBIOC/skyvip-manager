@@ -10,7 +10,7 @@ test('tariff and quote tables exist with expected columns', function (string $ta
 })->with([
     'tariff versions' => [
         'tariff_versions',
-        ['id', 'name', 'starts_on', 'ends_on', 'currency', 'is_active', 'notes', 'created_at', 'updated_at'],
+        ['id', 'name', 'starts_on', 'ends_on', 'currency', 'tax_percentage', 'is_active', 'notes', 'created_at', 'updated_at'],
     ],
     'aircraft hourly rates' => [
         'aircraft_hourly_rates',
@@ -32,7 +32,36 @@ test('tariff and quote tables exist with expected columns', function (string $ta
     ],
     'tariff surcharges' => [
         'tariff_surcharges',
-        ['id', 'tariff_version_id', 'code', 'name', 'amount', 'percentage', 'is_active', 'notes', 'created_at', 'updated_at'],
+        [
+            'id',
+            'tariff_version_id',
+            'aircraft_id',
+            'route_id',
+            'code',
+            'name',
+            'amount',
+            'percentage',
+            'is_active',
+            'notes',
+            'created_at',
+            'updated_at',
+        ],
+    ],
+    'tariff payment methods' => [
+        'tariff_payment_methods',
+        [
+            'id',
+            'tariff_version_id',
+            'code',
+            'name',
+            'discount_percentage',
+            'surcharge_percentage',
+            'amount',
+            'is_active',
+            'notes',
+            'created_at',
+            'updated_at',
+        ],
     ],
     'quotes' => [
         'quotes',

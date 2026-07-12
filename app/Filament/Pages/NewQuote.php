@@ -14,6 +14,8 @@ use App\Models\FlightType;
 use App\Models\Quote;
 use App\Models\Route;
 use App\Models\Student;
+use App\Models\TariffPaymentMethod;
+use App\Models\TariffVersion;
 use App\Models\User;
 use App\Services\Pricing\QuotePricingService;
 use App\ValueObjects\Pricing\QuotePrice;
@@ -65,7 +67,7 @@ class NewQuote extends Page
 
     public ?string $discountAmount = '0.00';
 
-    public ?string $taxPercentage = '0.000';
+    public ?string $taxPercentage = null;
 
     protected static function requiredPermission(): string
     {
@@ -251,6 +253,54 @@ class NewQuote extends Page
             ->get();
     }
 
+    /**
+     * @return Collection<int, array{code: string, name: string}>
+     */
+    public function paymentMethodOptions(): Collection
+    {
+        $tariff = $this->activeTariff();
+
+        if ($tariff instanceof TariffVersion) {
+            $methods = TariffPaymentMethod::query()
+                ->where('tariff_version_id', $tariff->id)
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(['code', 'name'])
+                ->map(fn (TariffPaymentMethod $method): array => [
+                    'code' => $method->code,
+                    'name' => $method->name,
+                ]);
+
+            if ($methods->isNotEmpty()) {
+                return $methods;
+            }
+        }
+
+        return collect(config('skyvip.pricing.payment_methods', []))
+            ->map(fn (array $method, string $code): array => [
+                'code' => $code,
+                'name' => $method['label'] ?? $code,
+            ])
+            ->values();
+    }
+
+    private function activeTariff(): ?TariffVersion
+    {
+        return TariffVersion::query()
+            ->where('is_active', true)
+            ->whereDate('starts_on', '<=', now()->toDateString())
+            ->where(fn ($query) => $query->whereNull('ends_on')->orWhereDate('ends_on', '>=', now()->toDateString()))
+            ->orderByDesc('starts_on')
+            ->first();
+    }
+
+    public function defaultTaxPercentage(): string
+    {
+        $tariff = $this->activeTariff();
+
+        return $tariff?->tax_percentage ?? (string) config('skyvip.pricing.tax_percentage', '0.000');
+    }
+
     protected function persistQuote()
     {
         $this->validateAll();
@@ -277,7 +327,7 @@ class NewQuote extends Page
             flightMinutes: $this->flightMinutes,
             paymentMethod: $this->paymentMethod,
             discountAmount: (string) $this->discountAmount,
-            taxPercentage: $this->taxPercentage,
+            taxPercentage: $this->taxPercentage ?? $this->defaultTaxPercentage(),
             notes: $this->notes,
         );
     }
@@ -342,7 +392,7 @@ class NewQuote extends Page
             'paymentMethod' => ['required', 'string'],
             'flightMinutes' => ['nullable', 'integer', 'min:1', 'max:1440'],
             'discountAmount' => ['required', 'regex:/^\d+(\.\d{1,2})?$/'],
-            'taxPercentage' => ['required', 'regex:/^\d+(\.\d{1,3})?$/'],
+            'taxPercentage' => ['nullable', 'regex:/^\d+(\.\d{1,3})?$/'],
         ];
     }
 

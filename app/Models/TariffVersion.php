@@ -16,6 +16,7 @@ class TariffVersion extends Model
         return [
             'starts_on' => 'date',
             'ends_on' => 'date',
+            'tax_percentage' => 'decimal:3',
             'is_active' => 'boolean',
         ];
     }
@@ -33,5 +34,10 @@ class TariffVersion extends Model
     public function surcharges()
     {
         return $this->hasMany(TariffSurcharge::class);
+    }
+
+    public function paymentMethods()
+    {
+        return $this->hasMany(TariffPaymentMethod::class);
     }
 }

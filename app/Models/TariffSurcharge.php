@@ -14,6 +14,8 @@ class TariffSurcharge extends Model
     protected function casts(): array
     {
         return [
+            'aircraft_id' => 'integer',
+            'route_id' => 'integer',
             'amount' => 'decimal:2',
             'percentage' => 'decimal:3',
             'is_active' => 'boolean',
@@ -23,5 +25,15 @@ class TariffSurcharge extends Model
     public function tariffVersion()
     {
         return $this->belongsTo(TariffVersion::class);
+    }
+
+    public function aircraft()
+    {
+        return $this->belongsTo(Aircraft::class);
+    }
+
+    public function route()
+    {
+        return $this->belongsTo(Route::class);
     }
 }

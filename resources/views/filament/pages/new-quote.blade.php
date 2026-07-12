@@ -168,9 +168,9 @@
                     <label class="space-y-1 text-sm">
                         <span class="text-slate-700">Forma de pago</span>
                         <select wire:model.live="paymentMethod" class="w-full rounded-md border-slate-200 bg-white text-slate-900">
-                            <option value="transfer">Transferencia</option>
-                            <option value="cash">Efectivo</option>
-                            <option value="card">Tarjeta</option>
+                            @foreach ($this->paymentMethodOptions() as $method)
+                                <option value="{{ $method['code'] }}">{{ $method['name'] }}</option>
+                            @endforeach
                         </select>
                     </label>
                     <label class="space-y-1 text-sm">
@@ -185,7 +185,7 @@
                     </label>
                     <label class="space-y-1 text-sm">
                         <span class="text-slate-700">IVA % provisional</span>
-                        <input wire:model.live="taxPercentage" inputmode="decimal" class="w-full rounded-md border-slate-200 bg-white text-slate-900" />
+                        <input wire:model.live="taxPercentage" inputmode="decimal" class="w-full rounded-md border-slate-200 bg-white text-slate-900" placeholder="{{ $this->defaultTaxPercentage() }}" />
                         @error('taxPercentage') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
                     </label>
                 </div>
