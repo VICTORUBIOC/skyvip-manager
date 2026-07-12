@@ -3,7 +3,7 @@
 ## Estado
 
 - Ultima tarea completada: DASH-REFINE-001 - Redisenar dashboard principal por rol en Light mode
-- Tarea actual: QUOTE-ACTIONS-001 / QUOTE-WIZARD-UX-001
+- Tarea actual: PRICING-EXCEL-001 BLOCKED por archivo Excel no disponible
 - Siguiente tarea: REL-003 queda DEFERRED hasta autorizacion explicita de merge
 
 ## Plan actual
@@ -21,7 +21,8 @@
 11. QUOTE-ACTIONS-001 DONE: matriz explicita de acciones visibles por estado.
 12. QUOTE-WIZARD-UX-001 DONE: wizard con resumen de calculo y avance deshabilitado si faltan campos esenciales.
 13. FLIGHT-MANAGE-UX-001 DONE: detalle de vuelo muestra resumen de cotizacion convertida y aeronave heredada.
-14. REL-003 sigue DEFERRED; no se hizo merge a `main`.
+14. PRICING-EXCEL-001 BLOCKED: no existe `/mnt/data/TARIFARIO SENECA Y CESSNA 172.xlsx`; tampoco se encontro `.xlsx` en repo o adjuntos.
+15. REL-003 sigue DEFERRED; no se hizo merge a `main`.
 
 ## Pruebas ejecutadas
 
@@ -68,6 +69,9 @@
 - QUOTE-ACTIONS-001/QUOTE-WIZARD-UX-001/FLIGHT-MANAGE-UX-001: `php artisan test tests/Feature/Filament/QuotesHubTest.php tests/Feature/Quotes/QuoteConversionTest.php tests/Feature/Filament/FlightBoardTest.php tests/Feature/Quality/MainDemoFlowTest.php` - 13 passed, 124 assertions.
 - QUOTE-ACTIONS-001/QUOTE-WIZARD-UX-001/FLIGHT-MANAGE-UX-001: `./vendor/bin/pint --test` - passed.
 - QUOTE-ACTIONS-001/QUOTE-WIZARD-UX-001/FLIGHT-MANAGE-UX-001: `npm run build` - passed.
+- Sprint UX/UI final: `php artisan test` - 198 passed, 1002 assertions.
+- Sprint UX/UI final: `./vendor/bin/pint --test` - passed.
+- Sprint UX/UI final: `npm run build` - passed.
 - `php artisan test` - 29 passed, 64 assertions.
 - `./vendor/bin/pint --test` - passed.
 - `npm run build` - passed.

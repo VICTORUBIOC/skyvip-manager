@@ -359,6 +359,7 @@ Dashboard de Operaciones obligatorio para la demo.
 | QUOTE-ACTIONS-001 | DONE | QUOTE-IDEMP-001 | Corregir acciones visibles por estado de cotizacion |
 | QUOTE-WIZARD-UX-001 | DONE | QUOTE-UI-001 | Mejorar resumen y avance guiado del wizard de cotizacion |
 | FLIGHT-MANAGE-UX-001 | DONE | QUOTE-UI-001 | Mostrar resumen de cotizacion al gestionar vuelo convertido |
+| PRICING-EXCEL-001 | BLOCKED | QUOTE-WIZARD-UX-001 | Sembrar tarifario desde Excel SENECA/CESSNA |
 
 ### NAV-001 — Filament canónico
 
@@ -471,6 +472,14 @@ Dashboard de Operaciones obligatorio para la demo.
 - Detalle de vuelo muestra resumen de cotizacion convertida.
 - Aeronave heredada queda visible.
 - Gestion inicial mantiene asignacion de piloto, instructor, horarios y notas.
+
+### PRICING-EXCEL-001 — Tarifario desde Excel
+
+**Bloqueo:**
+
+- El archivo requerido `/mnt/data/TARIFARIO SENECA Y CESSNA 172.xlsx` no existe en este entorno.
+- Tampoco hay archivos `.xlsx` disponibles en el repositorio ni en adjuntos locales.
+- No se pueden extraer rutas, aeronaves, horas, tarifas ni recargos sin inventar datos.
 
 ---
 
