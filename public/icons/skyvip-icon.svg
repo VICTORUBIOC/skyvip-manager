@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SKY VIP">
+    <rect width="512" height="512" rx="96" fill="#071115"/>
+    <path d="M88 296h336" stroke="#2dd4bf" stroke-width="28" stroke-linecap="round"/>
+    <path d="M256 96l56 176 112 24-112 24-56 96-56-96-112-24 112-24 56-176z" fill="#e5f6fb"/>
+    <circle cx="256" cy="296" r="32" fill="#071115"/>
+    <path d="M176 400h160" stroke="#fbbf24" stroke-width="20" stroke-linecap="round"/>
+</svg>

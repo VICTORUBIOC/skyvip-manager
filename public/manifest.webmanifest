@@ -1,0 +1,26 @@
+{
+    "name": "SKY VIP Operaciones",
+    "short_name": "SKY VIP",
+    "description": "MVP operativo interno para la demo SKY VIP.",
+    "start_url": "/admin",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#071115",
+    "theme_color": "#071115",
+    "categories": ["business", "productivity"],
+    "icons": [
+        {
+            "src": "/icons/skyvip-icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/skyvip-maskable.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "maskable"
+        }
+    ]
+}

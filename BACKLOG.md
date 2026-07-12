@@ -331,8 +331,8 @@ Dashboard de Operaciones obligatorio para la demo.
 
 | ID | Estado | Dependencias | Tarea |
 |---|---|---|---|
-| PWA-001 | READY | DASH-005 | Manifest e instalación |
-| QA-001 | PENDING | DASH-005 | Pruebas de flujo principal |
+| PWA-001 | DONE | DASH-005 | Manifest e instalación |
+| QA-001 | READY | DASH-005 | Pruebas de flujo principal |
 | QA-002 | PENDING | QA-001 | Revisión de permisos |
 | QA-003 | PENDING | QA-002 | Revisión responsive |
 | QA-004 | PENDING | QA-003 | Limpieza, Pint y build |

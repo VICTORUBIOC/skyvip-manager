@@ -2,17 +2,17 @@
 
 ## Estado
 
-- Ultima tarea completada: DASH-005 - Responsive y visualizacion final
-- Tarea actual: PWA-001 - Manifest e instalacion
-- Siguiente tarea: QA-001 - Pruebas de flujo principal
+- Ultima tarea completada: PWA-001 - Manifest e instalacion
+- Tarea actual: QA-001 - Pruebas de flujo principal
+- Siguiente tarea: QA-002 - Revision de permisos
 
 ## Plan actual
 
-1. Marcar PWA-001 en progreso.
-2. Definir manifest e instalacion PWA segun alcance.
-3. Implementar assets y configuracion sin afectar dashboards.
+1. Marcar QA-001 en progreso.
+2. Crear una prueba automatizada del flujo principal completo de demo.
+3. Verificar que el cierre actualice estudiante, combustible, mantenimiento, finanzas, alertas y KPIs.
 4. Ejecutar pruebas, Pint y build.
-5. Marcar PWA-001 como DONE y promover QA-001.
+5. Marcar QA-001 como DONE y promover QA-002.
 
 ## Pruebas ejecutadas
 
@@ -281,6 +281,13 @@
 - DASH-005: `./vendor/bin/pint --test` - passed.
 - DASH-005: `npm run build` - passed.
 - DASH-005: `php artisan migrate:status` - all migrations ran through `2026_07_11_222300_add_source_to_alerts_table`.
+- PWA-001: `php artisan test tests/Feature/Pwa/PwaInstallationTest.php` - 2 passed, 19 assertions.
+- PWA-001: `php artisan test` - 178 passed, 715 assertions.
+- PWA-001: `./vendor/bin/pint --test` - first attempt failed on import order in `AdminPanelProvider`.
+- PWA-001: `./vendor/bin/pint app/Providers/Filament/AdminPanelProvider.php` - fixed ordered imports.
+- PWA-001: `php artisan test` - 178 passed, 715 assertions.
+- PWA-001: `./vendor/bin/pint --test` - passed.
+- PWA-001: `npm run build` - passed.
 - DASH-005: `php artisan db:seed --no-interaction` - passed twice.
 - DASH-005: `php artisan test tests/Feature/Seeders/DemoDataSeederTest.php tests/Feature/Permissions/RoleAccessTest.php` - 9 passed, 91 assertions.
 
@@ -334,6 +341,7 @@
 - `feat(dashboard): add crew dashboard` - DASH-003.
 - `feat(dashboard): add maintenance dashboard` - DASH-004.
 - `feat(dashboard): polish responsive dashboards` - DASH-005.
+- `feat(pwa): add installable demo shell` - PWA-001.
 
 ## Bloqueos
 
