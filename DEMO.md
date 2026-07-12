@@ -2,16 +2,14 @@
 
 ## Credenciales ficticias
 
-Todos los usuarios usan la clave ficticia `password`.
-
-| Rol | Usuario |
-|---|---|
-| Administrador | `victor.rubio@skyvip.test` |
-| Gerencia | `gerencia.demo@skyvip.test` |
-| Operaciones | `operaciones.demo@skyvip.test` |
-| Piloto | `piloto.demo@skyvip.test` |
-| Instructor | `instructor.demo@skyvip.test` |
-| Mantenimiento | `mantenimiento.demo@skyvip.test` |
+| Rol | Nombre | Email | Password |
+|---|---|---|---|
+| Administrador | Victor Rubio | `victor.rubio@skyvip.test` | `password` |
+| Gerencia | Gerencia Demo | `gerencia.demo@skyvip.test` | `password` |
+| Operaciones | Operaciones Demo | `operaciones.demo@skyvip.test` | `password` |
+| Piloto | Piloto Demo | `piloto.demo@skyvip.test` | `password` |
+| Instructor | Instructor Demo | `instructor.demo@skyvip.test` | `password` |
+| Mantenimiento | Mantenimiento Demo | `mantenimiento.demo@skyvip.test` | `password` |
 
 ## Restaurar datos demo
 
