@@ -3,7 +3,7 @@
 ## Estado
 
 - Ultima tarea completada: DASH-REFINE-001 - Redisenar dashboard principal por rol en Light mode
-- Tarea actual: ninguna
+- Tarea actual: STUDENT-UX-001 / ALERT-UX-001
 - Siguiente tarea: REL-003 queda DEFERRED hasta autorizacion explicita de merge
 
 ## Plan actual
@@ -15,7 +15,10 @@
 5. QUOTE-IDEMP-001 DONE: conversion reutiliza vuelo existente y evita duplicado por `quote_id`.
 6. LIGHT-001 DONE: tema claro Filament aplicado y dark mode deshabilitado.
 7. DASH-REFINE-001 DONE: dashboards por rol redisenados con cuatro KPIs, consultas especificas, grafico financiero 7/30 dias, proximos vuelos, alertas y resumen de flota.
-8. REL-003 sigue DEFERRED; no se hizo merge a `main`.
+8. STUDENT-UX-001 DONE: Estudiantes ahora tiene listado, busqueda, creacion, edicion y gestion de inscripciones.
+9. ALERT-UX-001 DONE: Alertas ahora tiene listado filtrable, detalle, resolver/reabrir y enlace a vuelo relacionado.
+10. TOKEN-NAV-001 DONE: no existe modulo operativo Tokens; no se agrego navegacion ambigua.
+11. REL-003 sigue DEFERRED; no se hizo merge a `main`.
 
 ## Pruebas ejecutadas
 
@@ -54,6 +57,10 @@
 - DASH-REFINE-001: `./vendor/bin/pint --test` - first attempt failed on formatting/imports; fixed with Pint.
 - DASH-REFINE-001: `./vendor/bin/pint --test` - passed.
 - DASH-REFINE-001: `npm run build` - passed.
+- STUDENT-UX-001/ALERT-UX-001: `php artisan test tests/Feature/Filament/StudentsHubTest.php tests/Feature/Filament/AlertsHubTest.php tests/Feature/Filament/PanelNavigationTest.php` - 7 passed, 24 assertions.
+- STUDENT-UX-001/ALERT-UX-001: `npm run build` - passed.
+- STUDENT-UX-001/ALERT-UX-001: `./vendor/bin/pint --test` - first attempt failed on formatting/imports; fixed with Pint.
+- STUDENT-UX-001/ALERT-UX-001: `./vendor/bin/pint --test` - passed.
 - `php artisan test` - 29 passed, 64 assertions.
 - `./vendor/bin/pint --test` - passed.
 - `npm run build` - passed.

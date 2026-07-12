@@ -353,6 +353,9 @@ Dashboard de Operaciones obligatorio para la demo.
 | QUOTE-IDEMP-001 | DONE | QUOTE-UI-001 | Blindar conversión idempotente ante reintentos |
 | LIGHT-001 | DONE | QUOTE-IDEMP-001 | Aplicar Light mode Filament global y revisión visual |
 | DASH-REFINE-001 | DONE | LIGHT-001 | Rediseñar dashboard principal por rol en Light mode |
+| STUDENT-UX-001 | DONE | DASH-REFINE-001 | Convertir Estudiantes en módulo gestionable |
+| ALERT-UX-001 | DONE | DASH-REFINE-001 | Convertir Alertas en módulo gestionable |
+| TOKEN-NAV-001 | DONE | DASH-REFINE-001 | Confirmar que no existe módulo Tokens funcional en MVP |
 
 ### NAV-001 — Filament canónico
 
@@ -410,6 +413,35 @@ Dashboard de Operaciones obligatorio para la demo.
 - Estados y badges en espanol.
 - Sin textos `DEMO` en titulos de KPI.
 - Pruebas de calculo, flota, rol y acceso restringido.
+
+### STUDENT-UX-001 — Estudiantes gestionable
+
+**Criterios:**
+
+- Listado con búsqueda y filtro de estado.
+- Acción primaria `Nuevo estudiante`.
+- Ver y editar estudiantes.
+- Gestionar inscripción/programa desde el detalle.
+- Mostrar horas contratadas, voladas y restantes cuando existan.
+- Empty state útil.
+
+### ALERT-UX-001 — Alertas gestionable
+
+**Criterios:**
+
+- Listado con filtros por severidad, estado, tipo y fecha.
+- Ver detalle de alerta.
+- Resolver y reabrir alertas.
+- Navegar al vuelo relacionado cuando exista.
+- Empty state útil.
+
+### TOKEN-NAV-001 — Tokens
+
+**Criterios:**
+
+- No existe pantalla funcional de Tokens en el MVP.
+- No se agrega navegación ambigua.
+- Tokens se mantiene como concepto de diseño y autenticación, no como módulo operativo.
 
 ---
 

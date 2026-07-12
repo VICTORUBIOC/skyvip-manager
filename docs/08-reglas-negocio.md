@@ -90,6 +90,7 @@ Cuando una regla real falte, usar una configuración provisional claramente marc
 ## Estudiantes
 
 `STUDENT-001` acredita horas de estudiante al cierre operacional mediante `CreditStudentFlightHours`. Solo aplica a vuelos de entrenamiento con estudiante y matricula activa. La conversion de minutos `Flight` a horas queda provisional y configurable en `config/skyvip.php`.
+`STUDENT-UX-001` permite crear y editar estudiantes y gestionar inscripciones existentes desde Filament. No agrega reglas academicas nuevas; las horas restantes se calculan solo cuando el programa tiene `target_flight_hours`.
 
 ## Combustible
 
@@ -109,6 +110,7 @@ Cuando una regla real falte, usar una configuración provisional claramente marc
 ## Alertas
 
 `ALERT-001` genera alertas operativas al cierre operacional mediante `GenerateOperationalAlertsForFlight`. Las fuentes iniciales son consumo de combustible sobre umbral demo configurable y eventos de mantenimiento vinculados al vuelo. Las alertas se reintentan por `source` sin duplicarse.
+`ALERT-UX-001` permite resolver y reabrir alertas desde Filament sin crear nuevas reglas de severidad. Resolver registra `resolved_at`; reabrir limpia ese timestamp.
 
 ## Checklist
 
