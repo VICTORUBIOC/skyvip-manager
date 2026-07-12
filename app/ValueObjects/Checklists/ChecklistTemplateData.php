@@ -13,6 +13,8 @@ final readonly class ChecklistTemplateData
         public int $version,
         public array $items,
         public ?int $aircraftModelId = null,
+        public ?int $flightTypeId = null,
+        public ?string $responsibleRole = null,
         public bool $isActive = true,
         public ?string $notes = null,
     ) {}

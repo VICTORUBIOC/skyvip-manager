@@ -74,7 +74,15 @@ test('operational closure rejects pending and blocked checklists', function () {
     app(GenerateFlightChecklist::class)->handle($flight, operationalClosureTemplate());
 
     app(OperationallyCloseFlight::class)->handle($actor, $flight->refresh());
-})->throws(InvalidArgumentException::class, 'Flight checklists must be completed before operational closure.');
+})->throws(InvalidArgumentException::class, 'Critical checklist items must be completed before operational closure.');
+
+test('operational closure rejects flights without generated checklist', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    [$actor, $flight] = operationalClosureReadyFlight();
+
+    app(OperationallyCloseFlight::class)->handle($actor, $flight->refresh());
+})->throws(InvalidArgumentException::class, 'A generated flight checklist is required before operational closure.');
 
 test('operational closure rejects blocked checklists first', function () {
     $this->seed(RolesAndPermissionsSeeder::class);

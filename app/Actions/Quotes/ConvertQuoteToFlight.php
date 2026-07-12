@@ -2,6 +2,7 @@
 
 namespace App\Actions\Quotes;
 
+use App\Actions\Checklists\GenerateFlightChecklist;
 use App\Enums\Flights\FlightStatus;
 use App\Enums\Quotes\QuoteStatus;
 use App\Models\Flight;
@@ -15,6 +16,8 @@ use RuntimeException;
 
 class ConvertQuoteToFlight
 {
+    public function __construct(private readonly GenerateFlightChecklist $generateFlightChecklist) {}
+
     public function handle(User $actor, Quote $quote, QuoteConversionData $data): Flight
     {
         Gate::forUser($actor)->authorize('convert', $quote);
@@ -75,6 +78,8 @@ class ConvertQuoteToFlight
             ]);
 
             $this->markQuoteConverted($actor, $lockedQuote, 'Cotizacion convertida a vuelo.');
+
+            $this->generateFlightChecklist->handle($flight);
 
             return $flight->refresh()->load(['quote', 'statusHistory']);
         });

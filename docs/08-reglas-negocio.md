@@ -75,7 +75,7 @@ El cierre de vuelo no puede duplicar:
 - eventos de mantenimiento;
 - alertas.
 
-`CLOSE-003` cierra operacionalmente vuelos completados desde `OperationallyCloseFlight`. Requiere parametros calculados y checklists completados; registra `operationally_closed_at`, cambia estado a `operationally_closed` y escribe historial una sola vez.
+`CLOSE-003` cierra operacionalmente vuelos completados desde `OperationallyCloseFlight`. Requiere parametros calculados y al menos un checklist generado. Todo item obligatorio debe estar completo y ningun item critico puede quedar pendiente o bloqueado. Registra `operationally_closed_at`, cambia estado a `operationally_closed` y escribe historial una sola vez.
 `CLOSE-004` cierra administrativamente vuelos ya cerrados operacionalmente desde `AdministrativelyCloseFlight`. Registra `administratively_closed_at`, cambia estado a `administratively_closed` y escribe historial una sola vez.
 `CLOSE-005` prueba que los cierres no dupliquen historial ni timestamps y que se reviertan si falla el historial de estado.
 `CLOSE-006` expone cierre operacional y administrativo desde `FlightDetail` con confirmacion de usuario; la UI solo invoca Actions y muestra resumen de parametros, checklist e historial.
@@ -117,8 +117,8 @@ Cuando una regla real falte, usar una configuración provisional claramente marc
 
 ## Checklist
 
-`CHECK-001` crea plantillas desde `CreateChecklistTemplate` con items ordenados. Las plantillas demo deben marcarse como ficticias y no contener parametros tecnicos reales.
-`CHECK-002` genera checklists por vuelo desde `GenerateFlightChecklist`, copiando snapshots de plantilla e items. La generacion es idempotente por vuelo y plantilla.
+`CHECK-001` crea plantillas desde `CreateChecklistTemplate` con items ordenados. Las plantillas demo deben marcarse como ficticias y no contener parametros tecnicos reales. Las plantillas pueden asociarse a tipo de vuelo, modelo de aeronave y rol responsable.
+`CHECK-002` genera checklists por vuelo desde `GenerateFlightChecklist`, copiando snapshots de plantilla e items. La generacion es idempotente por vuelo completo: si el vuelo ya tiene checklist, retorna el existente. Si no existe plantilla compatible, registra una alerta operacional deduplicada.
 `CHECK-003` permite iniciar checklist y completar items. Al completar todos los items, el checklist pasa a `completed`.
 `CHECK-004` bloquea el checklist completo cuando un item critico se marca como `blocked`.
 `CHECK-005` expone la ejecucion tactil desde `FlightDetail`. Las acciones delegan en Actions y requieren el permiso granular `checklists.execute` junto con acceso al vuelo.

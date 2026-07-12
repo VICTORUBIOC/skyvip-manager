@@ -8,6 +8,7 @@ use App\Enums\Access\RoleName;
 use App\Enums\Flights\FlightStatus;
 use App\Enums\Quotes\QuoteStatus;
 use App\Filament\Pages\AlertsHub;
+use App\Filament\Pages\ChecklistTemplatesHub;
 use App\Filament\Pages\CrewDashboard;
 use App\Filament\Pages\CustomersHub;
 use App\Filament\Pages\FlightBoard;
@@ -99,6 +100,7 @@ function roleQaPages(): array
         StudentsHub::class,
         MaintenanceHub::class,
         AlertsHub::class,
+        ChecklistTemplatesHub::class,
     ];
 }
 
@@ -117,6 +119,7 @@ function roleQaExpectedPageAccess(): array
             QuotesHub::class,
             NewQuote::class,
             AlertsHub::class,
+            ChecklistTemplatesHub::class,
         ],
         RoleName::Operations->value => [
             OperationsDashboard::class,
@@ -125,6 +128,7 @@ function roleQaExpectedPageAccess(): array
             QuotesHub::class,
             NewQuote::class,
             AlertsHub::class,
+            ChecklistTemplatesHub::class,
         ],
         RoleName::Pilot->value => [
             CrewDashboard::class,
@@ -140,6 +144,7 @@ function roleQaExpectedPageAccess(): array
         RoleName::Maintenance->value => [
             MaintenanceHub::class,
             AlertsHub::class,
+            ChecklistTemplatesHub::class,
         ],
     ];
 }

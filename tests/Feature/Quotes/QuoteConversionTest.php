@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Checklists\CreateChecklistTemplate;
 use App\Actions\Quotes\ChangeQuoteStatus;
 use App\Actions\Quotes\ConvertQuoteToFlight;
 use App\Actions\Quotes\CreateQuote;
@@ -15,6 +16,8 @@ use App\Models\FlightType;
 use App\Models\Route;
 use App\Models\TariffVersion;
 use App\Models\User;
+use App\ValueObjects\Checklists\ChecklistTemplateData;
+use App\ValueObjects\Checklists\ChecklistTemplateItemData;
 use App\ValueObjects\Quotes\QuoteConversionData;
 use App\ValueObjects\Quotes\QuoteData;
 use Carbon\CarbonImmutable;
@@ -31,6 +34,7 @@ test('sent quotes can be converted to pending assignment flights once', function
     $operations->assignRole(RoleName::Operations->value);
 
     $quote = sentConversionQuote($manager);
+    quoteConversionChecklistTemplate($quote);
 
     $flight = app(ConvertQuoteToFlight::class)->handle($operations, $quote, new QuoteConversionData(
         scheduledDepartureAt: CarbonImmutable::parse('2026-08-01 09:00:00', 'America/Guayaquil'),
@@ -47,6 +51,7 @@ test('sent quotes can be converted to pending assignment flights once', function
     expect($flight->flight_type_id)->toBe($quote->flight_type_id);
     expect($flight->statusHistory)->toHaveCount(1);
     expect($flight->statusHistory->first()->to_status)->toBe(FlightStatus::PendingAssignment);
+    expect($flight->checklists()->count())->toBe(1);
 
     $quote->refresh();
 
@@ -177,4 +182,16 @@ function quoteConversionFixture(): array
     ]);
 
     return [$customer, $aircraft, $route, $flightType];
+}
+
+function quoteConversionChecklistTemplate($quote): void
+{
+    app(CreateChecklistTemplate::class)->handle(new ChecklistTemplateData(
+        name: 'Checklist conversion demo',
+        phase: 'preflight',
+        version: 1,
+        aircraftModelId: $quote->aircraft->aircraft_model_id,
+        flightTypeId: $quote->flight_type_id,
+        items: [new ChecklistTemplateItemData(label: 'Item conversion demo')],
+    ));
 }

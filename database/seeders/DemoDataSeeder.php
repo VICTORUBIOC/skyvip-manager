@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Access\RoleName;
 use App\Enums\Alerts\AlertSeverity;
 use App\Enums\Alerts\AlertStatus;
+use App\Enums\Checklists\ChecklistDataType;
 use App\Enums\Customers\CustomerType;
 use App\Enums\Finance\FinancialCategory;
 use App\Enums\Finance\FinancialEntrySource;
@@ -264,7 +266,13 @@ class DemoDataSeeder extends Seeder
 
         $template = ChecklistTemplate::query()->updateOrCreate(
             ['name' => 'Checklist demo resumido', 'phase' => 'preflight', 'version' => 1],
-            ['is_active' => true, 'notes' => 'Plantilla ficticia resumida para demo.'],
+            [
+                'aircraft_model_id' => $model->id,
+                'flight_type_id' => $charterType->id,
+                'responsible_role' => RoleName::Operations->value,
+                'is_active' => true,
+                'notes' => 'Plantilla ficticia resumida para demo. No contiene parametros tecnicos reales.',
+            ],
         );
 
         $item = ChecklistTemplateItem::query()->updateOrCreate(
@@ -272,6 +280,8 @@ class DemoDataSeeder extends Seeder
             [
                 'section' => 'General',
                 'description' => 'Item ficticio sin parametros tecnicos reales.',
+                'responsible_role' => RoleName::Operations->value,
+                'data_type' => ChecklistDataType::Confirmation->value,
                 'is_required' => true,
                 'is_critical' => false,
                 'sort_order' => 1,
@@ -283,6 +293,7 @@ class DemoDataSeeder extends Seeder
             [
                 'name_snapshot' => $template->name,
                 'phase_snapshot' => $template->phase,
+                'responsible_role_snapshot' => $template->responsible_role,
                 'version_snapshot' => $template->version,
             ],
         );
@@ -293,6 +304,8 @@ class DemoDataSeeder extends Seeder
                 'section_snapshot' => $item->section,
                 'label_snapshot' => $item->label,
                 'description_snapshot' => $item->description,
+                'responsible_role_snapshot' => $item->responsible_role,
+                'data_type_snapshot' => $item->data_type,
                 'is_required_snapshot' => $item->is_required,
                 'is_critical_snapshot' => $item->is_critical,
                 'sort_order' => $item->sort_order,

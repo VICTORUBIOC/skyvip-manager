@@ -107,10 +107,10 @@ El vuelo queda como entidad central de la operacion. `flight_parameters` mantien
 - `flight_checklists`
 - `flight_checklist_items`
 
-Los checklists ejecutados guardan snapshots de nombre, fase, version e items para preservar trazabilidad aunque cambie la plantilla.
+Los checklists ejecutados guardan snapshots de nombre, fase, responsable, version, tipo de dato e items para preservar trazabilidad aunque cambie la plantilla.
 
-`CHECK-001` crea `checklist_templates` y `checklist_template_items` desde una Action, manteniendo version, fase, orden y marcas de requerido/critico.
-`CHECK-002` crea `flight_checklists` y `flight_checklist_items` con snapshots para preservar trazabilidad.
+`CHECK-001` crea `checklist_templates` y `checklist_template_items` desde una Action, manteniendo version, fase, tipo de vuelo, modelo de aeronave, responsable, orden, tipo de dato y marcas de requerido/critico.
+`CHECK-002` crea `flight_checklists` y `flight_checklist_items` con snapshots para preservar trazabilidad. `flight_checklists.flight_id` es unico para impedir duplicados por reintentos.
 
 ## Módulos derivados
 

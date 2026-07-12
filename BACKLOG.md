@@ -361,6 +361,17 @@ Dashboard de Operaciones obligatorio para la demo.
 | FLIGHT-MANAGE-UX-001 | DONE | QUOTE-UI-001 | Mostrar resumen de cotizacion al gestionar vuelo convertido |
 | PRICING-EXCEL-001 | DONE | QUOTE-WIZARD-UX-001 | Sembrar tarifario desde Excel SENECA/CESSNA |
 
+---
+
+## Ciclo 10 — Sprint funcional clientes, checklists y alertas
+
+| ID | Estado | Dependencias | Tarea |
+|---|---|---|---|
+| CUSTOMER-BILLING-001 | DONE | PRICING-EXCEL-001 | Separar clientes, estudiantes y perfiles de facturacion |
+| CHECKLIST-AUTO-001 | DONE | CUSTOMER-BILLING-001 | Administrar plantillas y generar checklist automaticamente |
+| ALERT-LIFECYCLE-001 | READY | CHECKLIST-AUTO-001 | Completar ciclo de alertas operacionales |
+| PLATFORM-COVERAGE-001 | PENDING | ALERT-LIFECYCLE-001 | Cubrir clientes, checklists y alertas con pruebas finales |
+
 ### NAV-001 — Filament canónico
 
 **Criterios:**

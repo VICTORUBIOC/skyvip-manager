@@ -18,8 +18,10 @@ class CreateChecklistTemplate
         return DB::transaction(function () use ($data): ChecklistTemplate {
             $template = ChecklistTemplate::query()->create([
                 'aircraft_model_id' => $data->aircraftModelId,
+                'flight_type_id' => $data->flightTypeId,
                 'name' => $data->name,
                 'phase' => $data->phase,
+                'responsible_role' => $data->responsibleRole,
                 'version' => $data->version,
                 'is_active' => $data->isActive,
                 'notes' => $data->notes,
@@ -30,9 +32,11 @@ class CreateChecklistTemplate
                     'section' => $item->section,
                     'label' => $item->label,
                     'description' => $item->description,
+                    'responsible_role' => $item->responsibleRole,
+                    'data_type' => $item->dataType,
                     'is_required' => $item->isRequired,
                     'is_critical' => $item->isCritical,
-                    'sort_order' => $index + 1,
+                    'sort_order' => $item->sortOrder ?? $index + 1,
                 ]);
             }
 

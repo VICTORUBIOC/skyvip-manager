@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Actions\Checklists\BlockFlightChecklistItem;
 use App\Actions\Checklists\CompleteFlightChecklistItem;
+use App\Actions\Checklists\GenerateFlightChecklist;
 use App\Actions\Checklists\StartFlightChecklist;
 use App\Actions\Flights\AdministrativelyCloseFlight;
 use App\Actions\Flights\CalculateFlightParameters;
@@ -23,8 +24,10 @@ use App\ValueObjects\Flights\FlightData;
 use App\ValueObjects\Flights\FlightParameterData;
 use BackedEnum;
 use Carbon\CarbonImmutable;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Database\Eloquent\Builder;
+use InvalidArgumentException;
 
 class FlightDetail extends Page
 {
@@ -167,13 +170,51 @@ class FlightDetail extends Page
         $this->reloadFlight();
     }
 
+    public function generateChecklist(): void
+    {
+        abort_unless($this->actor()->can(PermissionName::UpdateFlights->value), 403);
+
+        if ($this->flight->checklists()->exists()) {
+            Notification::make()
+                ->title('El vuelo ya tiene checklist generado.')
+                ->warning()
+                ->send();
+
+            return;
+        }
+
+        $checklist = app(GenerateFlightChecklist::class)->handle($this->flight);
+
+        $notification = Notification::make()
+            ->title($checklist instanceof FlightChecklist ? 'Checklist generado.' : 'No existe plantilla compatible.')
+            ->body($checklist instanceof FlightChecklist ? null : 'Se registro una alerta operacional para seguimiento.');
+
+        $checklist instanceof FlightChecklist
+            ? $notification->success()
+            : $notification->warning();
+
+        $notification->send();
+
+        $this->reloadFlight();
+    }
+
     public function closeOperationally(): void
     {
-        app(OperationallyCloseFlight::class)->handle(
-            $this->actor(),
-            $this->flight,
-            'Cierre operacional desde detalle de vuelo.',
-        );
+        try {
+            app(OperationallyCloseFlight::class)->handle(
+                $this->actor(),
+                $this->flight,
+                'Cierre operacional desde detalle de vuelo.',
+            );
+        } catch (InvalidArgumentException $exception) {
+            Notification::make()
+                ->title('No se puede cerrar operacionalmente.')
+                ->body($exception->getMessage())
+                ->danger()
+                ->send();
+
+            return;
+        }
 
         $this->reloadFlight();
     }

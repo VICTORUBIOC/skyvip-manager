@@ -2,9 +2,9 @@
 
 ## Estado
 
-- Ultima tarea completada: PRICING-EXCEL-001 - Importar y normalizar tarifario Seneca/Cessna 172
-- Tarea actual: REL-003 DEFERRED hasta autorizacion explicita de merge
-- Siguiente tarea: REL-003 queda DEFERRED hasta autorizacion explicita de merge
+- Ultima tarea completada: CHECKLIST-AUTO-001 - Plantillas y generacion automatica de checklist
+- Tarea actual: ALERT-LIFECYCLE-001 READY
+- Siguiente tarea: ALERT-LIFECYCLE-001 - completar ciclo de alertas operacionales
 
 ## Plan actual
 
@@ -22,7 +22,9 @@
 12. QUOTE-WIZARD-UX-001 DONE: wizard con resumen de calculo y avance deshabilitado si faltan campos esenciales.
 13. FLIGHT-MANAGE-UX-001 DONE: detalle de vuelo muestra resumen de cotizacion convertida y aeronave heredada.
 14. PRICING-EXCEL-001 DONE: Excel local procesado desde `storage/app/imports/TARIFARIO SENECA Y CESSNA 172.xlsx`; se normalizaron 2 hojas, 2 aeronaves, 21 rutas, 30 estimaciones, 3 metodos de pago, IVA 15% y recargo FBO configurable.
-15. REL-003 sigue DEFERRED; no se hizo merge a `main`.
+15. CUSTOMER-BILLING-001 DONE: clientes persona/empresa, perfiles de facturacion, estudiantes vinculados a cliente persona y snapshot de facturacion en cotizaciones.
+16. CHECKLIST-AUTO-001 DONE: plantillas por tipo de vuelo/modelo, generacion automatica en creacion/conversion de vuelo, alerta por plantilla faltante y bloqueo de cierre sin checklist o con criticos pendientes.
+17. REL-003 sigue DEFERRED; no se hizo merge a `main`.
 
 ## Pruebas ejecutadas
 
@@ -39,6 +41,11 @@
 - PRICING-EXCEL-001: `./vendor/bin/pint --test` - final run passed.
 - PRICING-EXCEL-001: `npm run build` - final run passed.
 - PRICING-EXCEL-001: `php artisan migrate:status` - all migrations ran through `2026_07_12_000200_add_tax_percentage_to_tariff_versions`.
+- CUSTOMER-BILLING-001: `php artisan migrate --no-interaction` - migrated `2026_07_12_010000_add_customer_billing_profile_and_quote_billing_snapshot`.
+- CUSTOMER-BILLING-001: `php artisan test tests/Feature/Customers/CustomerBillingTest.php tests/Feature/Filament/StudentsHubTest.php tests/Feature/Quotes/QuoteActionsTest.php tests/Feature/Filament/QuotesHubTest.php tests/Feature/Database/CatalogAndFleetSchemaTest.php tests/Feature/Database/TariffAndQuoteSchemaTest.php` - 35 passed, 126 assertions.
+- CUSTOMER-BILLING-001: `php artisan test tests/Feature/Quality/RolePermissionMatrixTest.php` - 2 passed, 124 assertions.
+- CHECKLIST-AUTO-001: `php artisan migrate --no-interaction` - migrated `2026_07_12_020000_extend_checklist_templates_for_automation`.
+- CHECKLIST-AUTO-001: `php artisan test tests/Feature/Checklists/GenerateFlightChecklistTest.php tests/Feature/Checklists/CriticalChecklistBlockTest.php tests/Feature/Flights/OperationalClosureTest.php tests/Feature/Quotes/QuoteConversionTest.php tests/Feature/Quality/RolePermissionMatrixTest.php` - 18 passed, 195 assertions.
 - NAV-001: `php artisan test tests/Feature/DashboardTest.php tests/Feature/Auth/AuthenticationTest.php tests/Feature/Auth/RegistrationTest.php tests/Feature/Auth/PasswordConfirmationTest.php tests/Feature/Auth/EmailVerificationTest.php tests/Feature/Filament/AdminPanelTest.php tests/Feature/Quality/MainDemoFlowTest.php` - 19 passed, 98 assertions.
 - NAV-001: `php artisan test` - first full attempt failed due legacy expectations for `/` and `/settings/profile`; tests updated to expect Filament redirects.
 - NAV-001: `php artisan test` - 186 passed, 939 assertions.

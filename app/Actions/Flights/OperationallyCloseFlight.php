@@ -81,11 +81,35 @@ class OperationallyCloseFlight
 
     private function assertChecklistsClosed(Flight $flight): void
     {
+        $flight->loadMissing(['checklists.items']);
+
+        if ($flight->checklists->isEmpty()) {
+            throw new InvalidArgumentException('A generated flight checklist is required before operational closure.');
+        }
+
         $blockedChecklist = $flight->checklists
             ->first(fn (FlightChecklist $checklist): bool => $checklist->status === ChecklistStatus::Blocked);
 
         if ($blockedChecklist instanceof FlightChecklist) {
             throw new InvalidArgumentException('Blocked flight checklists must be resolved before operational closure.');
+        }
+
+        $criticalPendingChecklist = $flight->checklists
+            ->first(fn (FlightChecklist $checklist): bool => $checklist->items->contains(
+                fn ($item): bool => $item->is_critical_snapshot && $item->status !== ChecklistStatus::Completed
+            ));
+
+        if ($criticalPendingChecklist instanceof FlightChecklist) {
+            throw new InvalidArgumentException('Critical checklist items must be completed before operational closure.');
+        }
+
+        $requiredPendingChecklist = $flight->checklists
+            ->first(fn (FlightChecklist $checklist): bool => $checklist->items->contains(
+                fn ($item): bool => $item->is_required_snapshot && $item->status !== ChecklistStatus::Completed
+            ));
+
+        if ($requiredPendingChecklist instanceof FlightChecklist) {
+            throw new InvalidArgumentException('Required checklist items must be completed before operational closure.');
         }
 
         $pendingChecklist = $flight->checklists

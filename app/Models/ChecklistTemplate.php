@@ -23,6 +23,11 @@ class ChecklistTemplate extends Model
         return $this->hasMany(ChecklistTemplateItem::class);
     }
 
+    public function flightType()
+    {
+        return $this->belongsTo(FlightType::class);
+    }
+
     public function aircraftModel()
     {
         return $this->belongsTo(AircraftModel::class);

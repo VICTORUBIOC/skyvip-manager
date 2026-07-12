@@ -31,6 +31,7 @@ SKY VIP es una plataforma operacional interna para gestionar vuelos, cotizacione
 - Agenda diaria/semanal.
 - Detalle integral del vuelo.
 - Cotizaciones.
+- Clientes, estudiantes y perfiles de facturacion.
 - Checklist de vuelo.
 - Cierre operacional y administrativo.
 - Alertas.
