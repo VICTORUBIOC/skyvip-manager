@@ -56,6 +56,61 @@
                 @else
                     <div class="mt-4 text-sm text-slate-400">Hobbs y Flight pendientes de registro.</div>
                 @endif
+
+                @if ($this->canRecordParameters())
+                    <form wire:submit="recordParameters" class="mt-5 grid gap-3 sm:grid-cols-2">
+                        <label class="space-y-1 text-sm">
+                            <span class="text-slate-300">Salida real</span>
+                            <input wire:model="actualDepartureAt" type="datetime-local" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                            @error('actualDepartureAt') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                        </label>
+                        <label class="space-y-1 text-sm">
+                            <span class="text-slate-300">Llegada real</span>
+                            <input wire:model="actualArrivalAt" type="datetime-local" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                            @error('actualArrivalAt') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                        </label>
+                        <label class="space-y-1 text-sm">
+                            <span class="text-slate-300">Hobbs inicial</span>
+                            <input wire:model="hobbsStart" inputmode="decimal" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                            @error('hobbsStart') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                        </label>
+                        <label class="space-y-1 text-sm">
+                            <span class="text-slate-300">Hobbs final</span>
+                            <input wire:model="hobbsEnd" inputmode="decimal" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                            @error('hobbsEnd') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                        </label>
+                        <label class="space-y-1 text-sm">
+                            <span class="text-slate-300">Flight inicial</span>
+                            <input wire:model="flightStart" inputmode="decimal" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                            @error('flightStart') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                        </label>
+                        <label class="space-y-1 text-sm">
+                            <span class="text-slate-300">Flight final</span>
+                            <input wire:model="flightEnd" inputmode="decimal" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                            @error('flightEnd') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                        </label>
+                        <label class="space-y-1 text-sm">
+                            <span class="text-slate-300">Combustible antes</span>
+                            <input wire:model="fuelBefore" inputmode="decimal" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                            @error('fuelBefore') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                        </label>
+                        <label class="space-y-1 text-sm">
+                            <span class="text-slate-300">Combustible despues</span>
+                            <input wire:model="fuelAfter" inputmode="decimal" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                            @error('fuelAfter') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                        </label>
+                        <label class="space-y-1 text-sm sm:col-span-2">
+                            <span class="text-slate-300">Notas parametros</span>
+                            <input wire:model="parameterNotes" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                            @error('parameterNotes') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                        </label>
+                        <div class="sm:col-span-2">
+                            <button type="submit" class="min-h-10 rounded-md border border-cyan-500/60 px-3 py-2 text-sm font-semibold text-cyan-100">
+                                Registrar parametros
+                            </button>
+                        </div>
+                    </form>
+                @endif
             </div>
             <div class="rounded-lg border border-slate-700/70 bg-slate-950/70 p-4">
                 <h2 class="text-base font-semibold text-slate-100">Historial</h2>

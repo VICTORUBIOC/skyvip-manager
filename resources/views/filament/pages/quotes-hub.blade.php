@@ -83,6 +83,51 @@
                         @error('scheduledDepartureAt') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
                     </label>
 
+                    <label class="space-y-1 text-sm">
+                        <span class="text-slate-300">Llegada conversion</span>
+                        <input wire:model="scheduledArrivalAt" type="datetime-local" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                        @error('scheduledArrivalAt') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                    </label>
+
+                    <label class="space-y-1 text-sm">
+                        <span class="text-slate-300">Estudiante</span>
+                        <select wire:model="studentId" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
+                            <option value="">No aplica</option>
+                            @foreach ($this->studentOptions() as $student)
+                                <option value="{{ $student->id }}">{{ $student->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('studentId') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                    </label>
+
+                    <label class="space-y-1 text-sm">
+                        <span class="text-slate-300">Piloto</span>
+                        <select wire:model="pilotId" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
+                            <option value="">Pendiente</option>
+                            @foreach ($this->pilotOptions() as $pilot)
+                                <option value="{{ $pilot->id }}">{{ $pilot->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('pilotId') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                    </label>
+
+                    <label class="space-y-1 text-sm">
+                        <span class="text-slate-300">Instructor</span>
+                        <select wire:model="instructorId" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100">
+                            <option value="">No aplica</option>
+                            @foreach ($this->pilotOptions() as $pilot)
+                                <option value="{{ $pilot->id }}">{{ $pilot->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('instructorId') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                    </label>
+
+                    <label class="space-y-1 text-sm">
+                        <span class="text-slate-300">Pasajeros</span>
+                        <input wire:model="passengerCount" type="number" min="0" max="20" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />
+                        @error('passengerCount') <span class="text-xs text-red-400">{{ $message }}</span> @enderror
+                    </label>
+
                     <label class="space-y-1 text-sm lg:col-span-3">
                         <span class="text-slate-300">Notas</span>
                         <input wire:model="notes" class="w-full rounded-md border-slate-700 bg-slate-900 text-slate-100" />

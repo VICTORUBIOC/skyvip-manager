@@ -6,7 +6,9 @@ use App\Actions\Checklists\BlockFlightChecklistItem;
 use App\Actions\Checklists\CompleteFlightChecklistItem;
 use App\Actions\Checklists\StartFlightChecklist;
 use App\Actions\Flights\AdministrativelyCloseFlight;
+use App\Actions\Flights\CalculateFlightParameters;
 use App\Actions\Flights\OperationallyCloseFlight;
+use App\Actions\Flights\RecordFlightParameters;
 use App\Enums\Access\PermissionName;
 use App\Enums\Checklists\ChecklistStatus;
 use App\Enums\Flights\FlightStatus;
@@ -15,7 +17,9 @@ use App\Models\Flight;
 use App\Models\FlightChecklist;
 use App\Models\FlightChecklistItem;
 use App\Models\User;
+use App\ValueObjects\Flights\FlightParameterData;
 use BackedEnum;
+use Carbon\CarbonImmutable;
 use Filament\Pages\Page;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -31,6 +35,24 @@ class FlightDetail extends Page
 
     public Flight $flight;
 
+    public string $actualDepartureAt = '';
+
+    public string $actualArrivalAt = '';
+
+    public ?string $hobbsStart = null;
+
+    public ?string $hobbsEnd = null;
+
+    public ?string $flightStart = null;
+
+    public ?string $flightEnd = null;
+
+    public ?string $fuelBefore = null;
+
+    public ?string $fuelAfter = null;
+
+    public ?string $parameterNotes = null;
+
     public function mount(int|string $record): void
     {
         $this->flight = Flight::query()
@@ -38,6 +60,39 @@ class FlightDetail extends Page
             ->findOrFail($record);
 
         abort_unless(auth()->user()?->can('view', $this->flight), 403);
+
+        $this->syncParameterForm();
+    }
+
+    public function recordParameters(): void
+    {
+        $validated = $this->validate([
+            'actualDepartureAt' => ['required', 'date'],
+            'actualArrivalAt' => ['required', 'date', 'after_or_equal:actualDepartureAt'],
+            'hobbsStart' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
+            'hobbsEnd' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
+            'flightStart' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
+            'flightEnd' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
+            'fuelBefore' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
+            'fuelAfter' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
+            'parameterNotes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        app(RecordFlightParameters::class)->handle($this->actor(), $this->flight, new FlightParameterData(
+            actualDepartureAt: CarbonImmutable::parse($validated['actualDepartureAt'], 'America/Guayaquil'),
+            actualArrivalAt: CarbonImmutable::parse($validated['actualArrivalAt'], 'America/Guayaquil'),
+            hobbsStart: $validated['hobbsStart'],
+            hobbsEnd: $validated['hobbsEnd'],
+            flightStart: $validated['flightStart'],
+            flightEnd: $validated['flightEnd'],
+            fuelBefore: $validated['fuelBefore'],
+            fuelAfter: $validated['fuelAfter'],
+            notes: $validated['parameterNotes'] ?? null,
+        ));
+
+        app(CalculateFlightParameters::class)->handle($this->actor(), $this->flight->refresh());
+
+        $this->reloadFlight();
     }
 
     public function startChecklist(int $checklistId): void
@@ -135,6 +190,11 @@ class FlightDetail extends Page
             && $this->flight->parameters->fuel_consumed !== null;
     }
 
+    public function canRecordParameters(): bool
+    {
+        return auth()->user()?->can('recordParameters', $this->flight) ?? false;
+    }
+
     public function completedChecklistsCount(): int
     {
         return $this->flight->checklists
@@ -201,6 +261,8 @@ class FlightDetail extends Page
         $this->flight = Flight::query()
             ->with($this->flightRelations())
             ->findOrFail($this->flight->id);
+
+        $this->syncParameterForm();
     }
 
     private function actor(): User
@@ -225,5 +287,25 @@ class FlightDetail extends Page
             ->whereKey($itemId)
             ->whereHas('flightChecklist', fn (Builder $query) => $query->where('flight_id', $this->flight->id))
             ->firstOrFail();
+    }
+
+    private function syncParameterForm(): void
+    {
+        $timezone = 'America/Guayaquil';
+        $parameters = $this->flight->parameters;
+
+        $this->actualDepartureAt = ($this->flight->actual_departure_at ?? $this->flight->scheduled_departure_at)
+            ?->timezone($timezone)
+            ->format('Y-m-d\TH:i') ?? '';
+        $this->actualArrivalAt = ($this->flight->actual_arrival_at ?? $this->flight->scheduled_arrival_at)
+            ?->timezone($timezone)
+            ->format('Y-m-d\TH:i') ?? '';
+        $this->hobbsStart = $parameters?->hobbs_start;
+        $this->hobbsEnd = $parameters?->hobbs_end;
+        $this->flightStart = $parameters?->flight_start;
+        $this->flightEnd = $parameters?->flight_end;
+        $this->fuelBefore = $parameters?->fuel_before;
+        $this->fuelAfter = $parameters?->fuel_after;
+        $this->parameterNotes = $parameters?->notes;
     }
 }

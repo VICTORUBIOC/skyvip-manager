@@ -2,17 +2,17 @@
 
 ## Estado
 
-- Ultima tarea completada: PWA-001 - Manifest e instalacion
-- Tarea actual: QA-001 - Pruebas de flujo principal
-- Siguiente tarea: QA-002 - Revision de permisos
+- Ultima tarea completada: QA-001 - Pruebas de flujo principal
+- Tarea actual: QA-002 - Revision de permisos
+- Siguiente tarea: QA-003 - Revision responsive
 
 ## Plan actual
 
-1. Marcar QA-001 en progreso.
-2. Crear una prueba automatizada del flujo principal completo de demo.
-3. Verificar que el cierre actualice estudiante, combustible, mantenimiento, finanzas, alertas y KPIs.
+1. Marcar QA-002 en progreso.
+2. Revisar navegacion visible por rol y acceso directo por URL.
+3. Verificar que acciones restringidas no se ejecuten sin permiso.
 4. Ejecutar pruebas, Pint y build.
-5. Marcar QA-001 como DONE y promover QA-002.
+5. Marcar QA-002 como DONE y promover QA-003.
 
 ## Pruebas ejecutadas
 
@@ -288,6 +288,15 @@
 - PWA-001: `php artisan test` - 178 passed, 715 assertions.
 - PWA-001: `./vendor/bin/pint --test` - passed.
 - PWA-001: `npm run build` - passed.
+- QA-001: `php artisan test tests/Feature/Quality/MainDemoFlowTest.php` - 1 passed, 54 assertions.
+- QA-001: `php artisan test` - first attempt failed because the new conversion arrival validation rejected existing flows that changed only departure.
+- QA-001: `./vendor/bin/pint --test` - first attempt failed on unused imports in `MainDemoFlowTest`.
+- QA-001: `npm run build` - passed.
+- QA-001: `php artisan test tests/Feature/Filament/QuotesHubTest.php` - 2 passed, 10 assertions after conversion fix.
+- QA-001: `php artisan test tests/Feature/Quality/MainDemoFlowTest.php` - 1 passed, 54 assertions after conversion fix.
+- QA-001: `./vendor/bin/pint --test` - passed.
+- QA-001: `php artisan test` - 179 passed, 769 assertions.
+- QA-001: `npm run build` - passed.
 - DASH-005: `php artisan db:seed --no-interaction` - passed twice.
 - DASH-005: `php artisan test tests/Feature/Seeders/DemoDataSeederTest.php tests/Feature/Permissions/RoleAccessTest.php` - 9 passed, 91 assertions.
 
@@ -342,6 +351,7 @@
 - `feat(dashboard): add maintenance dashboard` - DASH-004.
 - `feat(dashboard): polish responsive dashboards` - DASH-005.
 - `feat(pwa): add installable demo shell` - PWA-001.
+- `test(qa): cover main demo flow` - QA-001.
 
 ## Bloqueos
 

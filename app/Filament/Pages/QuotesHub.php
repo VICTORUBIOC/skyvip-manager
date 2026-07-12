@@ -12,8 +12,10 @@ use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\Aircraft;
 use App\Models\Customer;
 use App\Models\FlightType;
+use App\Models\Pilot;
 use App\Models\Quote;
 use App\Models\Route;
+use App\Models\Student;
 use App\ValueObjects\Quotes\QuoteConversionData;
 use App\ValueObjects\Quotes\QuoteData;
 use BackedEnum;
@@ -52,6 +54,16 @@ class QuotesHub extends Page
 
     public string $scheduledDepartureAt = '';
 
+    public string $scheduledArrivalAt = '';
+
+    public ?int $studentId = null;
+
+    public ?int $pilotId = null;
+
+    public ?int $instructorId = null;
+
+    public int $passengerCount = 0;
+
     protected string $view = 'filament.pages.quotes-hub';
 
     public function mount(): void
@@ -59,6 +71,10 @@ class QuotesHub extends Page
         $this->scheduledDepartureAt = CarbonImmutable::now('America/Guayaquil')
             ->addDay()
             ->setTime(9, 0)
+            ->format('Y-m-d\TH:i');
+        $this->scheduledArrivalAt = CarbonImmutable::now('America/Guayaquil')
+            ->addDay()
+            ->setTime(10, 0)
             ->format('Y-m-d\TH:i');
     }
 
@@ -134,13 +150,30 @@ class QuotesHub extends Page
     {
         $validated = $this->validate([
             'scheduledDepartureAt' => ['required', 'date'],
+            'scheduledArrivalAt' => ['nullable', 'date'],
+            'studentId' => ['nullable', 'integer', 'exists:students,id'],
+            'pilotId' => ['nullable', 'integer', 'exists:pilots,id'],
+            'instructorId' => ['nullable', 'integer', 'exists:pilots,id', 'different:pilotId'],
+            'passengerCount' => ['required', 'integer', 'min:0', 'max:20'],
         ]);
+
+        $scheduledDepartureAt = CarbonImmutable::parse($validated['scheduledDepartureAt'], 'America/Guayaquil');
+        $scheduledArrivalAt = filled($validated['scheduledArrivalAt'] ?? null)
+            ? CarbonImmutable::parse($validated['scheduledArrivalAt'], 'America/Guayaquil')
+            : null;
 
         app(ConvertQuoteToFlight::class)->handle(
             actor: auth()->user(),
             quote: Quote::query()->findOrFail($quoteId),
             data: new QuoteConversionData(
-                scheduledDepartureAt: CarbonImmutable::parse($validated['scheduledDepartureAt'], 'America/Guayaquil'),
+                scheduledDepartureAt: $scheduledDepartureAt,
+                scheduledArrivalAt: $scheduledArrivalAt?->greaterThanOrEqualTo($scheduledDepartureAt) === true
+                    ? $scheduledArrivalAt
+                    : null,
+                studentId: $validated['studentId'] ?? null,
+                pilotId: $validated['pilotId'] ?? null,
+                instructorId: $validated['instructorId'] ?? null,
+                passengerCount: $validated['passengerCount'],
                 dispatchNotes: 'Vuelo creado desde pantalla de cotizaciones.',
             ),
         );
@@ -188,6 +221,22 @@ class QuotesHub extends Page
     public function flightTypeOptions(): Collection
     {
         return FlightType::query()->where('is_active', true)->orderBy('name')->get();
+    }
+
+    /**
+     * @return Collection<int, Student>
+     */
+    public function studentOptions(): Collection
+    {
+        return Student::query()->where('is_active', true)->orderBy('name')->get();
+    }
+
+    /**
+     * @return Collection<int, Pilot>
+     */
+    public function pilotOptions(): Collection
+    {
+        return Pilot::query()->where('is_active', true)->orderBy('name')->get();
     }
 
     public function canCreateQuote(): bool
