@@ -2,17 +2,16 @@
 
 ## Estado
 
-- Ultima tarea completada: QA-002 - Revision de permisos
-- Tarea actual: QA-003 - Revision responsive
-- Siguiente tarea: QA-004 - Limpieza, Pint y build
+- Ultima tarea completada: QA-003 - Revision responsive
+- Tarea actual: QA-004 - Limpieza, Pint y build
+- Siguiente tarea: DEMO-001 - Preparar datos y guion de demo
 
 ## Plan actual
 
-1. Marcar QA-003 en progreso.
-2. Revisar responsive en 390 px, 768 px y 1440 px.
-3. Corregir inconsistencias visuales razonables.
-4. Ejecutar pruebas, Pint y build.
-5. Marcar QA-003 como DONE y promover QA-004.
+1. Marcar QA-004 en progreso.
+2. Revisar estado del arbol, archivos no deseados y build assets.
+3. Ejecutar limpieza final, pruebas, Pint y build.
+4. Marcar QA-004 como DONE y promover DEMO-001.
 
 ## Pruebas ejecutadas
 
@@ -301,6 +300,11 @@
 - QA-002: `php artisan test` - 181 passed, 869 assertions.
 - QA-002: `./vendor/bin/pint --test` - passed.
 - QA-002: `npm run build` - passed.
+- QA-003: `php artisan test tests/Feature/Quality/ResponsiveReviewTest.php` - 1 passed, 37 assertions.
+- QA-003: `php artisan test tests/Feature/Filament/DashboardVisualSmokeTest.php tests/Feature/Filament/FlightBoardTest.php tests/Feature/Filament/QuotesHubTest.php tests/Feature/Filament/FlightChecklistUiTest.php` - 8 passed, 51 assertions.
+- QA-003: `php artisan test` - 182 passed, 906 assertions.
+- QA-003: `./vendor/bin/pint --test` - passed.
+- QA-003: `npm run build` - passed.
 - DASH-005: `php artisan db:seed --no-interaction` - passed twice.
 - DASH-005: `php artisan test tests/Feature/Seeders/DemoDataSeederTest.php tests/Feature/Permissions/RoleAccessTest.php` - 9 passed, 91 assertions.
 
@@ -357,6 +361,7 @@
 - `feat(pwa): add installable demo shell` - PWA-001.
 - `test(qa): cover main demo flow` - QA-001.
 - `test(qa): verify role permission matrix` - QA-002.
+- `test(qa): verify responsive critical screens` - QA-003.
 
 ## Bloqueos
 

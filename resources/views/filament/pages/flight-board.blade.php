@@ -2,9 +2,9 @@
     <div class="space-y-6">
         <section class="grid gap-3 sm:grid-cols-3">
             @foreach ($this->summaryItems() as $item)
-                <div class="rounded-lg border border-slate-700/70 bg-slate-900/70 p-4">
+                <div class="min-w-0 rounded-lg border border-slate-700/70 bg-slate-900/70 p-4">
                     <div class="text-xs uppercase tracking-normal text-slate-400">{{ $item['label'] }}</div>
-                    <div class="mt-2 text-2xl font-semibold text-slate-50">{{ $item['value'] }}</div>
+                    <div class="wrap-anywhere mt-2 text-2xl font-semibold text-slate-50">{{ $item['value'] }}</div>
                 </div>
             @endforeach
         </section>
@@ -22,7 +22,7 @@
         </section>
 
         <section class="overflow-hidden rounded-lg border border-slate-700/70">
-            <div class="grid grid-cols-6 gap-3 bg-slate-900 px-4 py-3 text-xs font-semibold uppercase tracking-normal text-slate-400">
+            <div class="hidden grid-cols-6 gap-3 bg-slate-900 px-4 py-3 text-xs font-semibold uppercase tracking-normal text-slate-400 md:grid">
                 <div>Hora</div>
                 <div>Aeronave</div>
                 <div>Cliente</div>
@@ -35,9 +35,9 @@
                 @forelse ($this->agendaFlights() as $flight)
                     <div class="grid grid-cols-1 gap-3 px-4 py-4 text-sm text-slate-100 md:grid-cols-6 md:items-center">
                         <div>{{ $flight->scheduled_departure_at->timezone('America/Guayaquil')->format('H:i') }}</div>
-                        <div>{{ $flight->aircraft?->registration }}</div>
-                        <div>{{ $flight->customer?->name }}</div>
-                        <div>{{ $flight->route?->name ?? 'Sin ruta' }}</div>
+                        <div class="min-w-0 truncate">{{ $flight->aircraft?->registration }}</div>
+                        <div class="min-w-0 truncate">{{ $flight->customer?->name }}</div>
+                        <div class="min-w-0 truncate">{{ $flight->route?->name ?? 'Sin ruta' }}</div>
                         <div><span class="rounded-md border border-cyan-400/30 px-2 py-1 text-xs text-cyan-200">{{ $flight->status->value }}</span></div>
                         <div>
                             <a href="{{ \App\Filament\Pages\FlightDetail::getUrl(['record' => $flight->id], panel: 'admin') }}" class="rounded-md border border-cyan-500/50 px-2 py-1 text-xs text-cyan-200">
