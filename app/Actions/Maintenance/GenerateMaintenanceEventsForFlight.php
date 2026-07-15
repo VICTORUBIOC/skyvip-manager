@@ -92,7 +92,7 @@ class GenerateMaintenanceEventsForFlight
     private function upsertOpenEvent(Flight $flight, MaintenanceRule $rule, array $due): MaintenanceEvent
     {
         $blocks = $rule->blocks_aircraft === true;
-        $title = ($blocks ? 'Bloqueo demo mantenimiento: ' : 'Proximo mantenimiento demo: ').$rule->name;
+        $title = ($blocks ? 'Bloqueo mantenimiento: ' : 'Proximo mantenimiento: ').$rule->name;
 
         return MaintenanceEvent::query()
             ->updateOrCreate(
@@ -106,8 +106,8 @@ class GenerateMaintenanceEventsForFlight
                     'title' => $title,
                     'completed_at' => null,
                     'notes' => $blocks
-                        ? 'Bloqueo demo provisional generado desde regla configurada; no desactiva la aeronave automaticamente.'
-                        : 'Evento demo provisional generado desde regla configurada.',
+                        ? 'Bloqueo provisional generado desde regla configurada; no desactiva la aeronave automaticamente.'
+                        : 'Evento provisional generado desde regla configurada.',
                 ]),
             )
             ->refresh()

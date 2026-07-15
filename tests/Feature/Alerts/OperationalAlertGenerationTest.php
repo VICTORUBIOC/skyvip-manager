@@ -88,10 +88,10 @@ function alertReadyFlight(): array
     ));
     app(CalculateFlightParameters::class)->handle($actor, $flight->refresh());
     $template = app(CreateChecklistTemplate::class)->handle(new ChecklistTemplateData(
-        name: 'Checklist alertas demo',
+        name: 'Checklist alertas',
         phase: 'preflight',
         version: 1,
-        items: [new ChecklistTemplateItemData(label: 'Item alerta demo')],
+        items: [new ChecklistTemplateItemData(label: 'Item alerta')],
     ));
     $checklist = app(GenerateFlightChecklist::class)->handle($flight->refresh(), $template);
 

@@ -102,10 +102,10 @@ final readonly class PilotDashboardQuery
             [
                 'label' => 'Estudiantes activos',
                 'value' => (string) StudentEnrollment::query()->where('status', 'active')->count(),
-                'meta' => 'Matriculas demo vigentes',
+                'meta' => 'Matriculas vigentes',
                 'tone' => 'success',
                 'icon' => 'heroicon-o-academic-cap',
-                'tooltip' => 'Matriculas activas disponibles en la escuela demo.',
+                'tooltip' => 'Matriculas activas disponibles en la escuela.',
             ],
             [
                 'label' => 'Horas acreditadas periodo',

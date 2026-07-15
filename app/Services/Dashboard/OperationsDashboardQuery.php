@@ -53,7 +53,7 @@ final readonly class OperationsDashboardQuery
                     'meta' => $fleet['total'].' aeronaves registradas',
                     'tone' => 'primary',
                     'icon' => 'heroicon-o-wrench-screwdriver',
-                    'tooltip' => 'Disponibilidad demo derivada de actividad, mantenimiento y bloqueos abiertos.',
+                    'tooltip' => 'Disponibilidad derivada de actividad, mantenimiento y bloqueos abiertos.',
                 ],
             ],
             'primary_panel' => [

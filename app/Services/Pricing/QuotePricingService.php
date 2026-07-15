@@ -76,7 +76,7 @@ class QuotePricingService
 
         $snapshot = [
             'provisional' => (bool) config('skyvip.pricing.provisional', true),
-            'rule' => 'Configuracion demo provisional; no define reglas finales de IVA, recargos o forma de pago.',
+            'rule' => 'Configuracion provisional; no define reglas finales de IVA, recargos o forma de pago.',
             'tariff_version_id' => $tariff->id,
             'aircraft_id' => $input->aircraftId,
             'route_id' => $input->routeId,

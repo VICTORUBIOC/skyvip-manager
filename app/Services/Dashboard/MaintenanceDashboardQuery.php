@@ -32,7 +32,7 @@ final readonly class MaintenanceDashboardQuery
                     'meta' => $fleet['total'].' aeronaves registradas',
                     'tone' => 'success',
                     'icon' => 'heroicon-o-wrench-screwdriver',
-                    'tooltip' => 'Disponibilidad demo derivada de actividad y eventos abiertos.',
+                    'tooltip' => 'Disponibilidad derivada de actividad y eventos abiertos.',
                 ],
                 [
                     'label' => 'Mantenimientos proximos',

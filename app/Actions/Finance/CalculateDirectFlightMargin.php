@@ -33,7 +33,7 @@ class CalculateDirectFlightMargin
                 $flight,
                 FinancialCategory::Revenue,
                 FinancialEntrySource::RevenueSnapshot,
-                'Ingreso demo desde cotizacion',
+                'Ingreso desde cotizacion',
                 $this->formatCents($revenueCents),
                 [
                     'provisional' => true,
@@ -49,7 +49,7 @@ class CalculateDirectFlightMargin
                 $flight,
                 FinancialCategory::DirectMargin,
                 FinancialEntrySource::DirectMargin,
-                'Margen directo demo provisional',
+                'Margen directo provisional',
                 $this->formatCents($marginCents),
                 [
                     'provisional' => true,

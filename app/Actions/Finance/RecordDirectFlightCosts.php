@@ -68,7 +68,7 @@ class RecordDirectFlightCosts
         return $this->upsertEntry(
             $flight,
             FinancialEntrySource::FuelConsumption,
-            'Costo directo demo combustible',
+            'Costo directo combustible',
             $this->multiplyDecimalMoney($quantity, $unitCost),
             [
                 'provisional' => true,
@@ -99,7 +99,7 @@ class RecordDirectFlightCosts
         return $this->upsertEntry(
             $flight,
             FinancialEntrySource::MaintenanceReserve,
-            'Reserva directa demo mantenimiento',
+            'Reserva directa mantenimiento',
             $this->multiplyMinutesMoney($flightMinutes, $rate),
             [
                 'provisional' => true,

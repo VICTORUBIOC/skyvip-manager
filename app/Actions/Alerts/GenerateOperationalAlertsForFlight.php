@@ -64,8 +64,8 @@ class GenerateOperationalAlertsForFlight
             type: AlertSource::FuelConsumption,
             fingerprint: AlertSource::FuelConsumption->value.':'.$flight->id,
             severity: AlertSeverity::High,
-            title: 'Consumo de combustible demo',
-            message: 'Consumo registrado: '.$quantity->value.'. Umbral demo: '.$threshold->value.'.',
+            title: 'Consumo de combustible',
+            message: 'Consumo registrado: '.$quantity->value.'. Umbral: '.$threshold->value.'.',
             flight: $flight,
         );
     }
@@ -87,7 +87,7 @@ class GenerateOperationalAlertsForFlight
                 type: AlertSource::MaintenanceEvent,
                 fingerprint: AlertSource::MaintenanceEvent->value.':'.$event->id,
                 severity: $blocks ? AlertSeverity::Critical : AlertSeverity::Info,
-                title: $blocks ? 'Bloqueo demo de mantenimiento' : 'Mantenimiento demo pendiente',
+                title: $blocks ? 'Bloqueo de mantenimiento' : 'Mantenimiento pendiente',
                 message: $event->title,
                 flight: $flight,
                 aircraftId: $event->aircraft_id,

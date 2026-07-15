@@ -51,7 +51,7 @@ class CreditStudentFlightHours
                 'flight_id' => $flight->id,
                 'credited_flight_hours' => $creditedHours->value,
                 'credited_at' => now(),
-                'notes' => 'Credito demo generado automaticamente al cierre operacional.',
+                'notes' => 'Credito generado automaticamente al cierre operacional.',
             ]);
 
             $currentHours = DecimalQuantity::fromString((string) $enrollment->credited_flight_hours, 'Enrollment credited hours');

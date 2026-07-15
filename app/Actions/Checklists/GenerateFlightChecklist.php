@@ -112,7 +112,7 @@ class GenerateFlightChecklist
             fingerprint: AlertSource::ChecklistTemplateMissing->value.':'.$flight->id,
             severity: AlertSeverity::High,
             title: 'Plantilla de checklist faltante',
-            message: 'No existe una plantilla activa compatible para el vuelo demo.',
+            message: 'No existe una plantilla activa compatible para el vuelo.',
             flight: $flight,
         );
     }

@@ -54,7 +54,7 @@ class IssueFuelForFlight
                     'quantity' => $quantity->value,
                     'currency' => 'USD',
                     'occurred_at' => $flight->actual_arrival_at ?? $flight->operationally_closed_at ?? now(),
-                    'notes' => 'Consumo demo generado automaticamente al cierre operacional.',
+                    'notes' => 'Consumo generado automaticamente al cierre operacional.',
                 ])
                 ->refresh()
                 ->load(['location', 'aircraft', 'flight']);

@@ -1,690 +1,715 @@
 <x-filament-panels::page>
     @php
-        $price = $this->currentPrice();
-        $route = $this->selectedRoute();
-        $aircraft = $this->selectedAircraft();
-        $customer = $this->selectedCustomer();
-        $flightType = $this->selectedFlightType();
-        $steps = [
-            1 => ['label' => 'Cliente y servicio', 'icon' => 'heroicon-m-user-group'],
-            2 => ['label' => 'Ruta y aeronave', 'icon' => 'heroicon-m-map-pin'],
-            3 => ['label' => 'Precio', 'icon' => 'heroicon-m-currency-dollar'],
-            4 => ['label' => 'Revisión', 'icon' => 'heroicon-m-clipboard-document-check'],
-        ];
+    $price = $this->currentPrice();
+    $route = $this->selectedRoute();
+    $aircraft = $this->selectedAircraft();
+    $customer = $this->selectedCustomer();
+    $flightType = $this->selectedFlightType();
+    $steps = [
+    1 => ['label' => 'Cliente y servicio', 'icon' => 'heroicon-m-user-group'],
+    2 => ['label' => 'Ruta y aeronave', 'icon' => 'heroicon-m-map-pin'],
+    3 => ['label' => 'Precio', 'icon' => 'heroicon-m-currency-dollar'],
+    4 => ['label' => 'Revisión', 'icon' => 'heroicon-m-clipboard-document-check'],
+    ];
     @endphp
 
-    <div class="space-y-8">
-        <!-- Progress Steps -->
-        <nav aria-label="Progress" class="relative">
-            <div class="hidden sm:block absolute top-5 left-0 right-0 h-0.5 bg-gray-200" aria-hidden="true">
-                <div class="absolute inset-y-0 left-0 bg-primary-500 transition-all duration-500" 
-                     style="width: {{ (($step - 1) / 3) * 100 }}%"></div>
+    <div class="space-y-5">
+        <!-- Cockpit Header -->
+        <div
+            class="relative overflow-hidden rounded-xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 shadow-lg">
+            <div class="absolute inset-0 opacity-10"
+                style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 16px 16px;">
             </div>
-            <ol role="list" class="grid grid-cols-4 gap-4">
-                @foreach ($steps as $number => $data)
-                    <li class="relative flex flex-col items-center">
-                        <div @class([
-                            'relative flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300',
-                            'bg-primary-500 text-white shadow-lg shadow-primary-500/30 scale-110' => $step === $number,
-                            'bg-primary-100 text-primary-700' => $step > $number,
-                            'bg-gray-100 text-gray-500' => $step < $number,
-                        ])>
-                            @if($step > $number)
-                                <x-heroicon-m-check class="h-5 w-5" />
-                            @else
-                                <x-dynamic-component :component="$data['icon']" class="h-5 w-5" />
-                            @endif
-                            <span class="sr-only">Paso {{ $number }}</span>
+            <div class="absolute inset-0 overflow-hidden">
+                <div
+                    class="absolute w-full h-px bg-gradient-to-r from-transparent via-indigo-400/20 to-transparent animate-scan">
+                </div>
+            </div>
+            <div class="relative px-5 py-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-mono text-indigo-400 uppercase tracking-widest">Commercial</span>
+                            <span class="h-3 w-px bg-indigo-500/30"></span>
+                            <span class="text-xs font-mono text-indigo-400">New Quote</span>
                         </div>
-                        <div class="mt-2 text-center">
-                            <span @class([
-                                'text-xs font-medium transition-colors duration-300',
-                                'text-primary-600' => $step === $number,
-                                'text-primary-700' => $step > $number,
-                                'text-gray-500' => $step < $number,
-                            ])>
-                                {{ $data['label'] }}
-                            </span>
-                        </div>
-                    </li>
-                @endforeach
-            </ol>
-        </nav>
+                        <h1 class="mt-1 text-xl font-bold text-white">Nueva Cotización</h1>
+                        <p class="text-xs text-indigo-300/80 mt-0.5">Complete los pasos para generar la cotización</p>
+                    </div>
+                    <div class="text-right bg-white/10 rounded-lg px-4 py-2 backdrop-blur-sm">
+                        <div class="text-xs font-mono text-indigo-300 uppercase">Paso</div>
+                        <div class="text-lg font-bold text-white">{{ $step }} de 4</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div class="p-5">
+                <nav aria-label="Progress">
+                    <ol class="grid grid-cols-4 gap-3">
+                        @foreach ($steps as $number => $data)
+                        <li class="relative flex flex-col items-center">
+                            <div class="relative flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300
+                                    {{ $step === $number ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/30 scale-110' : '' }}
+                                    {{ $step > $number ? 'bg-emerald-500 text-white' : '' }}
+                                    {{ $step < $number ? 'bg-slate-100 text-slate-400' : '' }}">
+                                @if($step > $number)
+                                <x-filament::icon icon="heroicon-m-check" class="size-5" />
+                                @else
+                                <x-filament::icon :icon="$data['icon']" class="size-5" />
+                                @endif
+                            </div>
+                            <div class="mt-2 text-center">
+                                <span class="text-xs font-medium transition-colors duration-300
+                                        {{ $step === $number ? 'text-indigo-600 font-semibold' : '' }}
+                                        {{ $step > $number ? 'text-emerald-600' : '' }}
+                                        {{ $step < $number ? 'text-slate-400' : '' }}">
+                                    {{ $data['label'] }}
+                                </span>
+                            </div>
+                        </li>
+                        @endforeach
+                    </ol>
+                    <!-- Progress Bar -->
+                    <div class="mt-4 h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500"
+                            style="width: {{ (($step - 1) / 3) * 100 }}%"></div>
+                    </div>
+                </nav>
+            </div>
+        </div>
 
         <!-- Summary Card -->
-        <section class="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-            <div class="bg-gradient-to-r from-primary-500 to-primary-600 px-6 py-4">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-500 to-indigo-600 px-5 py-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <h2 class="text-lg font-bold text-white">Resumen de Cotización</h2>
-                        <p class="mt-1 text-sm text-primary-100">Información consolidada del servicio</p>
+                        <p class="text-xs text-indigo-200 mt-0.5">Información consolidada del servicio</p>
                     </div>
-                    <div class="text-right bg-white/20 rounded-lg px-6 py-3 backdrop-blur-sm">
-                        <div class="text-xs font-medium text-primary-100">Total Provisional</div>
-                        <div class="text-3xl font-bold text-white tabular-nums">
+                    <div class="text-right bg-white/20 rounded-lg px-5 py-3 backdrop-blur-sm">
+                        <div class="text-xs font-medium text-indigo-200">Total Provisional</div>
+                        <div class="text-2xl font-bold text-white tabular-nums font-mono">
                             {{ $price ? $price->currency.' '.number_format($price->totalAmount, 2) : 'Pendiente' }}
                         </div>
                     </div>
                 </div>
             </div>
-            
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100">
-                <!-- Cliente -->
-                <div class="p-4 transition-all duration-200 hover:bg-gray-50">
+
+            <div
+                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+                <div class="p-4 transition-all duration-200 hover:bg-slate-50">
                     <div class="flex items-center gap-2 mb-2">
                         <div class="p-1.5 rounded-lg bg-blue-100 text-blue-600">
-                            <x-heroicon-m-user class="h-4 w-4" />
+                            <x-filament::icon icon="heroicon-m-user" class="size-4" />
                         </div>
-                        <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">Cliente</span>
+                        <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Cliente</span>
                     </div>
-                    <div class="font-semibold text-gray-900 text-sm truncate">
-                        {{ $customer?->name ?? '—' }}
-                    </div>
-                    <div class="text-xs text-gray-500 mt-1">
-                        {{ $flightType?->name ?? 'Tipo pendiente' }}
-                    </div>
+                    <div class="font-semibold text-slate-900 text-sm truncate">{{ $customer?->name ?? '—' }}</div>
+                    <div class="text-xs text-slate-500 mt-1">{{ $flightType?->name ?? 'Tipo pendiente' }}</div>
                 </div>
 
-                <!-- Ruta -->
-                <div class="p-4 transition-all duration-200 hover:bg-gray-50">
+                <div class="p-4 transition-all duration-200 hover:bg-slate-50">
                     <div class="flex items-center gap-2 mb-2">
                         <div class="p-1.5 rounded-lg bg-purple-100 text-purple-600">
-                            <x-heroicon-m-map-pin class="h-4 w-4" />
+                            <x-filament::icon icon="heroicon-m-map-pin" class="size-4" />
                         </div>
-                        <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">Ruta</span>
+                        <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Ruta</span>
                     </div>
-                    <div class="font-semibold text-gray-900 text-sm truncate">
-                        {{ $route?->name ?? '—' }}
-                    </div>
-                    <div class="text-xs text-gray-500 mt-1">
-                        {{ $aircraft?->registration ?? 'Aeronave pendiente' }}
+                    <div class="font-semibold text-slate-900 text-sm truncate">{{ $route?->name ?? '—' }}</div>
+                    <div class="text-xs text-slate-500 mt-1">{{ $aircraft?->registration ?? 'Aeronave pendiente' }}
                     </div>
                 </div>
 
-                <!-- Tiempo -->
-                <div class="p-4 transition-all duration-200 hover:bg-gray-50">
+                <div class="p-4 transition-all duration-200 hover:bg-slate-50">
                     <div class="flex items-center gap-2 mb-2">
-                        <div class="p-1.5 rounded-lg bg-green-100 text-green-600">
-                            <x-heroicon-m-clock class="h-4 w-4" />
+                        <div class="p-1.5 rounded-lg bg-emerald-100 text-emerald-600">
+                            <x-filament::icon icon="heroicon-m-clock" class="size-4" />
                         </div>
-                        <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">Tiempo Est.</span>
+                        <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Tiempo Est.</span>
                     </div>
-                    <div class="font-semibold text-gray-900 text-sm">
-                        {{ $price ? $price->flightMinutes.' min' : '—' }}
+                    <div class="font-semibold text-slate-900 text-sm">{{ $price ? $price->flightMinutes.' min' : '—' }}
                     </div>
-                    <div class="text-xs text-gray-500 mt-1">
-                        Hobbs: {{ $price ? $price->hobbsMinutes.' min' : 'Pendiente' }}
-                    </div>
+                    <div class="text-xs text-slate-500 mt-1">Hobbs: {{ $price ? $price->hobbsMinutes.' min' :
+                        'Pendiente' }}</div>
                 </div>
 
-                <!-- Precio -->
-                <div class="p-4 transition-all duration-200 hover:bg-gray-50">
+                <div class="p-4 transition-all duration-200 hover:bg-slate-50">
                     <div class="flex items-center gap-2 mb-2">
                         <div class="p-1.5 rounded-lg bg-orange-100 text-orange-600">
-                            <x-heroicon-m-currency-dollar class="h-4 w-4" />
+                            <x-filament::icon icon="heroicon-m-currency-dollar" class="size-4" />
                         </div>
-                        <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">Desglose</span>
+                        <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Desglose</span>
                     </div>
-                    <div class="font-semibold text-gray-900 text-sm">
+                    <div class="font-semibold text-slate-900 text-sm">
                         Base: {{ $price ? $price->currency.' '.number_format($price->baseAmount, 2) : '—' }}
                     </div>
-                    <div class="text-xs text-gray-500 mt-1">
-                        IVA {{ $price ? number_format($price->taxAmount, 2) : '—' }} · Rec. {{ $price ? number_format($price->surchargeAmount, 2) : '—' }}
+                    <div class="text-xs text-slate-500 mt-1">
+                        IVA {{ $price ? number_format($price->taxAmount, 2) : '—' }} · Rec. {{ $price ?
+                        number_format($price->surchargeAmount, 2) : '—' }}
                     </div>
                 </div>
             </div>
-        </section>
+        </div>
 
         <!-- Step Content -->
-        <div x-data="{ show: false }" x-init="show = true" x-show="show" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0">
+        <div x-data="{ show: false }" x-init="show = true" x-show="show"
+            x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4"
+            x-transition:enter-end="opacity-100 translate-y-0">
+
             @if ($step === 1)
-                <section class="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-                    <div class="border-b border-gray-100 bg-gray-50/50 px-6 py-4">
-                        <div class="flex items-center gap-3">
-                            <div class="p-2 rounded-lg bg-primary-100 text-primary-600">
-                                <x-heroicon-m-user-group class="h-5 w-5" />
-                            </div>
-                            <div>
-                                <h2 class="text-lg font-semibold text-gray-900">Cliente y Servicio</h2>
-                                <p class="text-sm text-gray-500">Selecciona el cliente y tipo de servicio</p>
-                            </div>
+            <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <div class="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-5 py-4">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 rounded-lg bg-indigo-100 text-indigo-600">
+                            <x-filament::icon icon="heroicon-m-user-group" class="size-5" />
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-semibold text-slate-900">Cliente y Servicio</h2>
+                            <p class="text-sm text-slate-500">Selecciona el cliente y tipo de servicio</p>
                         </div>
                     </div>
-                    
-                    <div class="p-6">
-                        <div class="grid gap-6 md:grid-cols-2">
-                            <div class="space-y-2">
-                                <x-filament::input.wrapper>
-                                    <x-filament::input.select
-                                        wire:model.live="customerId"
-                                        id="customerId"
-                                    >
-                                        <option value="">Seleccionar cliente</option>
-                                        @foreach ($this->customers() as $customer)
-                                            <option value="{{ $customer->id }}">{{ $customer->name }}</option>
-                                        @endforeach
-                                    </x-filament::input.select>
-                                </x-filament::input.wrapper>
-                                @error('customerId') 
-                                    <p class="text-sm text-danger-500 flex items-center gap-1">
-                                        <x-heroicon-m-exclamation-circle class="h-4 w-4" />
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
+                </div>
+                <div class="p-5">
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <!-- Cliente -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                <x-filament::icon icon="heroicon-m-user" class="size-4 text-slate-400" />
+                                Cliente
+                            </label>
+                            <select wire:model.live="customerId"
+                                class="w-full rounded-lg border-slate-300 bg-white py-2.5 pl-3.5 pr-10 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm">
+                                <option value="">Seleccionar cliente</option>
+                                @foreach ($this->customers() as $customer)
+                                <option value="{{ $customer->id }}">{{ $customer->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('customerId')
+                            <p class="text-sm text-red-500 flex items-center gap-1 mt-1">
+                                <x-filament::icon icon="heroicon-m-exclamation-circle" class="size-4" />
+                                {{ $message }}
+                            </p>
+                            @enderror
+                        </div>
 
-                            <div class="space-y-2">
-                                <button type="button" wire:click="$toggle('showQuickCustomerForm')" class="inline-flex w-full items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
-                                    Nuevo cliente
+                        <!-- Cliente Rápido -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                <x-filament::icon icon="heroicon-m-plus-circle" class="size-4 text-slate-400" />
+                                Cliente rápido
+                            </label>
+                            <button type="button" wire:click="$toggle('showQuickCustomerForm')"
+                                class="w-full inline-flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50/50 transition-all">
+                                <x-filament::icon icon="heroicon-m-user-plus" class="size-4" />
+                                Nuevo cliente
+                            </button>
+                        </div>
+
+                        @if ($showQuickCustomerForm)
+                        <div
+                            class="rounded-xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 to-white p-5 md:col-span-2 shadow-sm">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="p-2 rounded-lg bg-indigo-100 text-indigo-600">
+                                    <x-filament::icon icon="heroicon-m-user-plus" class="size-5" />
+                                </div>
+                                <h3 class="text-sm font-semibold text-slate-900">Crear cliente rápido</h3>
+                            </div>
+                            <div class="grid gap-3 md:grid-cols-2">
+                                <div class="space-y-2">
+                                    <label class="text-xs font-medium text-slate-600">Tipo</label>
+                                    <select wire:model.live="quickCustomerType"
+                                        class="w-full rounded-lg border-slate-300 bg-white py-2.5 pl-3.5 pr-10 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all">
+                                        <option value="person">Persona natural</option>
+                                        <option value="company">Empresa</option>
+                                    </select>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-xs font-medium text-slate-600">Identificación</label>
+                                    <input wire:model="quickIdentificationNumber"
+                                        class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                                        placeholder="Número de identificación" />
+                                </div>
+                                @if ($quickCustomerType === 'company')
+                                <div class="space-y-2"><label class="text-xs font-medium text-slate-600">Razón
+                                        social</label><input wire:model="quickLegalName"
+                                        class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                                        placeholder="Razón social" /></div>
+                                <div class="space-y-2"><label class="text-xs font-medium text-slate-600">Nombre
+                                        comercial</label><input wire:model="quickTradeName"
+                                        class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                                        placeholder="Nombre comercial" /></div>
+                                @else
+                                <div class="space-y-2"><label
+                                        class="text-xs font-medium text-slate-600">Nombres</label><input
+                                        wire:model="quickFirstName"
+                                        class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                                        placeholder="Nombres" /></div>
+                                <div class="space-y-2"><label
+                                        class="text-xs font-medium text-slate-600">Apellidos</label><input
+                                        wire:model="quickLastName"
+                                        class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                                        placeholder="Apellidos" /></div>
+                                @endif
+                                <div class="space-y-2"><label
+                                        class="text-xs font-medium text-slate-600">Correo</label><input
+                                        wire:model="quickEmail" type="email"
+                                        class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                                        placeholder="Correo electrónico" /></div>
+                                <div class="space-y-2"><label
+                                        class="text-xs font-medium text-slate-600">Teléfono</label><input
+                                        wire:model="quickPhone"
+                                        class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                                        placeholder="Teléfono" /></div>
+                                <div class="space-y-2 md:col-span-2"><label
+                                        class="text-xs font-medium text-slate-600">Dirección</label><textarea
+                                        wire:model="quickAddress" rows="2"
+                                        class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all resize-none"
+                                        placeholder="Dirección"></textarea></div>
+                            </div>
+                            <div class="mt-4 flex justify-end">
+                                <button type="button" wire:click="createQuickCustomer"
+                                    class="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-600 shadow-sm shadow-indigo-500/20 transition-all">
+                                    <x-filament::icon icon="heroicon-m-check" class="size-4" />
+                                    Crear y seleccionar
                                 </button>
                             </div>
+                        </div>
+                        @endif
 
-                            @if ($showQuickCustomerForm)
-                                <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 md:col-span-2">
-                                    <div class="grid gap-3 md:grid-cols-2">
-                                        <select wire:model.live="quickCustomerType" class="rounded-lg border-gray-300 text-sm">
-                                            <option value="person">Persona natural</option>
-                                            <option value="company">Empresa</option>
-                                        </select>
-                                        <input wire:model="quickIdentificationNumber" class="rounded-lg border-gray-300 text-sm" placeholder="Identificacion" />
-                                        @if ($quickCustomerType === 'company')
-                                            <input wire:model="quickLegalName" class="rounded-lg border-gray-300 text-sm" placeholder="Razon social" />
-                                            <input wire:model="quickTradeName" class="rounded-lg border-gray-300 text-sm" placeholder="Nombre comercial" />
-                                        @else
-                                            <input wire:model="quickFirstName" class="rounded-lg border-gray-300 text-sm" placeholder="Nombres" />
-                                            <input wire:model="quickLastName" class="rounded-lg border-gray-300 text-sm" placeholder="Apellidos" />
-                                        @endif
-                                        <input wire:model="quickEmail" type="email" class="rounded-lg border-gray-300 text-sm" placeholder="Correo" />
-                                        <input wire:model="quickPhone" class="rounded-lg border-gray-300 text-sm" placeholder="Telefono" />
-                                        <textarea wire:model="quickAddress" rows="2" class="rounded-lg border-gray-300 text-sm md:col-span-2" placeholder="Direccion"></textarea>
-                                    </div>
-                                    <button type="button" wire:click="createQuickCustomer" class="mt-3 rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white">Crear y seleccionar</button>
+                        <!-- Tipo de Vuelo -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                <x-filament::icon icon="heroicon-m-tag" class="size-4 text-slate-400" />
+                                Tipo de vuelo
+                            </label>
+                            <select wire:model.live="flightTypeId"
+                                class="w-full rounded-lg border-slate-300 bg-white py-2.5 pl-3.5 pr-10 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm">
+                                <option value="">Seleccionar tipo de vuelo</option>
+                                @foreach ($this->flightTypes() as $flightType)
+                                <option value="{{ $flightType->id }}">{{ $flightType->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('flightTypeId')
+                            <p class="text-sm text-red-500 flex items-center gap-1 mt-1">
+                                <x-filament::icon icon="heroicon-m-exclamation-circle" class="size-4" />{{ $message }}
+                            </p>
+                            @enderror
+                        </div>
+
+                        <!-- Facturación -->
+                        <div class="space-y-3 md:col-span-2">
+                            <label
+                                class="flex items-center gap-3 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition-colors">
+                                <input type="checkbox" wire:model.live="billToSameCustomer"
+                                    class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                                <div>
+                                    <span class="text-sm font-medium text-slate-700">Facturar al mismo cliente</span>
+                                    <p class="text-xs text-slate-500">Usar datos del cliente para facturación</p>
                                 </div>
-                            @endif
-
+                            </label>
+                            @if (! $billToSameCustomer)
                             <div class="space-y-2">
-                                <x-filament::input.wrapper>
-                                    <x-filament::input.select
-                                        wire:model.live="flightTypeId"
-                                        id="flightTypeId"
-                                    >
-                                        <option value="">Seleccionar tipo de vuelo</option>
-                                        @foreach ($this->flightTypes() as $flightType)
-                                            <option value="{{ $flightType->id }}">{{ $flightType->name }}</option>
-                                        @endforeach
-                                    </x-filament::input.select>
-                                </x-filament::input.wrapper>
-                                @error('flightTypeId') 
-                                    <p class="text-sm text-danger-500 flex items-center gap-1">
-                                        <x-heroicon-m-exclamation-circle class="h-4 w-4" />
-                                        {{ $message }}
-                                    </p>
+                                <label class="text-xs font-medium text-slate-600">Perfil de facturación</label>
+                                <select wire:model="billingProfileId"
+                                    class="w-full rounded-lg border-slate-300 bg-white py-2.5 pl-3.5 pr-10 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm">
+                                    <option value="">Seleccionar perfil de facturación</option>
+                                    @foreach ($this->billingProfileOptions() as $profile)
+                                    <option value="{{ $profile->id }}">{{ $profile->billing_name }} · {{
+                                        $profile->identification_number ?? 'sin identificación' }}</option>
+                                    @endforeach
+                                </select>
+                                @error('billingProfileId')<p class="text-sm text-red-500 mt-1">{{ $message }}</p>
                                 @enderror
                             </div>
-
-                            <div class="space-y-2 md:col-span-2">
-                                <label class="flex items-center gap-2 text-sm font-medium text-gray-700">
-                                    <input type="checkbox" wire:model.live="billToSameCustomer" class="rounded border-gray-300" />
-                                    Facturar al mismo cliente
-                                </label>
-                                @if (! $billToSameCustomer)
-                                    <x-filament::input.wrapper>
-                                        <x-filament::input.select wire:model="billingProfileId">
-                                            <option value="">Seleccionar perfil de facturacion</option>
-                                            @foreach ($this->billingProfileOptions() as $profile)
-                                                <option value="{{ $profile->id }}">{{ $profile->billing_name }} · {{ $profile->identification_number ?? 'sin identificacion' }}</option>
-                                            @endforeach
-                                        </x-filament::input.select>
-                                    </x-filament::input.wrapper>
-                                    @error('billingProfileId')
-                                        <p class="text-sm text-danger-500">{{ $message }}</p>
-                                    @enderror
-                                @endif
-                            </div>
-
-                            @if ($this->selectedFlightTypeIsTraining())
-                                <div class="space-y-2">
-                                    <x-filament::input.wrapper>
-                                        <x-filament::input.select
-                                            wire:model="studentId"
-                                            id="studentId"
-                                        >
-                                            <option value="">Seleccionar estudiante</option>
-                                            @foreach ($this->students() as $student)
-                                                <option value="{{ $student->id }}">{{ $student->name }}</option>
-                                            @endforeach
-                                        </x-filament::input.select>
-                                    </x-filament::input.wrapper>
-                                    @error('studentId') 
-                                        <p class="text-sm text-danger-500 flex items-center gap-1">
-                                            <x-heroicon-m-exclamation-circle class="h-4 w-4" />
-                                            {{ $message }}
-                                        </p>
-                                    @enderror
-                                </div>
                             @endif
+                        </div>
 
-                            <div class="space-y-2">
-                                <x-filament::input.wrapper>
-                                    <x-filament::input
-                                        wire:model="passengerCount"
-                                        type="number"
-                                        min="0"
-                                        max="20"
-                                        placeholder="Número de pasajeros"
-                                    />
-                                </x-filament::input.wrapper>
-                                @error('passengerCount') 
-                                    <p class="text-sm text-danger-500 flex items-center gap-1">
-                                        <x-heroicon-m-exclamation-circle class="h-4 w-4" />
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
+                        <!-- Estudiante -->
+                        @if ($this->selectedFlightTypeIsTraining())
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                <x-filament::icon icon="heroicon-m-academic-cap" class="size-4 text-slate-400" />
+                                Estudiante
+                            </label>
+                            <select wire:model="studentId"
+                                class="w-full rounded-lg border-slate-300 bg-white py-2.5 pl-3.5 pr-10 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm">
+                                <option value="">Seleccionar estudiante</option>
+                                @foreach ($this->students() as $student)
+                                <option value="{{ $student->id }}">{{ $student->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('studentId')<p class="text-sm text-red-500 flex items-center gap-1 mt-1">
+                                <x-filament::icon icon="heroicon-m-exclamation-circle" class="size-4" />{{ $message }}
+                            </p>@enderror
+                        </div>
+                        @endif
 
-                            <div class="space-y-2 md:col-span-2">
-                                <x-filament::input.wrapper>
-                                    <textarea 
-                                        wire:model="notes" 
-                                        rows="3"
-                                        placeholder="Observaciones iniciales (opcional)"
-                                        class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
-                                    ></textarea>
-                                </x-filament::input.wrapper>
-                                @error('notes') 
-                                    <p class="text-sm text-danger-500 flex items-center gap-1">
-                                        <x-heroicon-m-exclamation-circle class="h-4 w-4" />
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
+                        <!-- Pasajeros -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                <x-filament::icon icon="heroicon-m-users" class="size-4 text-slate-400" />Pasajeros
+                            </label>
+                            <input wire:model="passengerCount" type="number" min="0" max="20"
+                                class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm"
+                                placeholder="Número de pasajeros" />
+                            @error('passengerCount')<p class="text-sm text-red-500 flex items-center gap-1 mt-1">
+                                <x-filament::icon icon="heroicon-m-exclamation-circle" class="size-4" />{{ $message }}
+                            </p>@enderror
+                        </div>
+
+                        <!-- Observaciones -->
+                        <div class="space-y-2 md:col-span-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                <x-filament::icon icon="heroicon-m-pencil-square" class="size-4 text-slate-400" />
+                                Observaciones
+                            </label>
+                            <textarea wire:model="notes" rows="3"
+                                class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm resize-none"
+                                placeholder="Observaciones iniciales (opcional)"></textarea>
+                            @error('notes')<p class="text-sm text-red-500 flex items-center gap-1 mt-1">
+                                <x-filament::icon icon="heroicon-m-exclamation-circle" class="size-4" />{{ $message }}
+                            </p>@enderror
                         </div>
                     </div>
-                </section>
+                </div>
+            </div>
             @endif
 
             @if ($step === 2)
-                <section class="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-                    <div class="border-b border-gray-100 bg-gray-50/50 px-6 py-4">
-                        <div class="flex items-center gap-3">
-                            <div class="p-2 rounded-lg bg-primary-100 text-primary-600">
-                                <x-heroicon-m-map-pin class="h-5 w-5" />
-                            </div>
-                            <div>
-                                <h2 class="text-lg font-semibold text-gray-900">Ruta y Aeronave</h2>
-                                <p class="text-sm text-gray-500">Define origen, destino y aeronave</p>
-                            </div>
+            <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <div class="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-5 py-4">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 rounded-lg bg-indigo-100 text-indigo-600">
+                            <x-filament::icon icon="heroicon-m-map-pin" class="size-5" />
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-semibold text-slate-900">Ruta y Aeronave</h2>
+                            <p class="text-sm text-slate-500">Define origen, destino y aeronave</p>
                         </div>
                     </div>
-                    
-                    <div class="p-6">
-                        <div class="grid gap-6 md:grid-cols-2">
-                            <div class="space-y-2">
-                                <x-filament::input.wrapper>
-                                    <x-filament::input.select
-                                        wire:model.live="routeId"
-                                        id="routeId"
-                                    >
-                                        <option value="">Seleccionar ruta</option>
-                                        @foreach ($this->routeOptions() as $option)
-                                            <option value="{{ $option->id }}">{{ $option->name }}</option>
-                                        @endforeach
-                                    </x-filament::input.select>
-                                </x-filament::input.wrapper>
-                                @error('routeId') 
-                                    <p class="text-sm text-danger-500 flex items-center gap-1">
-                                        <x-heroicon-m-exclamation-circle class="h-4 w-4" />
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
-
-                            <div class="space-y-2">
-                                <x-filament::input.wrapper>
-                                    <x-filament::input.select
-                                        wire:model.live="aircraftId"
-                                        id="aircraftId"
-                                    >
-                                        <option value="">Seleccionar aeronave</option>
-                                        @foreach ($this->aircraftOptions() as $option)
-                                            <option value="{{ $option->id }}">
-                                                {{ $option->registration }} · {{ $option->aircraftModel?->name }}
-                                            </option>
-                                        @endforeach
-                                    </x-filament::input.select>
-                                </x-filament::input.wrapper>
-                                @error('aircraftId') 
-                                    <p class="text-sm text-danger-500 flex items-center gap-1">
-                                        <x-heroicon-m-exclamation-circle class="h-4 w-4" />
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
+                </div>
+                <div class="p-5">
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                <x-filament::icon icon="heroicon-m-map" class="size-4 text-slate-400" />Ruta
+                            </label>
+                            <select wire:model.live="routeId"
+                                class="w-full rounded-lg border-slate-300 bg-white py-2.5 pl-3.5 pr-10 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm">
+                                <option value="">Seleccionar ruta</option>
+                                @foreach ($this->routeOptions() as $option)
+                                <option value="{{ $option->id }}">{{ $option->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('routeId')<p class="text-sm text-red-500 flex items-center gap-1 mt-1">
+                                <x-filament::icon icon="heroicon-m-exclamation-circle" class="size-4" />{{ $message }}
+                            </p>@enderror
                         </div>
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                <x-filament::icon icon="heroicon-m-rocket-launch" class="size-4 text-slate-400" />
+                                Aeronave
+                            </label>
+                            <select wire:model.live="aircraftId"
+                                class="w-full rounded-lg border-slate-300 bg-white py-2.5 pl-3.5 pr-10 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm">
+                                <option value="">Seleccionar aeronave</option>
+                                @foreach ($this->aircraftOptions() as $option)
+                                <option value="{{ $option->id }}">{{ $option->registration }} · {{
+                                    $option->aircraftModel?->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('aircraftId')<p class="text-sm text-red-500 flex items-center gap-1 mt-1">
+                                <x-filament::icon icon="heroicon-m-exclamation-circle" class="size-4" />{{ $message }}
+                            </p>@enderror
+                        </div>
+                    </div>
 
-                        @if($route || $aircraft)
-                            <div class="mt-6 grid gap-4 md:grid-cols-3">
-                                <div class="rounded-xl border border-gray-200 bg-gradient-to-br from-blue-50 to-blue-100 p-5">
-                                    <div class="flex items-center gap-2 mb-2">
-                                        <div class="p-1.5 rounded-lg bg-blue-200 text-blue-600">
-                                            <x-heroicon-m-arrow-up-circle class="h-4 w-4" />
-                                        </div>
-                                        <span class="text-xs font-semibold text-blue-700 uppercase">Origen</span>
-                                    </div>
-                                    <div class="text-base font-bold text-gray-900">
-                                        {{ $route?->originAirport?->name ?? 'Pendiente' }}
-                                    </div>
-                                    @if($route?->originAirport?->icao_code)
-                                        <div class="text-sm text-blue-600 font-mono mt-1">{{ $route->originAirport->icao_code }}</div>
-                                    @endif
+                    @if($route || $aircraft)
+                    <div class="mt-5 grid gap-4 md:grid-cols-3">
+                        <div
+                            class="rounded-xl border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100/50 p-4">
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="p-1.5 rounded-lg bg-blue-100 text-blue-600">
+                                    <x-filament::icon icon="heroicon-m-arrow-up-circle" class="size-4" />
                                 </div>
-                                
-                                <div class="rounded-xl border border-gray-200 bg-gradient-to-br from-purple-50 to-purple-100 p-5">
-                                    <div class="flex items-center gap-2 mb-2">
-                                        <div class="p-1.5 rounded-lg bg-purple-200 text-purple-600">
-                                            <x-heroicon-m-arrow-down-circle class="h-4 w-4" />
-                                        </div>
-                                        <span class="text-xs font-semibold text-purple-700 uppercase">Destino</span>
-                                    </div>
-                                    <div class="text-base font-bold text-gray-900">
-                                        {{ $route?->destinationAirport?->name ?? 'Pendiente' }}
-                                    </div>
-                                    @if($route?->destinationAirport?->icao_code)
-                                        <div class="text-sm text-purple-600 font-mono mt-1">{{ $route->destinationAirport->icao_code }}</div>
-                                    @endif
-                                </div>
-                                
-                                <div class="rounded-xl border border-gray-200 bg-gradient-to-br from-green-50 to-green-100 p-5">
-                                    <div class="flex items-center gap-2 mb-2">
-                                        <div class="p-1.5 rounded-lg bg-green-200 text-green-600">
-                                            <x-heroicon-m-clock class="h-4 w-4" />
-                                        </div>
-                                        <span class="text-xs font-semibold text-green-700 uppercase">Tiempo Est.</span>
-                                    </div>
-                                    <div class="text-base font-bold text-gray-900">
-                                        {{ $price ? $price->flightMinutes.' min' : 'Pendiente' }}
-                                    </div>
-                                    <div class="text-sm text-green-600 mt-1">
-                                        Hobbs: {{ $price ? $price->hobbsMinutes.' min' : '—' }}
-                                    </div>
-                                </div>
+                                <span class="text-xs font-bold text-blue-700 uppercase tracking-wider">Origen</span>
                             </div>
-
-                            @if($aircraft)
-                                <div class="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-4">
-                                    <div class="flex items-center gap-3">
-                                        <x-heroicon-m-information-circle class="h-5 w-5 text-gray-400" />
-                                        <div class="text-sm text-gray-700">
-                                            <span class="font-semibold">{{ $aircraft->registration }}</span>
-                                            · {{ $aircraft->aircraftModel?->name }}
-                                            · <span class="text-gray-500">Hobbs:</span> {{ $aircraft->current_hobbs_hours }}
-                                            · <span class="text-gray-500">Flight:</span> {{ $aircraft->current_flight_hours }}
-                                        </div>
-                                    </div>
-                                </div>
+                            <div class="text-base font-bold text-slate-900">{{ $route?->originAirport?->name ??
+                                'Pendiente' }}</div>
+                            @if($route?->originAirport?->icao_code)
+                            <div class="text-lg font-bold text-blue-600 font-mono mt-1">{{
+                                $route->originAirport->icao_code }}</div>
                             @endif
-                        @endif
+                        </div>
+                        <div
+                            class="rounded-xl border-2 border-purple-200 bg-gradient-to-br from-purple-50 to-purple-100/50 p-4">
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="p-1.5 rounded-lg bg-purple-100 text-purple-600">
+                                    <x-filament::icon icon="heroicon-m-arrow-down-circle" class="size-4" />
+                                </div>
+                                <span class="text-xs font-bold text-purple-700 uppercase tracking-wider">Destino</span>
+                            </div>
+                            <div class="text-base font-bold text-slate-900">{{ $route?->destinationAirport?->name ??
+                                'Pendiente' }}</div>
+                            @if($route?->destinationAirport?->icao_code)
+                            <div class="text-lg font-bold text-purple-600 font-mono mt-1">{{
+                                $route->destinationAirport->icao_code }}</div>
+                            @endif
+                        </div>
+                        <div
+                            class="rounded-xl border-2 border-emerald-200 bg-gradient-to-br from-emerald-50 to-emerald-100/50 p-4">
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="p-1.5 rounded-lg bg-emerald-100 text-emerald-600">
+                                    <x-filament::icon icon="heroicon-m-clock" class="size-4" />
+                                </div>
+                                <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Tiempo
+                                    Est.</span>
+                            </div>
+                            <div class="text-base font-bold text-slate-900">{{ $price ? $price->flightMinutes.' min' :
+                                'Pendiente' }}</div>
+                            <div class="text-sm text-emerald-600 font-mono mt-1">Hobbs: {{ $price ?
+                                $price->hobbsMinutes.' min' : '—' }}</div>
+                        </div>
                     </div>
-                </section>
+                    @if($aircraft)
+                    <div class="mt-4 rounded-xl border border-slate-200 bg-gradient-to-r from-slate-50 to-white p-4">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2 rounded-lg bg-slate-100 text-slate-500">
+                                <x-filament::icon icon="heroicon-m-information-circle" class="size-5" />
+                            </div>
+                            <div class="text-sm text-slate-700 font-mono">
+                                <span class="font-bold text-slate-900">{{ $aircraft->registration }}</span>
+                                · {{ $aircraft->aircraftModel?->name }}
+                                · Hobbs: <span class="font-semibold">{{ $aircraft->current_hobbs_hours }}</span>
+                                · Flight: <span class="font-semibold">{{ $aircraft->current_flight_hours }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                    @endif
+                </div>
+            </div>
             @endif
 
             @if ($step === 3)
-                <section class="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-                    <div class="border-b border-gray-100 bg-gray-50/50 px-6 py-4">
-                        <div class="flex items-center gap-3">
-                            <div class="p-2 rounded-lg bg-primary-100 text-primary-600">
-                                <x-heroicon-m-currency-dollar class="h-5 w-5" />
-                            </div>
-                            <div>
-                                <h2 class="text-lg font-semibold text-gray-900">Precio</h2>
-                                <p class="text-sm text-gray-500">Ajusta los parámetros de facturación</p>
-                            </div>
+            <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <div class="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-5 py-4">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 rounded-lg bg-indigo-100 text-indigo-600">
+                            <x-filament::icon icon="heroicon-m-currency-dollar" class="size-5" />
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-semibold text-slate-900">Precio</h2>
+                            <p class="text-sm text-slate-500">Ajusta los parámetros de facturación</p>
                         </div>
                     </div>
-                    
-                    <div class="p-6">
-                        <div class="grid gap-6 md:grid-cols-4">
-                            <div class="space-y-2">
-                                <label class="text-sm font-medium text-gray-700">Forma de pago</label>
-                                <x-filament::input.wrapper>
-                                    <x-filament::input.select
-                                        wire:model.live="paymentMethod"
-                                        id="paymentMethod"
-                                    >
-                                        @foreach ($this->paymentMethodOptions() as $method)
-                                            <option value="{{ $method['code'] }}">{{ $method['name'] }}</option>
-                                        @endforeach
-                                    </x-filament::input.select>
-                                </x-filament::input.wrapper>
-                            </div>
-
-                            <div class="space-y-2">
-                                <label class="text-sm font-medium text-gray-700">Horas estimadas</label>
-                                <x-filament::input.wrapper>
-                                    <x-filament::input
-                                        wire:model.live="flightMinutes"
-                                        type="number"
-                                        min="1"
-                                        max="1440"
-                                        placeholder="{{ $price ? $price->flightMinutes : 'Auto' }}"
-                                    />
-                                </x-filament::input.wrapper>
-                                @error('flightMinutes') 
-                                    <p class="text-sm text-danger-500 flex items-center gap-1">
-                                        <x-heroicon-m-exclamation-circle class="h-4 w-4" />
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
-
-                            <div class="space-y-2">
-                                <label class="text-sm font-medium text-gray-700">Descuento USD</label>
-                                <x-filament::input.wrapper>
-                                    <x-filament::input
-                                        wire:model.live="discountAmount"
-                                        type="text"
-                                        inputmode="decimal"
-                                        placeholder="0.00"
-                                    />
-                                </x-filament::input.wrapper>
-                                @error('discountAmount') 
-                                    <p class="text-sm text-danger-500 flex items-center gap-1">
-                                        <x-heroicon-m-exclamation-circle class="h-4 w-4" />
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
-
-                            <div class="space-y-2">
-                                <label class="text-sm font-medium text-gray-700">IVA %</label>
-                                <x-filament::input.wrapper>
-                                    <x-filament::input
-                                        wire:model.live="taxPercentage"
-                                        type="text"
-                                        inputmode="decimal"
-                                        placeholder="{{ $this->defaultTaxPercentage() }}"
-                                    />
-                                </x-filament::input.wrapper>
-                                @error('taxPercentage') 
-                                    <p class="text-sm text-danger-500 flex items-center gap-1">
-                                        <x-heroicon-m-exclamation-circle class="h-4 w-4" />
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
+                </div>
+                <div class="p-5">
+                    <div class="grid gap-4 md:grid-cols-4">
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                <x-filament::icon icon="heroicon-m-credit-card" class="size-4 text-slate-400" />Forma de
+                                pago
+                            </label>
+                            <select wire:model.live="paymentMethod"
+                                class="w-full rounded-lg border-slate-300 bg-white py-2.5 pl-3.5 pr-10 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm">
+                                @foreach ($this->paymentMethodOptions() as $method)
+                                <option value="{{ $method['code'] }}">{{ $method['name'] }}</option>
+                                @endforeach
+                            </select>
                         </div>
-
-                        <div class="mt-6 grid gap-4 grid-cols-2 md:grid-cols-5">
-                            @foreach ([
-                                ['label' => 'Tarifa Base', 'amount' => $price?->baseAmount, 'color' => 'blue'],
-                                ['label' => 'Descuento', 'amount' => $price?->discountAmount, 'color' => 'red'],
-                                ['label' => 'Recargos', 'amount' => $price?->surchargeAmount, 'color' => 'orange'],
-                                ['label' => 'IVA', 'amount' => $price?->taxAmount, 'color' => 'purple'],
-                                ['label' => 'Total', 'amount' => $price?->totalAmount, 'color' => 'green'],
-                            ] as $item)
-                                <div @class([
-                                    'rounded-xl border border-gray-200 p-4 transition-all duration-200 hover:shadow-md',
-                                    'bg-gradient-to-br from-blue-50 to-blue-100' => $item['color'] === 'blue',
-                                    'bg-gradient-to-br from-red-50 to-red-100' => $item['color'] === 'red',
-                                    'bg-gradient-to-br from-orange-50 to-orange-100' => $item['color'] === 'orange',
-                                    'bg-gradient-to-br from-purple-50 to-purple-100' => $item['color'] === 'purple',
-                                    'bg-gradient-to-br from-green-50 to-green-100 border-green-300' => $item['color'] === 'green',
-                                ])>
-                                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">{{ $item['label'] }}</div>
-                                    <div @class([
-                                        'mt-1 text-xl font-bold tabular-nums',
-                                        'text-blue-900' => $item['color'] === 'blue',
-                                        'text-red-900' => $item['color'] === 'red',
-                                        'text-orange-900' => $item['color'] === 'orange',
-                                        'text-purple-900' => $item['color'] === 'purple',
-                                        'text-green-900 text-2xl' => $item['color'] === 'green',
-                                    ])>
-                                        {{ $price ? $price->currency.' '.number_format($item['amount'], 2) : '—' }}
-                                    </div>
-                                </div>
-                            @endforeach
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                <x-filament::icon icon="heroicon-m-clock" class="size-4 text-slate-400" />Horas
+                                estimadas
+                            </label>
+                            <input wire:model.live="flightMinutes" type="number" min="1" max="1440"
+                                class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm"
+                                placeholder="{{ $price ? $price->flightMinutes : 'Auto' }}" />
+                            @error('flightMinutes')<p class="text-sm text-red-500 flex items-center gap-1 mt-1">
+                                <x-filament::icon icon="heroicon-m-exclamation-circle" class="size-4" />{{ $message }}
+                            </p>@enderror
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                <x-filament::icon icon="heroicon-m-receipt-percent" class="size-4 text-slate-400" />
+                                Descuento USD
+                            </label>
+                            <input wire:model.live="discountAmount" type="text" inputmode="decimal"
+                                class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm"
+                                placeholder="0.00" />
+                            @error('discountAmount')<p class="text-sm text-red-500 flex items-center gap-1 mt-1">
+                                <x-filament::icon icon="heroicon-m-exclamation-circle" class="size-4" />{{ $message }}
+                            </p>@enderror
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                <x-filament::icon icon="heroicon-m-calculator" class="size-4 text-slate-400" />IVA %
+                            </label>
+                            <input wire:model.live="taxPercentage" type="text" inputmode="decimal"
+                                class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm"
+                                placeholder="{{ $this->defaultTaxPercentage() }}" />
+                            @error('taxPercentage')<p class="text-sm text-red-500 flex items-center gap-1 mt-1">
+                                <x-filament::icon icon="heroicon-m-exclamation-circle" class="size-4" />{{ $message }}
+                            </p>@enderror
                         </div>
                     </div>
-                </section>
+                    <div class="mt-5 grid gap-3 grid-cols-2 md:grid-cols-5">
+                        @foreach ([
+                        ['label' => 'Tarifa Base', 'amount' => $price?->baseAmount, 'color' => 'blue'],
+                        ['label' => 'Descuento', 'amount' => $price?->discountAmount, 'color' => 'red'],
+                        ['label' => 'Recargos', 'amount' => $price?->surchargeAmount, 'color' => 'orange'],
+                        ['label' => 'IVA', 'amount' => $price?->taxAmount, 'color' => 'purple'],
+                        ['label' => 'Total', 'amount' => $price?->totalAmount, 'color' => 'green'],
+                        ] as $item)
+                        @php
+                        $borderClass = match($item['color']) {
+                        'blue' => 'border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100/50',
+                        'red' => 'border-red-200 bg-gradient-to-br from-red-50 to-red-100/50',
+                        'orange' => 'border-orange-200 bg-gradient-to-br from-orange-50 to-orange-100/50',
+                        'purple' => 'border-purple-200 bg-gradient-to-br from-purple-50 to-purple-100/50',
+                        'green' => 'border-emerald-300 bg-gradient-to-br from-emerald-50 to-emerald-100/50',
+                        default => 'border-slate-200'
+                        };
+                        $textClass = match($item['color']) {
+                        'blue' => 'text-blue-900',
+                        'red' => 'text-red-900',
+                        'orange' => 'text-orange-900',
+                        'purple' => 'text-purple-900',
+                        'green' => 'text-emerald-900 text-2xl',
+                        default => 'text-slate-900'
+                        };
+                        @endphp
+                        <div
+                            class="rounded-xl border-2 p-4 transition-all duration-200 hover:shadow-md {{ $borderClass }}">
+                            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">{{ $item['label']
+                                }}</div>
+                            <div class="mt-1 text-xl font-bold tabular-nums font-mono {{ $textClass }}">
+                                {{ $price ? $price->currency.' '.number_format($item['amount'], 2) : '—' }}
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
             @endif
 
             @if ($step === 4)
-                <section class="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-                    <div class="border-b border-gray-100 bg-gray-50/50 px-6 py-4">
-                        <div class="flex items-center gap-3">
-                            <div class="p-2 rounded-lg bg-primary-100 text-primary-600">
-                                <x-heroicon-m-clipboard-document-check class="h-5 w-5" />
-                            </div>
-                            <div>
-                                <h2 class="text-lg font-semibold text-gray-900">Revisión Final</h2>
-                                <p class="text-sm text-gray-500">Verifica todos los datos antes de guardar</p>
-                            </div>
+            <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <div class="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-5 py-4">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 rounded-lg bg-indigo-100 text-indigo-600">
+                            <x-filament::icon icon="heroicon-m-clipboard-document-check" class="size-5" />
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-semibold text-slate-900">Revisión Final</h2>
+                            <p class="text-sm text-slate-500">Verifica todos los datos antes de guardar</p>
                         </div>
                     </div>
-                    
-                    <div class="p-6">
-                        <div class="grid gap-4 md:grid-cols-2">
-                            <div class="space-y-1 p-4 rounded-lg bg-gray-50">
-                                <div class="text-xs font-medium text-gray-500 uppercase">Cliente</div>
-                                <div class="text-base font-semibold text-gray-900">
-                                    {{ $customerId ? $this->customers()->firstWhere('id', $customerId)?->name : 'Pendiente' }}
-                                </div>
-                            </div>
-
-                            <div class="space-y-1 p-4 rounded-lg bg-gray-50">
-                                <div class="text-xs font-medium text-gray-500 uppercase">Servicio</div>
-                                <div class="text-base font-semibold text-gray-900">
-                                    {{ $flightTypeId ? $this->flightTypes()->firstWhere('id', $flightTypeId)?->name : 'Pendiente' }}
-                                </div>
-                            </div>
-
-                            <div class="space-y-1 p-4 rounded-lg bg-gray-50">
-                                <div class="text-xs font-medium text-gray-500 uppercase">Ruta</div>
-                                <div class="text-base font-semibold text-gray-900">{{ $route?->name ?? 'Pendiente' }}</div>
-                            </div>
-
-                            <div class="space-y-1 p-4 rounded-lg bg-gray-50">
-                                <div class="text-xs font-medium text-gray-500 uppercase">Aeronave</div>
-                                <div class="text-base font-semibold text-gray-900">{{ $aircraft?->registration ?? 'Pendiente' }}</div>
-                            </div>
-
-                            <div class="space-y-1 p-4 rounded-lg bg-gray-50">
-                                <div class="text-xs font-medium text-gray-500 uppercase">Tiempo Estimado</div>
-                                <div class="text-base font-semibold text-gray-900">
-                                    {{ $price ? $price->flightMinutes.' minutos' : 'Pendiente' }}
-                                </div>
-                            </div>
-
-                            <div class="space-y-1 p-4 rounded-lg bg-gray-50">
-                                <div class="text-xs font-medium text-gray-500 uppercase">Forma de Pago</div>
-                                <div class="text-base font-semibold text-gray-900">{{ $paymentMethod }}</div>
-                            </div>
-
-                            <div class="space-y-1 p-4 rounded-lg bg-gray-50 md:col-span-2">
-                                <div class="text-xs font-medium text-gray-500 uppercase">Facturacion</div>
-                                <div class="text-base font-semibold text-gray-900">
-                                    @if ($billToSameCustomer)
-                                        Mismo cliente
-                                    @else
-                                        {{ $this->selectedBillingProfile()?->billing_name ?? 'Perfil pendiente' }}
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div class="space-y-1 p-4 rounded-lg bg-primary-50 border border-primary-200 md:col-span-2">
-                                <div class="text-xs font-medium text-primary-600 uppercase">Total a Facturar</div>
-                                <div class="text-2xl font-bold text-primary-900">
-                                    {{ $price ? $price->currency.' '.number_format($price->totalAmount, 2) : 'Pendiente' }}
-                                </div>
-                            </div>
-
-                            <div class="space-y-1 p-4 rounded-lg bg-gray-50 md:col-span-2">
-                                <div class="text-xs font-medium text-gray-500 uppercase">Observaciones</div>
-                                <div class="text-base text-gray-900">{{ $notes ?: 'Sin observaciones' }}</div>
+                </div>
+                <div class="p-5">
+                    <div class="grid gap-3 md:grid-cols-2">
+                        @foreach ([
+                        ['label' => 'Cliente', 'value' => $customerId ? $this->customers()->firstWhere('id',
+                        $customerId)?->name : 'Pendiente'],
+                        ['label' => 'Servicio', 'value' => $flightTypeId ? $this->flightTypes()->firstWhere('id',
+                        $flightTypeId)?->name : 'Pendiente'],
+                        ['label' => 'Ruta', 'value' => $route?->name ?? 'Pendiente'],
+                        ['label' => 'Aeronave', 'value' => $aircraft?->registration ?? 'Pendiente', 'mono' => true],
+                        ['label' => 'Tiempo Estimado', 'value' => $price ? $price->flightMinutes.' minutos' :
+                        'Pendiente'],
+                        ['label' => 'Forma de Pago', 'value' => $paymentMethod],
+                        ['label' => 'Facturación', 'value' => $billToSameCustomer ? 'Mismo cliente' :
+                        ($this->selectedBillingProfile()?->billing_name ?? 'Perfil pendiente'), 'span' => true],
+                        ] as $field)
+                        <div
+                            class="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-4 {{ $field['span'] ?? false ? 'md:col-span-2' : '' }}">
+                            <div class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">{{
+                                $field['label'] }}</div>
+                            <div
+                                class="text-base font-semibold text-slate-900 {{ ($field['mono'] ?? false) ? 'font-mono' : '' }}">
+                                {{ $field['value'] }}</div>
+                        </div>
+                        @endforeach
+                        <div
+                            class="rounded-xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 to-white p-5 md:col-span-2">
+                            <div class="text-xs font-medium text-indigo-600 uppercase tracking-wider mb-1">Total a
+                                Facturar</div>
+                            <div class="text-3xl font-bold text-indigo-900 font-mono">
+                                {{ $price ? $price->currency.' '.number_format($price->totalAmount, 2) : 'Pendiente' }}
                             </div>
                         </div>
+                        <div
+                            class="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-4 md:col-span-2">
+                            <div class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">Observaciones
+                            </div>
+                            <div class="text-base text-slate-900">{{ $notes ?: 'Sin observaciones' }}</div>
+                        </div>
                     </div>
-                </section>
+                </div>
+            </div>
             @endif
         </div>
 
         <!-- Navigation Buttons -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-4">
-            <button 
-                type="button" 
-                wire:click="cancel"
-                class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-all duration-200"
-            >
-                <x-heroicon-m-x-mark class="h-4 w-4" />
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <button type="button" wire:click="cancel"
+                class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all duration-200">
+                <x-filament::icon icon="heroicon-m-x-mark" class="size-4" />
                 Cancelar
             </button>
-            
+
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 @if ($step > 1)
-                    <button 
-                        type="button" 
-                        wire:click="previousStep"
-                        class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-all duration-200"
-                    >
-                        <x-heroicon-m-arrow-left class="h-4 w-4" />
-                        Anterior
-                    </button>
+                <button type="button" wire:click="previousStep"
+                    class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all duration-200">
+                    <x-filament::icon icon="heroicon-m-arrow-left" class="size-4" />
+                    Anterior
+                </button>
                 @endif
-                
-                @if ($step < 4)
-                    <button
-                        type="button"
-                        wire:click="nextStep"
-                        @disabled(! $this->canContinueCurrentStep())
-                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary-500 px-6 py-2.5 text-sm font-semibold text-white hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200 shadow-sm hover:shadow-md"
-                    >
-                        Siguiente
-                        <x-heroicon-m-arrow-right class="h-4 w-4" />
+
+                @if ($step < 4) <button type="button" wire:click="nextStep" @disabled(! $this->canContinueCurrentStep())
+                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-500 px-6 py-2.5 text-sm
+                    font-semibold text-white hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500
+                    focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200
+                    shadow-sm hover:shadow-md">
+                    Siguiente
+                    <x-filament::icon icon="heroicon-m-arrow-right" class="size-4" />
                     </button>
-                @else
-                    <button 
-                        type="button" 
-                        wire:click="saveDraft" 
-                        wire:loading.attr="disabled"
-                        class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:opacity-60 transition-all duration-200"
-                    >
-                        <x-heroicon-m-document-text class="h-4 w-4" />
+                    @else
+                    <button type="button" wire:click="saveDraft" wire:loading.attr="disabled"
+                        class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-60 transition-all duration-200">
+                        <x-filament::icon icon="heroicon-m-document-text" class="size-4" />
                         <span wire:loading.remove wire:target="saveDraft">Guardar borrador</span>
                         <span wire:loading wire:target="saveDraft">Guardando...</span>
                     </button>
-                    
-                    <button 
-                        type="button" 
-                        wire:click="saveSent" 
-                        wire:loading.attr="disabled"
-                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary-500 px-6 py-2.5 text-sm font-semibold text-white hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:opacity-60 transition-all duration-200 shadow-sm hover:shadow-md"
-                    >
-                        <x-heroicon-m-paper-airplane class="h-4 w-4" />
+                    <button type="button" wire:click="saveSent" wire:loading.attr="disabled"
+                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-500 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-60 transition-all duration-200 shadow-sm hover:shadow-md">
+                        <x-filament::icon icon="heroicon-m-paper-airplane" class="size-4" />
                         <span wire:loading.remove wire:target="saveSent">Guardar y enviar</span>
                         <span wire:loading wire:target="saveSent">Enviando...</span>
                     </button>
-                @endif
+                    @endif
             </div>
         </div>
     </div>
+
+    <style>
+        @keyframes scan {
+            0% {
+                transform: translateY(-100%);
+            }
+
+            100% {
+                transform: translateY(100vh);
+            }
+        }
+
+        .animate-scan {
+            animation: scan 4s linear infinite;
+        }
+    </style>
 </x-filament-panels::page>
