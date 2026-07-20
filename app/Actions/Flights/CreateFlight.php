@@ -8,6 +8,7 @@ use App\Enums\Flights\FlightStatus;
 use App\Models\Flight;
 use App\Models\User;
 use App\Services\Scheduling\FlightConflictDetector;
+use App\Services\Scheduling\FlightDateTimeConverter;
 use App\ValueObjects\Flights\FlightData;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -54,6 +55,6 @@ class CreateFlight
 
     private function utc($date): CarbonImmutable
     {
-        return CarbonImmutable::instance($date)->utc();
+        return app(FlightDateTimeConverter::class)->toUtc($date);
     }
 }

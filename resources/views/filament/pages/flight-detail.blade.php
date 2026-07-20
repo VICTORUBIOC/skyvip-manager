@@ -105,10 +105,10 @@
                     <div class="backdrop-blur-sm bg-white/5 rounded-xl border border-white/10 p-4">
                         <div class="text-xs font-mono text-indigo-300 uppercase tracking-wider mb-1">Schedule</div>
                         <div class="text-lg font-bold text-white font-mono">
-                            {{ $flight->scheduled_departure_at?->timezone('America/Guayaquil')->format('H:i') ?? '--:--' }}
+                            {{ $this->formatFlightDateTime('scheduled_departure_at', 'H:i', '--:--') }}
                         </div>
                         <div class="text-xs text-indigo-400 mt-1">
-                            {{ $flight->scheduled_departure_at?->timezone('America/Guayaquil')->format('d M Y') ?? 'Pending' }}
+                            {{ $this->formatFlightDateTime('scheduled_departure_at', 'd M Y', 'Pending') }}
                         </div>
                     </div>
                 </div>
@@ -265,10 +265,10 @@
                                 <div>
                                     <div class="text-sm font-semibold text-slate-900">Salida Programada</div>
                                     <div class="text-2xl font-bold text-sky-600 font-mono mt-1">
-                                        {{ $flight->scheduled_departure_at?->timezone('America/Guayaquil')->format('H:i') ?? '--:--' }}
+                                        {{ $this->formatFlightDateTime('scheduled_departure_at', 'H:i', '--:--') }}
                                     </div>
                                     <div class="text-xs text-slate-500 mt-1">
-                                        {{ $flight->scheduled_departure_at?->timezone('America/Guayaquil')->format('d/m/Y') ?? 'Pendiente' }}
+                                        {{ $this->formatFlightDateTime('scheduled_departure_at', 'd/m/Y', 'Pendiente') }}
                                     </div>
                                     <div class="text-sm text-slate-600 mt-2">
                                         {{ $flight->route?->originAirport?->name ?? 'Origen pendiente' }}
@@ -283,10 +283,10 @@
                                 <div>
                                     <div class="text-sm font-semibold text-slate-900">Llegada Programada</div>
                                     <div class="text-2xl font-bold text-purple-600 font-mono mt-1">
-                                        {{ $flight->scheduled_arrival_at?->timezone('America/Guayaquil')->format('H:i') ?? '--:--' }}
+                                        {{ $this->formatFlightDateTime('scheduled_arrival_at', 'H:i', '--:--') }}
                                     </div>
                                     <div class="text-xs text-slate-500 mt-1">
-                                        {{ $flight->scheduled_arrival_at?->timezone('America/Guayaquil')->format('d/m/Y') ?? 'Pendiente' }}
+                                        {{ $this->formatFlightDateTime('scheduled_arrival_at', 'd/m/Y', 'Pendiente') }}
                                     </div>
                                     <div class="text-sm text-slate-600 mt-2">
                                         {{ $flight->route?->destinationAirport?->name ?? 'Destino pendiente' }}
@@ -729,13 +729,13 @@
                         <div class="p-3 rounded-xl bg-slate-50">
                             <div class="text-xs font-medium text-slate-500 uppercase">Cierre Operacional</div>
                             <div class="mt-1 text-sm font-bold text-slate-900">
-                                {{ $flight->operationally_closed_at?->timezone('America/Guayaquil')->format('d/m/Y H:i') ?? 'Pendiente' }}
+                                {{ $this->formatFlightDateTime('operationally_closed_at', 'd/m/Y H:i', 'Pendiente') }}
                             </div>
                         </div>
                         <div class="p-3 rounded-xl bg-slate-50">
                             <div class="text-xs font-medium text-slate-500 uppercase">Cierre Admin</div>
                             <div class="mt-1 text-sm font-bold text-slate-900">
-                                {{ $flight->administratively_closed_at?->timezone('America/Guayaquil')->format('d/m/Y H:i') ?? 'Pendiente' }}
+                                {{ $this->formatFlightDateTime('administratively_closed_at', 'd/m/Y H:i', 'Pendiente') }}
                             </div>
                         </div>
                         <div class="p-3 rounded-xl bg-slate-50">

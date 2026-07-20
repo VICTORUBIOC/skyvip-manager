@@ -23,6 +23,7 @@ use App\Models\FlightChecklist;
 use App\Models\FlightChecklistItem;
 use App\Models\Pilot;
 use App\Models\User;
+use App\Services\Scheduling\FlightDateTimeConverter;
 use App\Services\Scheduling\FlightTransitionRequirements;
 use App\ValueObjects\Flights\FlightData;
 use App\ValueObjects\Flights\FlightParameterData;
@@ -99,14 +100,16 @@ class FlightDetail extends Page
             'manageDispatchNotes' => ['nullable', 'string', 'max:1000'],
         ]);
 
+        $dates = app(FlightDateTimeConverter::class);
+
         try {
             app(ManageConvertedFlight::class)->handle($this->actor(), $this->flight, new FlightData(
                 customerId: $this->flight->customer_id,
                 aircraftId: $this->flight->aircraft_id,
                 flightTypeId: $this->flight->flight_type_id,
-                scheduledDepartureAt: CarbonImmutable::parse($validated['manageScheduledDepartureAt'], 'America/Guayaquil'),
+                scheduledDepartureAt: $dates->localInputToUtc($validated['manageScheduledDepartureAt']),
                 scheduledArrivalAt: filled($validated['manageScheduledArrivalAt'] ?? null)
-                    ? CarbonImmutable::parse($validated['manageScheduledArrivalAt'], 'America/Guayaquil')
+                    ? $dates->localInputToUtc($validated['manageScheduledArrivalAt'])
                     : null,
                 quoteId: $this->flight->quote_id,
                 studentId: $this->flight->student_id,
@@ -436,6 +439,12 @@ class FlightDetail extends Page
         return app(FlightTransitionRequirements::class)->actionLabel($this->flight->status);
     }
 
+    public function formatFlightDateTime(string $attribute, string $format, string $fallback): string
+    {
+        return app(FlightDateTimeConverter::class)
+            ->formatRawUtcAttribute($this->flight, $attribute, $format, $fallback);
+    }
+
     public function primaryActionReady(): bool
     {
         $summary = $this->transitionSummary();
@@ -527,15 +536,13 @@ class FlightDetail extends Page
 
     private function syncParameterForm(): void
     {
-        $timezone = 'America/Guayaquil';
+        $dates = app(FlightDateTimeConverter::class);
         $parameters = $this->flight->parameters;
 
-        $this->actualDepartureAt = ($this->flight->actual_departure_at ?? $this->flight->scheduled_departure_at)
-            ?->timezone($timezone)
-            ->format('Y-m-d\TH:i') ?? '';
-        $this->actualArrivalAt = ($this->flight->actual_arrival_at ?? $this->flight->scheduled_arrival_at)
-            ?->timezone($timezone)
-            ->format('Y-m-d\TH:i') ?? '';
+        $this->actualDepartureAt = $dates->rawUtcAttributeToLocalInput($this->flight, 'actual_departure_at')
+            ?: $dates->rawUtcAttributeToLocalInput($this->flight, 'scheduled_departure_at');
+        $this->actualArrivalAt = $dates->rawUtcAttributeToLocalInput($this->flight, 'actual_arrival_at')
+            ?: $dates->rawUtcAttributeToLocalInput($this->flight, 'scheduled_arrival_at');
         $this->hobbsStart = $parameters?->hobbs_start;
         $this->hobbsEnd = $parameters?->hobbs_end;
         $this->flightStart = $parameters?->flight_start;
@@ -547,14 +554,10 @@ class FlightDetail extends Page
 
     private function syncManagementForm(): void
     {
-        $timezone = 'America/Guayaquil';
+        $dates = app(FlightDateTimeConverter::class);
 
-        $this->manageScheduledDepartureAt = $this->flight->scheduled_departure_at
-            ?->timezone($timezone)
-            ->format('Y-m-d\TH:i') ?? '';
-        $this->manageScheduledArrivalAt = $this->flight->scheduled_arrival_at
-            ?->timezone($timezone)
-            ->format('Y-m-d\TH:i') ?? '';
+        $this->manageScheduledDepartureAt = $dates->rawUtcAttributeToLocalInput($this->flight, 'scheduled_departure_at');
+        $this->manageScheduledArrivalAt = $dates->rawUtcAttributeToLocalInput($this->flight, 'scheduled_arrival_at');
         $this->managePilotId = $this->flight->pilot_id;
         $this->manageInstructorId = $this->flight->instructor_id;
         $this->managePassengerCount = $this->flight->passenger_count;
