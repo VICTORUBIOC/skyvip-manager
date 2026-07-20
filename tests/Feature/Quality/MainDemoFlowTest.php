@@ -152,13 +152,31 @@ test('main demo flow reaches administrative closure and updates derived modules'
         ->call('startChecklist', $checklist->id)
         ->call('completeChecklistItem', $items[0]->id)
         ->call('completeChecklistItem', $items[1]->id)
+        ->assertHasNoErrors();
+
+    expect($checklist->refresh()->status)->toBe(ChecklistStatus::Completed);
+
+    app(ChangeFlightStatus::class)->handle($operations, $flight->refresh(), FlightStatus::PreFlight, 'QA pre vuelo.');
+    app(ChangeFlightStatus::class)->handle($operations, $flight->refresh(), FlightStatus::Authorized, 'QA autorizado.');
+
+    Livewire::actingAs($pilotUser)
+        ->test(FlightDetail::class, ['record' => $flight->id])
+        ->assertSee('Registrar salida e iniciales')
         ->set('actualDepartureAt', $departure->format('Y-m-d\TH:i'))
-        ->set('actualArrivalAt', $arrival->format('Y-m-d\TH:i'))
         ->set('hobbsStart', '120.10')
-        ->set('hobbsEnd', '121.20')
         ->set('flightStart', '80.00')
-        ->set('flightEnd', '81.10')
         ->set('fuelBefore', '60.50')
+        ->call('recordParameters')
+        ->assertHasNoErrors();
+
+    app(ChangeFlightStatus::class)->handle($pilotUser, $flight->refresh(), FlightStatus::InFlight, 'QA en vuelo.');
+
+    Livewire::actingAs($pilotUser)
+        ->test(FlightDetail::class, ['record' => $flight->id])
+        ->assertSee('Registrar aterrizaje y finales')
+        ->set('actualArrivalAt', $arrival->format('Y-m-d\TH:i'))
+        ->set('hobbsEnd', '121.20')
+        ->set('flightEnd', '81.10')
         ->set('fuelAfter', '42.25')
         ->set('parameterNotes', 'Parametros reales QA demo.')
         ->call('recordParameters')
@@ -167,11 +185,6 @@ test('main demo flow reaches administrative closure and updates derived modules'
         ->assertSee('66')
         ->assertSee('18.25');
 
-    expect($checklist->refresh()->status)->toBe(ChecklistStatus::Completed);
-
-    app(ChangeFlightStatus::class)->handle($operations, $flight->refresh(), FlightStatus::PreFlight, 'QA pre vuelo.');
-    app(ChangeFlightStatus::class)->handle($operations, $flight->refresh(), FlightStatus::Authorized, 'QA autorizado.');
-    app(ChangeFlightStatus::class)->handle($pilotUser, $flight->refresh(), FlightStatus::InFlight, 'QA en vuelo.');
     app(ChangeFlightStatus::class)->handle($pilotUser, $flight->refresh(), FlightStatus::Landed, 'QA aterrizado.');
     app(ChangeFlightStatus::class)->handle($operations, $flight->refresh(), FlightStatus::PostFlight, 'QA post vuelo.');
 

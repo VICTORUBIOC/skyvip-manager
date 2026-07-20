@@ -47,14 +47,14 @@ class FlightTransitionRequirements
     public function actionLabel(FlightStatus $status): ?string
     {
         return match ($status) {
-            FlightStatus::PendingAssignment => 'Completar programación',
-            FlightStatus::Scheduled => 'Iniciar pre-vuelo',
-            FlightStatus::PreFlight => 'Autorizar vuelo',
-            FlightStatus::Authorized => 'Iniciar vuelo',
-            FlightStatus::InFlight => 'Registrar aterrizaje',
-            FlightStatus::Landed => 'Iniciar post-vuelo',
-            FlightStatus::PostFlight => 'Realizar cierre operacional',
-            FlightStatus::OperationallyClosed => 'Realizar cierre administrativo',
+            FlightStatus::PendingAssignment => 'Guardar programación y tripulación',
+            FlightStatus::Scheduled => 'Preparar checklist pre-vuelo',
+            FlightStatus::PreFlight => 'Autorizar despacho del vuelo',
+            FlightStatus::Authorized => 'Registrar salida e iniciar vuelo',
+            FlightStatus::InFlight => 'Registrar aterrizaje y lecturas finales',
+            FlightStatus::Landed => 'Confirmar post-vuelo',
+            FlightStatus::PostFlight => 'Cerrar operación y generar derivados',
+            FlightStatus::OperationallyClosed => 'Cerrar administración y finanzas',
             default => null,
         };
     }
@@ -181,7 +181,7 @@ class FlightTransitionRequirements
     private function inFlightRequirements(Flight $flight): array
     {
         return [
-            $this->requirement('Parámetros iniciales registrados.', $flight->parameters?->hobbs_start !== null && $flight->parameters?->flight_start !== null, true),
+            $this->requirement('Parámetros iniciales registrados.', $flight->parameters?->hobbs_start !== null && $flight->parameters?->flight_start !== null && $flight->parameters?->fuel_before !== null, true),
             $this->requirement('Hora real de salida registrada.', $flight->actual_departure_at !== null, true),
             $this->requirement('Checklist pre-vuelo completo.', $this->allChecklistsCompleted($flight), true),
         ];
@@ -194,7 +194,7 @@ class FlightTransitionRequirements
     {
         return [
             $this->requirement('Hora real de llegada registrada.', $flight->actual_arrival_at !== null, true),
-            $this->requirement('Lecturas finales Hobbs y Flight registradas.', $flight->parameters?->hobbs_end !== null && $flight->parameters?->flight_end !== null, false),
+            $this->requirement('Lecturas finales Hobbs, Flight y combustible registradas.', $flight->parameters?->hobbs_end !== null && $flight->parameters?->flight_end !== null && $flight->parameters?->fuel_after !== null, false),
         ];
     }
 

@@ -12,8 +12,8 @@ class EditQuote extends NewQuote
 
     protected static ?string $slug = 'quotes/{record}/edit';
 
-    public function mount(int|string $record): void
-    {
+public function mount(int|string|null $record = null): void
+{
         $quote = Quote::query()->findOrFail($record);
 
         abort_unless(auth()->user()?->can('update', $quote), 403);

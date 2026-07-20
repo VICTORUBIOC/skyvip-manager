@@ -1,6 +1,8 @@
 <x-filament-panels::page>
     @php
     $price = $this->currentPrice();
+    $pricingMessage = $this->quotePreviewMessage;
+    $missingStepMessage = $this->missingCurrentStepMessage();
     $route = $this->selectedRoute();
     $aircraft = $this->selectedAircraft();
     $customer = $this->selectedCustomer();
@@ -94,6 +96,9 @@
                         <div class="text-2xl font-bold text-white tabular-nums font-mono">
                             {{ $price ? $price->currency.' '.number_format($price->totalAmount, 2) : 'Pendiente' }}
                         </div>
+                        @if(! $price && $pricingMessage)
+                        <div class="mt-1 max-w-xs text-xs font-medium text-indigo-100">{{ $pricingMessage }}</div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -313,7 +318,7 @@
                             @if (! $billToSameCustomer)
                             <div class="space-y-2">
                                 <label class="text-xs font-medium text-slate-600">Perfil de facturación</label>
-                                <select wire:model="billingProfileId"
+                                <select wire:model.live="billingProfileId"
                                     class="w-full rounded-lg border-slate-300 bg-white py-2.5 pl-3.5 pr-10 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm">
                                     <option value="">Seleccionar perfil de facturación</option>
                                     @foreach ($this->billingProfileOptions() as $profile)
@@ -334,7 +339,7 @@
                                 <x-filament::icon icon="heroicon-m-academic-cap" class="size-4 text-slate-400" />
                                 Estudiante
                             </label>
-                            <select wire:model="studentId"
+                            <select wire:model.live="studentId"
                                 class="w-full rounded-lg border-slate-300 bg-white py-2.5 pl-3.5 pr-10 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm">
                                 <option value="">Seleccionar estudiante</option>
                                 @foreach ($this->students() as $student)
@@ -352,7 +357,7 @@
                             <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
                                 <x-filament::icon icon="heroicon-m-users" class="size-4 text-slate-400" />Pasajeros
                             </label>
-                            <input wire:model="passengerCount" type="number" min="0" max="20"
+                            <input wire:model.live="passengerCount" type="number" min="0" max="20"
                                 class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm"
                                 placeholder="Número de pasajeros" />
                             @error('passengerCount')<p class="text-sm text-red-500 flex items-center gap-1 mt-1">
@@ -366,7 +371,7 @@
                                 <x-filament::icon icon="heroicon-m-pencil-square" class="size-4 text-slate-400" />
                                 Observaciones
                             </label>
-                            <textarea wire:model="notes" rows="3"
+                            <textarea wire:model.live="notes" rows="3"
                                 class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm resize-none"
                                 placeholder="Observaciones iniciales (opcional)"></textarea>
                             @error('notes')<p class="text-sm text-red-500 flex items-center gap-1 mt-1">
@@ -474,6 +479,11 @@
                                 $price->hobbsMinutes.' min' : '—' }}</div>
                         </div>
                     </div>
+                    @if(! $price && $pricingMessage)
+                    <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+                        {{ $pricingMessage }}
+                    </div>
+                    @endif
                     @if($aircraft)
                     <div class="mt-4 rounded-xl border border-slate-200 bg-gradient-to-r from-slate-50 to-white p-4">
                         <div class="flex items-center gap-3">
@@ -557,6 +567,11 @@
                             </p>@enderror
                         </div>
                     </div>
+                    @if(! $price && $pricingMessage)
+                    <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+                        {{ $pricingMessage }}
+                    </div>
+                    @endif
                     <div class="mt-5 grid gap-3 grid-cols-2 md:grid-cols-5">
                         @foreach ([
                         ['label' => 'Tarifa Base', 'amount' => $price?->baseAmount, 'color' => 'blue'],
@@ -663,6 +678,12 @@
             </button>
 
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                @if($missingStepMessage)
+                <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-800">
+                    {{ $missingStepMessage }}
+                </div>
+                @endif
+
                 @if ($step > 1)
                 <button type="button" wire:click="previousStep"
                     class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all duration-200">

@@ -25,7 +25,7 @@ test('flight detail renders closure summary and executes confirmed closures', fu
         ->assertSee('Cierre')
         ->assertSee('Calculados')
         ->assertSee('Cierre operacional')
-        ->assertSee('Realizar cierre operacional')
+        ->assertSee('Cerrar operación y generar derivados')
         ->assertSee('66')
         ->assertSee('54')
         ->assertSee('18.25');
@@ -39,7 +39,7 @@ test('flight detail renders closure summary and executes confirmed closures', fu
 
     Livewire::actingAs($operations)
         ->test(FlightDetail::class, ['record' => $flight->id])
-        ->assertSee('Realizar cierre administrativo')
+        ->assertSee('Cerrar administración y finanzas')
         ->call('closeAdministratively')
         ->assertSee(FlightStatus::Closed->label());
 

@@ -32,6 +32,7 @@ use Carbon\CarbonImmutable;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 class FlightDetail extends Page
@@ -130,31 +131,63 @@ class FlightDetail extends Page
 
     public function recordParameters(): void
     {
-        $validated = $this->validate([
-            'actualDepartureAt' => ['required', 'date'],
-            'actualArrivalAt' => ['required', 'date', 'after_or_equal:actualDepartureAt'],
-            'hobbsStart' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
-            'hobbsEnd' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
-            'flightStart' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
-            'flightEnd' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
-            'fuelBefore' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
-            'fuelAfter' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
+        $rules = [
             'parameterNotes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        ];
 
-        app(RecordFlightParameters::class)->handle($this->actor(), $this->flight, new FlightParameterData(
-            actualDepartureAt: CarbonImmutable::parse($validated['actualDepartureAt'], 'America/Guayaquil'),
-            actualArrivalAt: CarbonImmutable::parse($validated['actualArrivalAt'], 'America/Guayaquil'),
-            hobbsStart: $validated['hobbsStart'],
-            hobbsEnd: $validated['hobbsEnd'],
-            flightStart: $validated['flightStart'],
-            flightEnd: $validated['flightEnd'],
-            fuelBefore: $validated['fuelBefore'],
-            fuelAfter: $validated['fuelAfter'],
-            notes: $validated['parameterNotes'] ?? null,
+        if ($this->showInitialParameterFields()) {
+            $rules = [
+                ...$rules,
+                'actualDepartureAt' => ['required', 'date'],
+                'hobbsStart' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
+                'flightStart' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
+                'fuelBefore' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
+            ];
+        }
+
+        if ($this->showFinalParameterFields()) {
+            $rules = [
+                ...$rules,
+                'actualDepartureAt' => ['nullable', 'date'],
+                'actualArrivalAt' => ['required', 'date'],
+                'hobbsEnd' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
+                'flightEnd' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
+                'fuelAfter' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
+            ];
+        }
+
+        if (! $this->showInitialParameterFields() && ! $this->showFinalParameterFields()) {
+            Notification::make()
+                ->title('Parámetros no requeridos en esta fase.')
+                ->body('Avanza el flujo del vuelo para habilitar el bloque que corresponde.')
+                ->warning()
+                ->send();
+
+            return;
+        }
+
+        $validated = $this->validate($rules);
+        $parameters = $this->flight->parameters;
+
+        $updated = app(RecordFlightParameters::class)->handle($this->actor(), $this->flight, new FlightParameterData(
+            actualDepartureAt: $this->showInitialParameterFields()
+                ? CarbonImmutable::parse($validated['actualDepartureAt'], 'America/Guayaquil')
+                : $this->flight->actual_departure_at,
+            actualArrivalAt: $this->showFinalParameterFields()
+                ? CarbonImmutable::parse($validated['actualArrivalAt'], 'America/Guayaquil')
+                : $this->flight->actual_arrival_at,
+            hobbsStart: $this->showInitialParameterFields() ? $validated['hobbsStart'] : $parameters?->hobbs_start,
+            hobbsEnd: $this->showFinalParameterFields() ? $validated['hobbsEnd'] : $parameters?->hobbs_end,
+            flightStart: $this->showInitialParameterFields() ? $validated['flightStart'] : $parameters?->flight_start,
+            flightEnd: $this->showFinalParameterFields() ? $validated['flightEnd'] : $parameters?->flight_end,
+            fuelBefore: $this->showInitialParameterFields() ? $validated['fuelBefore'] : $parameters?->fuel_before,
+            fuelAfter: $this->showFinalParameterFields() ? $validated['fuelAfter'] : $parameters?->fuel_after,
+            notes: $this->showFinalParameterFields() ? ($validated['parameterNotes'] ?? null) : $parameters?->notes,
         ));
 
-        app(CalculateFlightParameters::class)->handle($this->actor(), $this->flight->refresh());
+        if ($this->parameterDatasetComplete($updated->refresh())) {
+            app(CalculateFlightParameters::class)->handle($this->actor(), $updated);
+        }
 
         $this->reloadFlight();
     }
@@ -445,6 +478,62 @@ class FlightDetail extends Page
             ->formatRawUtcAttribute($this->flight, $attribute, $format, $fallback);
     }
 
+    public function parameterFormTitle(): string
+    {
+        return match ($this->parameterFormMode()) {
+            'initial' => 'Registrar salida e iniciales',
+            'final' => 'Registrar aterrizaje y finales',
+            default => 'Registrar Parámetros',
+        };
+    }
+
+    public function parameterFormDescription(): string
+    {
+        return match ($this->parameterFormMode()) {
+            'initial' => 'Completa solo los datos necesarios para iniciar el vuelo.',
+            'final' => 'Completa los datos de llegada, lecturas finales, combustible y novedades.',
+            default => 'El registro se habilita cuando el flujo llegue a la fase correspondiente.',
+        };
+    }
+
+    public function parameterSubmitLabel(): string
+    {
+        return match ($this->parameterFormMode()) {
+            'initial' => 'Guardar salida e iniciales',
+            'final' => 'Guardar aterrizaje y finales',
+            default => 'Registrar Parámetros',
+        };
+    }
+
+    public function showInitialParameterFields(): bool
+    {
+        return $this->parameterFormMode() === 'initial';
+    }
+
+    public function showFinalParameterFields(): bool
+    {
+        return $this->parameterFormMode() === 'final';
+    }
+
+    public function parameterFieldClass(): string
+    {
+        return 'w-full rounded-lg border-cyan-300 bg-cyan-50/70 text-sm shadow-sm ring-1 ring-cyan-100 focus:border-cyan-500 focus:ring-cyan-500';
+    }
+
+    /**
+     * @param  list<string>  $messages
+     * @return list<array{message: string, label: string, href: string}>
+     */
+    public function actionableRequirements(array $messages): array
+    {
+        return collect($messages)
+            ->map(fn (string $message): array => [
+                'message' => $message,
+                ...$this->requirementAction($message),
+            ])
+            ->all();
+    }
+
     public function primaryActionReady(): bool
     {
         $summary = $this->transitionSummary();
@@ -562,5 +651,54 @@ class FlightDetail extends Page
         $this->manageInstructorId = $this->flight->instructor_id;
         $this->managePassengerCount = $this->flight->passenger_count;
         $this->manageDispatchNotes = $this->flight->dispatch_notes;
+    }
+
+    private function parameterFormMode(): string
+    {
+        return match ($this->flight->status) {
+            FlightStatus::Authorized => 'initial',
+            FlightStatus::InFlight, FlightStatus::Landed, FlightStatus::PostFlight => 'final',
+            default => 'none',
+        };
+    }
+
+    private function parameterDatasetComplete(Flight $flight): bool
+    {
+        $flight->loadMissing(['parameters']);
+
+        return $flight->actual_departure_at !== null
+            && $flight->actual_arrival_at !== null
+            && $flight->parameters?->hobbs_start !== null
+            && $flight->parameters?->hobbs_end !== null
+            && $flight->parameters?->flight_start !== null
+            && $flight->parameters?->flight_end !== null
+            && $flight->parameters?->fuel_before !== null
+            && $flight->parameters?->fuel_after !== null;
+    }
+
+    /**
+     * @return array{label: string, href: string}
+     */
+    private function requirementAction(string $message): array
+    {
+        $message = Str::lower($message);
+
+        if (Str::contains($message, ['checklist', 'ítems críticos', 'items criticos'])) {
+            return ['label' => 'Abrir Checklist', 'href' => '#checklist'];
+        }
+
+        if (Str::contains($message, ['parámetro', 'parametro', 'hora real', 'lectura', 'hobbs', 'flight', 'combustible', 'aterrizaje'])) {
+            return ['label' => 'Abrir Registrar parámetros', 'href' => '#registrar-parametros'];
+        }
+
+        if (Str::contains($message, ['aeronave', 'piloto', 'instructor', 'programada', 'programadas', 'salida y llegada'])) {
+            return ['label' => 'Abrir Programación y tripulación', 'href' => '#programacion-tripulacion'];
+        }
+
+        if (Str::contains($message, ['costo', 'costos', 'ingreso', 'financiero', 'administrativo'])) {
+            return ['label' => 'Abrir Cierre administrativo', 'href' => '#cierre-administrativo'];
+        }
+
+        return ['label' => 'Revisar detalle', 'href' => '#flujo-vuelo'];
     }
 }

@@ -151,7 +151,7 @@
             $nextStatus = $transitionSummary['next'];
         @endphp
 
-        <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <section id="flujo-vuelo" class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div class="border-b border-slate-100 bg-slate-50 px-6 py-4">
                 <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div>
@@ -214,8 +214,17 @@
                     <div class="rounded-xl border border-amber-200 bg-amber-50 p-4">
                         <div class="text-sm font-semibold text-amber-800">Requisitos pendientes</div>
                         <ul class="mt-3 space-y-2 text-sm text-amber-700">
-                            @forelse ($transitionSummary['pending'] as $message)
-                                <li class="flex gap-2"><x-heroicon-m-clock class="mt-0.5 h-4 w-4 shrink-0" />{{ $message }}</li>
+                            @forelse ($this->actionableRequirements($transitionSummary['pending']) as $requirement)
+                                <li class="rounded-lg border border-amber-200 bg-white/60 p-3">
+                                    <div class="flex gap-2">
+                                        <x-heroicon-m-clock class="mt-0.5 h-4 w-4 shrink-0" />
+                                        <span>{{ $requirement['message'] }}</span>
+                                    </div>
+                                    <a href="{{ $requirement['href'] }}" class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:text-amber-950">
+                                        <x-heroicon-m-arrow-down-circle class="h-4 w-4" />
+                                        {{ $requirement['label'] }}
+                                    </a>
+                                </li>
                             @empty
                                 <li>Sin pendientes.</li>
                             @endforelse
@@ -225,8 +234,17 @@
                     <div class="rounded-xl border border-red-200 bg-red-50 p-4">
                         <div class="text-sm font-semibold text-red-800">Bloqueos</div>
                         <ul class="mt-3 space-y-2 text-sm text-red-700">
-                            @forelse ($transitionSummary['blocking'] as $message)
-                                <li class="flex gap-2"><x-heroicon-m-exclamation-triangle class="mt-0.5 h-4 w-4 shrink-0" />{{ $message }}</li>
+                            @forelse ($this->actionableRequirements($transitionSummary['blocking']) as $requirement)
+                                <li class="rounded-lg border border-red-200 bg-white/60 p-3">
+                                    <div class="flex gap-2">
+                                        <x-heroicon-m-exclamation-triangle class="mt-0.5 h-4 w-4 shrink-0" />
+                                        <span>{{ $requirement['message'] }}</span>
+                                    </div>
+                                    <a href="{{ $requirement['href'] }}" class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-red-800 hover:text-red-950">
+                                        <x-heroicon-m-arrow-down-circle class="h-4 w-4" />
+                                        {{ $requirement['label'] }}
+                                    </a>
+                                </li>
                             @empty
                                 <li>Sin bloqueos.</li>
                             @endforelse
@@ -239,7 +257,7 @@
         <!-- Main Content Grid -->
         <div class="grid gap-6 lg:grid-cols-2">
             <!-- Schedule & Route Panel -->
-            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div id="resumen-programacion" class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden scroll-mt-6">
                 <div class="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-6 py-4">
                     <div class="flex items-center gap-3">
                         <div class="p-2 rounded-xl bg-sky-100 text-sky-600">
@@ -435,7 +453,7 @@
 
         <!-- Flight Management Form -->
         @if ($this->canManageFlightAssignment())
-            <section class="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50 to-white shadow-sm overflow-hidden">
+            <section id="programacion-tripulacion" class="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50 to-white shadow-sm overflow-hidden scroll-mt-6">
                 <div class="border-b border-cyan-100 px-6 py-4">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div class="flex items-center gap-3">
@@ -543,7 +561,7 @@
         <!-- Parameters & History Section -->
         <div class="grid gap-6 lg:grid-cols-2">
             <!-- Flight Parameters -->
-            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div id="registrar-parametros" class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden scroll-mt-6">
                 <div class="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-6 py-4">
                     <div class="flex items-center gap-3">
                         <div class="p-2 rounded-xl bg-emerald-100 text-emerald-600">
@@ -551,7 +569,7 @@
                         </div>
                         <div>
                             <h2 class="text-lg font-semibold text-slate-900">Flight Parameters</h2>
-                            <p class="text-sm text-slate-500">Datos técnicos del vuelo</p>
+                            <p class="text-sm text-slate-500">{{ $this->parameterFormDescription() }}</p>
                         </div>
                     </div>
                 </div>
@@ -593,51 +611,74 @@
 
                     @if ($this->canRecordParameters())
                         <div class="mt-6 pt-6 border-t border-slate-200">
-                            <h3 class="text-sm font-semibold text-slate-900 mb-4">Registrar Parámetros</h3>
-                            <form wire:submit="recordParameters" class="grid gap-3 sm:grid-cols-2">
-                                <div class="space-y-2">
-                                    <label class="text-xs font-medium text-slate-700">Salida Real</label>
-                                    <input wire:model="actualDepartureAt" type="datetime-local" class="w-full rounded-lg border-slate-300 text-sm" />
+                            <h3 class="text-sm font-semibold text-slate-900">{{ $this->parameterFormTitle() }}</h3>
+                            <p class="mt-1 text-xs text-slate-500">{{ $this->parameterFormDescription() }}</p>
+
+                            @if ($this->showInitialParameterFields() || $this->showFinalParameterFields())
+                                <form wire:submit="recordParameters" class="mt-4 grid gap-3 sm:grid-cols-2">
+                                    @if ($this->showInitialParameterFields())
+                                        <div class="space-y-2">
+                                            <label class="text-xs font-semibold text-cyan-800">Salida Real</label>
+                                            <input wire:model="actualDepartureAt" type="datetime-local" class="{{ $this->parameterFieldClass() }}" />
+                                            @error('actualDepartureAt') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div class="space-y-2">
+                                            <label class="text-xs font-semibold text-cyan-800">Hobbs Inicial</label>
+                                            <input wire:model="hobbsStart" inputmode="decimal" class="{{ $this->parameterFieldClass() }}" />
+                                            @error('hobbsStart') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div class="space-y-2">
+                                            <label class="text-xs font-semibold text-cyan-800">Flight Inicial</label>
+                                            <input wire:model="flightStart" inputmode="decimal" class="{{ $this->parameterFieldClass() }}" />
+                                            @error('flightStart') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div class="space-y-2">
+                                            <label class="text-xs font-semibold text-cyan-800">Combustible Antes</label>
+                                            <input wire:model="fuelBefore" inputmode="decimal" class="{{ $this->parameterFieldClass() }}" />
+                                            @error('fuelBefore') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                                        </div>
+                                    @endif
+
+                                    @if ($this->showFinalParameterFields())
+                                        <div class="space-y-2">
+                                            <label class="text-xs font-semibold text-cyan-800">Llegada Real</label>
+                                            <input wire:model="actualArrivalAt" type="datetime-local" class="{{ $this->parameterFieldClass() }}" />
+                                            @error('actualArrivalAt') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div class="space-y-2">
+                                            <label class="text-xs font-semibold text-cyan-800">Hobbs Final</label>
+                                            <input wire:model="hobbsEnd" inputmode="decimal" class="{{ $this->parameterFieldClass() }}" />
+                                            @error('hobbsEnd') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div class="space-y-2">
+                                            <label class="text-xs font-semibold text-cyan-800">Flight Final</label>
+                                            <input wire:model="flightEnd" inputmode="decimal" class="{{ $this->parameterFieldClass() }}" />
+                                            @error('flightEnd') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div class="space-y-2">
+                                            <label class="text-xs font-semibold text-cyan-800">Combustible Después</label>
+                                            <input wire:model="fuelAfter" inputmode="decimal" class="{{ $this->parameterFieldClass() }}" />
+                                            @error('fuelAfter') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div class="space-y-2 sm:col-span-2">
+                                            <label class="text-xs font-semibold text-cyan-800">Novedades</label>
+                                            <input wire:model="parameterNotes" class="{{ $this->parameterFieldClass() }}" />
+                                            @error('parameterNotes') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                                        </div>
+                                    @endif
+
+                                    <div class="sm:col-span-2">
+                                        <button type="submit" class="inline-flex items-center gap-2 rounded-xl border-2 border-emerald-500 bg-white px-6 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 transition-all duration-200">
+                                            <x-heroicon-m-clipboard-document-check class="h-5 w-5" />
+                                            {{ $this->parameterSubmitLabel() }}
+                                        </button>
+                                    </div>
+                                </form>
+                            @else
+                                <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+                                    El formulario se mostrará cuando corresponda registrar salida real o aterrizaje.
                                 </div>
-                                <div class="space-y-2">
-                                    <label class="text-xs font-medium text-slate-700">Llegada Real</label>
-                                    <input wire:model="actualArrivalAt" type="datetime-local" class="w-full rounded-lg border-slate-300 text-sm" />
-                                </div>
-                                <div class="space-y-2">
-                                    <label class="text-xs font-medium text-slate-700">Hobbs Inicial</label>
-                                    <input wire:model="hobbsStart" inputmode="decimal" class="w-full rounded-lg border-slate-300 text-sm" />
-                                </div>
-                                <div class="space-y-2">
-                                    <label class="text-xs font-medium text-slate-700">Hobbs Final</label>
-                                    <input wire:model="hobbsEnd" inputmode="decimal" class="w-full rounded-lg border-slate-300 text-sm" />
-                                </div>
-                                <div class="space-y-2">
-                                    <label class="text-xs font-medium text-slate-700">Flight Inicial</label>
-                                    <input wire:model="flightStart" inputmode="decimal" class="w-full rounded-lg border-slate-300 text-sm" />
-                                </div>
-                                <div class="space-y-2">
-                                    <label class="text-xs font-medium text-slate-700">Flight Final</label>
-                                    <input wire:model="flightEnd" inputmode="decimal" class="w-full rounded-lg border-slate-300 text-sm" />
-                                </div>
-                                <div class="space-y-2">
-                                    <label class="text-xs font-medium text-slate-700">Combustible Antes</label>
-                                    <input wire:model="fuelBefore" inputmode="decimal" class="w-full rounded-lg border-slate-300 text-sm" />
-                                </div>
-                                <div class="space-y-2">
-                                    <label class="text-xs font-medium text-slate-700">Combustible Después</label>
-                                    <input wire:model="fuelAfter" inputmode="decimal" class="w-full rounded-lg border-slate-300 text-sm" />
-                                </div>
-                                <div class="space-y-2 sm:col-span-2">
-                                    <label class="text-xs font-medium text-slate-700">Notas</label>
-                                    <input wire:model="parameterNotes" class="w-full rounded-lg border-slate-300 text-sm" />
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <button type="submit" class="inline-flex items-center gap-2 rounded-xl border-2 border-emerald-500 bg-white px-6 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 transition-all duration-200">
-                                        <x-heroicon-m-clipboard-document-check class="h-5 w-5" />
-                                        Registrar Parámetros
-                                    </button>
-                                </div>
-                            </form>
+                            @endif
                         </div>
                     @endif
                 </div>
@@ -684,7 +725,7 @@
         </div>
 
         <!-- Flight Closure Section -->
-        <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <section id="cierre-administrativo" class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden scroll-mt-6">
             <div class="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-6 py-4">
                 <div class="flex items-center gap-3">
                     <div class="p-2 rounded-xl bg-red-100 text-red-600">
@@ -752,7 +793,7 @@
         </section>
 
         <!-- Checklist Section -->
-        <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <section id="checklist" class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden scroll-mt-6">
             <div class="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-6 py-4">
                 <div class="flex items-center gap-3">
                     <div class="p-2 rounded-xl bg-orange-100 text-orange-600">

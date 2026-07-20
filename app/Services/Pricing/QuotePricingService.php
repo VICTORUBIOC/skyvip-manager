@@ -21,8 +21,12 @@ class QuotePricingService
         $rate = $this->rate($tariff, $input->aircraftId);
         $estimate = $this->routeEstimate($tariff, $input->aircraftId, $input->routeId);
 
+        if (! $estimate instanceof AircraftRouteEstimate && $input->flightMinutes === null) {
+            throw new RuntimeException('No route estimate is configured for the selected aircraft and route.');
+        }
+
         $flightMinutes = $input->flightMinutes ?? $estimate->estimated_flight_minutes;
-        $hobbsMinutes = $input->hobbsMinutes ?? $estimate->estimated_hobbs_minutes ?? $flightMinutes;
+        $hobbsMinutes = $input->hobbsMinutes ?? $estimate?->estimated_hobbs_minutes ?? $flightMinutes;
         $this->assertPositiveMinutes($flightMinutes, 'flightMinutes');
         $this->assertPositiveMinutes($hobbsMinutes, 'hobbsMinutes');
 
@@ -177,19 +181,13 @@ class QuotePricingService
         throw new RuntimeException('No hourly rate is configured for the selected aircraft.');
     }
 
-    private function routeEstimate(TariffVersion $tariff, int $aircraftId, int $routeId): AircraftRouteEstimate
+    private function routeEstimate(TariffVersion $tariff, int $aircraftId, int $routeId): ?AircraftRouteEstimate
     {
-        $estimate = AircraftRouteEstimate::query()
+        return AircraftRouteEstimate::query()
             ->where('tariff_version_id', $tariff->id)
             ->where('aircraft_id', $aircraftId)
             ->where('route_id', $routeId)
             ->first();
-
-        if ($estimate instanceof AircraftRouteEstimate) {
-            return $estimate;
-        }
-
-        throw new RuntimeException('No route estimate is configured for the selected aircraft and route.');
     }
 
     /**

@@ -12,6 +12,8 @@ use App\Enums\Customers\CustomerType;
 use App\Enums\Quotes\QuoteStatus;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\Aircraft;
+use App\Models\AircraftHourlyRate;
+use App\Models\AircraftRouteEstimate;
 use App\Models\BillingProfile;
 use App\Models\Customer;
 use App\Models\FlightType;
@@ -28,6 +30,7 @@ use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 use UnitEnum;
 
@@ -99,6 +102,15 @@ class NewQuote extends Page
 
     public ?string $taxPercentage = null;
 
+    public ?string $quotePreviewMessage = null;
+
+    public function mount(): void
+    {
+        $this->taxPercentage ??= $this->defaultTaxPercentage();
+        $this->normalizeBillingState();
+        $this->recalculateQuotePreview();
+    }
+
     protected static function requiredPermission(): string
     {
         return PermissionName::CreateQuotes->value;
@@ -160,13 +172,48 @@ class NewQuote extends Page
 
     public function currentPrice(): ?QuotePrice
     {
-        if ($this->aircraftId === null || $this->routeId === null) {
+        return $this->recalculateQuotePreview();
+    }
+
+    public function recalculateQuotePreview(): ?QuotePrice
+    {
+        $this->quotePreviewMessage = null;
+
+        if ($this->aircraftId === null) {
+            $this->quotePreviewMessage = 'Selecciona una aeronave para calcular la tarifa.';
+
+            return null;
+        }
+
+        if ($this->routeId === null) {
+            $this->quotePreviewMessage = 'Selecciona una ruta para completar la cotización.';
+
+            return null;
+        }
+
+        if (! $this->aircraftHasHourlyRate()) {
+            $this->quotePreviewMessage = 'La aeronave seleccionada no tiene una tarifa base vigente configurada.';
+
+            return null;
+        }
+
+        if (! $this->selectedFlightTypeIsTraining() && ! $this->routeEstimateExists()) {
+            $this->quotePreviewMessage = $this->missingRouteEstimateMessage();
+
+            return null;
+        }
+
+        if ($this->selectedFlightTypeIsTraining() && $this->flightMinutes === null) {
+            $this->quotePreviewMessage = 'Ingresa las horas estimadas manuales para cotizar entrenamiento o venta de horas.';
+
             return null;
         }
 
         try {
             return app(QuotePricingService::class)->calculate($this->quoteData()->pricingInput());
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            $this->quotePreviewMessage = $this->pricingExceptionMessage($exception);
+
             return null;
         }
     }
@@ -234,14 +281,31 @@ class NewQuote extends Page
 
     public function canContinueCurrentStep(): bool
     {
+        return $this->missingCurrentStepRequirements() === [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function missingCurrentStepRequirements(): array
+    {
         return match ($this->step) {
-            1 => $this->customerId !== null
-                && $this->flightTypeId !== null
-                && (! $this->selectedFlightTypeIsTraining() || $this->studentId !== null),
-            2 => $this->routeId !== null && $this->aircraftId !== null,
-            3 => $this->currentPrice() instanceof QuotePrice,
-            default => true,
+            1 => $this->missingStepOneRequirements(),
+            2 => $this->missingStepTwoRequirements(),
+            3 => $this->missingStepThreeRequirements(),
+            default => [],
         };
+    }
+
+    public function missingCurrentStepMessage(): ?string
+    {
+        $missing = $this->missingCurrentStepRequirements();
+
+        if ($missing === []) {
+            return null;
+        }
+
+        return 'Falta: '.implode(', ', $missing).'.';
     }
 
     /**
@@ -273,6 +337,80 @@ class NewQuote extends Page
     {
         $this->billingProfileId = null;
         $this->billToSameCustomer = true;
+        $this->normalizeBillingState();
+        $this->resetValidation(['customerId', 'billingProfileId', 'billToSameCustomer']);
+    }
+
+    public function updatedBillToSameCustomer(): void
+    {
+        $this->normalizeBillingState();
+        $this->resetValidation(['billToSameCustomer', 'billingProfileId']);
+    }
+
+    public function updatedBillingProfileId(): void
+    {
+        $this->resetValidation('billingProfileId');
+    }
+
+    public function updatedFlightTypeId(): void
+    {
+        if ($this->selectedFlightTypeIsTraining()) {
+            $this->flightMinutes = null;
+        } else {
+            $this->studentId = null;
+            $this->syncAutomaticRouteEstimate();
+        }
+
+        $this->resetValidation(['flightTypeId', 'studentId', 'flightMinutes']);
+        $this->recalculateQuotePreview();
+    }
+
+    public function updatedStudentId(): void
+    {
+        $this->resetValidation('studentId');
+    }
+
+    public function updatedPassengerCount(): void
+    {
+        $this->resetValidation('passengerCount');
+    }
+
+    public function updatedRouteId(): void
+    {
+        $this->syncAutomaticRouteEstimate();
+        $this->resetValidation(['routeId', 'flightMinutes']);
+        $this->recalculateQuotePreview();
+    }
+
+    public function updatedAircraftId(): void
+    {
+        $this->syncAutomaticRouteEstimate();
+        $this->resetValidation(['aircraftId', 'flightMinutes']);
+        $this->recalculateQuotePreview();
+    }
+
+    public function updatedPaymentMethod(): void
+    {
+        $this->resetValidation('paymentMethod');
+        $this->recalculateQuotePreview();
+    }
+
+    public function updatedFlightMinutes(): void
+    {
+        $this->resetValidation('flightMinutes');
+        $this->recalculateQuotePreview();
+    }
+
+    public function updatedDiscountAmount(): void
+    {
+        $this->resetValidation('discountAmount');
+        $this->recalculateQuotePreview();
+    }
+
+    public function updatedTaxPercentage(): void
+    {
+        $this->resetValidation('taxPercentage');
+        $this->recalculateQuotePreview();
     }
 
     public function createQuickCustomer(CreateCustomerAction $createCustomer, SaveBillingProfile $saveBillingProfile): void
@@ -285,6 +423,8 @@ class NewQuote extends Page
         $this->billToSameCustomer = true;
         $this->billingProfileId = null;
         $this->resetQuickCustomerForm();
+        $this->normalizeBillingState();
+        $this->resetValidation(['customerId', 'billingProfileId', 'billToSameCustomer']);
 
         Notification::make()
             ->title('Cliente creado y seleccionado.')
@@ -313,11 +453,23 @@ class NewQuote extends Page
      */
     public function routeOptions(): Collection
     {
-        return Route::query()
+        $query = Route::query()
             ->with(['originAirport', 'destinationAirport'])
             ->where('is_active', true)
-            ->orderBy('name')
-            ->get();
+            ->orderBy('name');
+
+        if ($this->aircraftId !== null && ! $this->selectedFlightTypeIsTraining()) {
+            $tariff = $this->activeTariff();
+
+            if ($tariff instanceof TariffVersion) {
+                $query->whereIn('id', AircraftRouteEstimate::query()
+                    ->where('tariff_version_id', $tariff->id)
+                    ->where('aircraft_id', $this->aircraftId)
+                    ->pluck('route_id'));
+            }
+        }
+
+        return $query->get();
     }
 
     /**
@@ -325,11 +477,23 @@ class NewQuote extends Page
      */
     public function aircraftOptions(): Collection
     {
-        return Aircraft::query()
+        $query = Aircraft::query()
             ->with('aircraftModel')
             ->where('is_active', true)
-            ->orderBy('registration')
-            ->get();
+            ->orderBy('registration');
+
+        if ($this->routeId !== null && ! $this->selectedFlightTypeIsTraining()) {
+            $tariff = $this->activeTariff();
+
+            if ($tariff instanceof TariffVersion) {
+                $query->whereIn('id', AircraftRouteEstimate::query()
+                    ->where('tariff_version_id', $tariff->id)
+                    ->where('route_id', $this->routeId)
+                    ->pluck('aircraft_id'));
+            }
+        }
+
+        return $query->get();
     }
 
     /**
@@ -420,6 +584,14 @@ class NewQuote extends Page
             3 => $this->validate($this->stepThreeRules()),
             default => $this->validateAll(),
         };
+
+        $missing = $this->missingCurrentStepRequirements();
+
+        if ($missing !== []) {
+            throw ValidationException::withMessages([
+                'step' => $this->missingCurrentStepMessage() ?? 'Completa los requisitos pendientes.',
+            ]);
+        }
     }
 
     private function validateAll(): void
@@ -476,6 +648,156 @@ class NewQuote extends Page
             'discountAmount' => ['required', 'regex:/^\d+(\.\d{1,2})?$/'],
             'taxPercentage' => ['nullable', 'regex:/^\d+(\.\d{1,3})?$/'],
         ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function missingStepOneRequirements(): array
+    {
+        $missing = [];
+
+        if ($this->customerId === null) {
+            $missing[] = 'cliente';
+        }
+
+        if ($this->flightTypeId === null) {
+            $missing[] = 'tipo de vuelo';
+        }
+
+        if ($this->selectedFlightTypeIsTraining() && $this->studentId === null) {
+            $missing[] = 'estudiante';
+        }
+
+        if ($this->passengerCount < 0 || $this->passengerCount > 20) {
+            $missing[] = 'pasajeros válidos';
+        }
+
+        if (! $this->billToSameCustomer && $this->billingProfileId === null) {
+            $missing[] = 'perfil de facturación';
+        }
+
+        return $missing;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function missingStepTwoRequirements(): array
+    {
+        $missing = [];
+
+        if ($this->routeId === null) {
+            $missing[] = 'ruta';
+        }
+
+        if ($this->aircraftId === null) {
+            $missing[] = 'aeronave';
+        }
+
+        if ($this->routeId !== null && $this->aircraftId !== null && ! $this->selectedFlightTypeIsTraining() && ! $this->routeEstimateExists()) {
+            $missing[] = $this->missingRouteEstimateMessage();
+        }
+
+        return $missing;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function missingStepThreeRequirements(): array
+    {
+        $missing = [];
+
+        if ($this->selectedFlightTypeIsTraining() && $this->flightMinutes === null) {
+            $missing[] = 'horas estimadas manuales';
+        }
+
+        if (! $this->currentPrice() instanceof QuotePrice) {
+            $missing[] = $this->quotePreviewMessage ?? 'precio calculado';
+        }
+
+        return array_values(array_unique($missing));
+    }
+
+    private function normalizeBillingState(): void
+    {
+        if ($this->billToSameCustomer) {
+            $this->billingProfileId = null;
+        }
+    }
+
+    private function syncAutomaticRouteEstimate(): void
+    {
+        if ($this->selectedFlightTypeIsTraining()) {
+            return;
+        }
+
+        $estimate = $this->routeEstimate();
+
+        if ($estimate instanceof AircraftRouteEstimate) {
+            $this->flightMinutes = $estimate->estimated_flight_minutes;
+        }
+    }
+
+    private function aircraftHasHourlyRate(): bool
+    {
+        if ($this->aircraftId === null) {
+            return false;
+        }
+
+        $tariff = $this->activeTariff();
+
+        return $tariff instanceof TariffVersion
+            && AircraftHourlyRate::query()
+                ->where('tariff_version_id', $tariff->id)
+                ->where('aircraft_id', $this->aircraftId)
+                ->exists();
+    }
+
+    private function routeEstimateExists(): bool
+    {
+        return $this->routeEstimate() instanceof AircraftRouteEstimate;
+    }
+
+    private function routeEstimate(): ?AircraftRouteEstimate
+    {
+        if ($this->aircraftId === null || $this->routeId === null) {
+            return null;
+        }
+
+        $tariff = $this->activeTariff();
+
+        if (! $tariff instanceof TariffVersion) {
+            return null;
+        }
+
+        return AircraftRouteEstimate::query()
+            ->where('tariff_version_id', $tariff->id)
+            ->where('aircraft_id', $this->aircraftId)
+            ->where('route_id', $this->routeId)
+            ->first();
+    }
+
+    private function missingRouteEstimateMessage(): string
+    {
+        $aircraft = $this->selectedAircraft();
+        $route = $this->selectedRoute();
+
+        if ($aircraft instanceof Aircraft && $route instanceof Route) {
+            return "La aeronave {$aircraft->registration} no tiene una tarifa configurada para la ruta {$route->name}.";
+        }
+
+        return 'La aeronave seleccionada no tiene una tarifa configurada para esta ruta.';
+    }
+
+    private function pricingExceptionMessage(Throwable $exception): string
+    {
+        return match ($exception->getMessage()) {
+            'No route estimate is configured for the selected aircraft and route.' => $this->missingRouteEstimateMessage(),
+            'No hourly rate is configured for the selected aircraft.' => 'La aeronave seleccionada no tiene una tarifa base vigente configurada.',
+            default => $exception->getMessage(),
+        };
     }
 
     private function actor(): User
