@@ -85,7 +85,7 @@ test('non scheduled flights cannot be edited by flight update action', function 
         'aircraft_id' => $aircraft->id,
         'route_id' => $route->id,
         'flight_type_id' => $flightType->id,
-        'status' => FlightStatus::InProgress,
+        'status' => FlightStatus::InFlight,
     ]);
 
     app(UpdateFlight::class)->handle($actor, $flight, new FlightData(

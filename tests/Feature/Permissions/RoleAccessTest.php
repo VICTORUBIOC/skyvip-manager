@@ -31,13 +31,14 @@ test('operational navigation permissions are assigned by role', function () {
     expect($pilot->can(PermissionName::ViewFlights->value))->toBeTrue();
     expect($pilot->can(PermissionName::ViewCrewDashboard->value))->toBeTrue();
     expect($pilot->can(PermissionName::RecordFlightParameters->value))->toBeTrue();
-    expect($pilot->can(PermissionName::OperationallyCloseFlights->value))->toBeFalse();
+    expect($pilot->can(PermissionName::OperationallyCloseFlights->value))->toBeTrue();
     expect($pilot->can(PermissionName::AdministrativelyCloseFlights->value))->toBeFalse();
     expect($pilot->can(PermissionName::ExecuteChecklists->value))->toBeTrue();
     expect($pilot->can(PermissionName::RecordFuelMovements->value))->toBeFalse();
     expect($pilot->can(PermissionName::CreateQuotes->value))->toBeFalse();
     expect($pilot->can(PermissionName::ViewMaintenance->value))->toBeFalse();
     expect($maintenance->can(PermissionName::ViewMaintenance->value))->toBeTrue();
+    expect($maintenance->can(PermissionName::ViewFlights->value))->toBeTrue();
     expect($maintenance->can(PermissionName::ViewQuotes->value))->toBeFalse();
     expect($maintenance->can(PermissionName::RecordFlightParameters->value))->toBeFalse();
     expect($maintenance->can(PermissionName::OperationallyCloseFlights->value))->toBeFalse();
@@ -64,7 +65,7 @@ test('operational navigation permissions are assigned by role', function () {
     expect($operations->can(PermissionName::ChangeFlightStatus->value))->toBeTrue();
     expect($operations->can(PermissionName::RecordFlightParameters->value))->toBeTrue();
     expect($operations->can(PermissionName::OperationallyCloseFlights->value))->toBeTrue();
-    expect($operations->can(PermissionName::AdministrativelyCloseFlights->value))->toBeFalse();
+    expect($operations->can(PermissionName::AdministrativelyCloseFlights->value))->toBeTrue();
     expect($operations->can(PermissionName::ExecuteChecklists->value))->toBeTrue();
     expect($operations->can(PermissionName::RecordFuelMovements->value))->toBeTrue();
     expect($operations->can(PermissionName::CreateQuotes->value))->toBeTrue();

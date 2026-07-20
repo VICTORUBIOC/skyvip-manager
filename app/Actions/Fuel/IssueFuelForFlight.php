@@ -16,7 +16,9 @@ class IssueFuelForFlight
 {
     public function handle(User $actor, Flight $flight): ?FuelMovement
     {
-        Gate::forUser($actor)->authorize('create', FuelMovement::class);
+        if (! Gate::forUser($actor)->check('create', FuelMovement::class)) {
+            Gate::forUser($actor)->authorize('operationallyClose', $flight);
+        }
 
         $flight->loadMissing(['parameters']);
 

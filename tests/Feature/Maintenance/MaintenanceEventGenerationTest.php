@@ -48,7 +48,7 @@ test('operational closure generates configured maintenance events once', functio
         ->and($events[0]->status)->toBe(MaintenanceEventStatus::Open)
         ->and($events[0]->due_hobbs_hours)->toBe('131.20')
         ->and($events[0]->due_flight_hours)->toBeNull()
-        ->and($events[1]->title)->toContain('Bloqueo demo mantenimiento')
+        ->and($events[1]->title)->toContain('Bloqueo mantenimiento')
         ->and($events[1]->due_flight_hours)->toBe('85.90');
 
     app(OperationallyCloseFlight::class)->handle($actor, $closed->refresh(), 'Reintento mantenimiento.');
@@ -106,7 +106,7 @@ function maintenanceEventReadyFlight(): array
     ]);
     $flight = Flight::factory()->create([
         'aircraft_id' => $aircraft->id,
-        'status' => FlightStatus::Completed,
+        'status' => FlightStatus::PostFlight,
     ]);
     maintenanceEventFuelLocation();
 

@@ -38,7 +38,7 @@ test('pilot dashboard renders assigned flights checklists hours and alerts', fun
     ]);
     $completed = Flight::factory()->create([
         'pilot_id' => $pilot->id,
-        'status' => FlightStatus::Completed,
+        'status' => FlightStatus::PostFlight,
     ]);
     FlightParameter::query()->create([
         'flight_id' => $completed->id,
@@ -67,7 +67,7 @@ test('pilot dashboard renders assigned flights checklists hours and alerts', fun
         ->assertSee('Checklists pendientes')
         ->assertSee('Horas Hobbs periodo')
         ->assertSee('0.90')
-        ->assertSee('Alertas criticas')
+        ->assertSee('Alertas críticas')
         ->assertSee('Alerta asignada demo');
 });
 
@@ -80,7 +80,7 @@ test('instructor dashboard uses instructor assignments and rejects management ro
 
     Flight::factory()->create([
         'instructor_id' => $instructor->id,
-        'status' => FlightStatus::Confirmed,
+        'status' => FlightStatus::Authorized,
         'scheduled_departure_at' => CarbonImmutable::parse('2026-07-12 18:00:00', 'UTC'),
         'scheduled_arrival_at' => CarbonImmutable::parse('2026-07-12 19:00:00', 'UTC'),
     ]);

@@ -7,6 +7,7 @@ use App\Actions\Finance\RecordDirectFlightCosts;
 use App\Enums\Flights\FlightStatus;
 use App\Models\Flight;
 use App\Models\User;
+use App\Services\Scheduling\FlightTransitionRequirements;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
@@ -16,6 +17,7 @@ class AdministrativelyCloseFlight
     public function __construct(
         private readonly RecordDirectFlightCosts $recordDirectFlightCosts,
         private readonly CalculateDirectFlightMargin $calculateDirectFlightMargin,
+        private readonly FlightTransitionRequirements $requirements,
     ) {}
 
     public function handle(User $actor, Flight $flight, ?string $notes = null): Flight
@@ -24,7 +26,7 @@ class AdministrativelyCloseFlight
 
         $flight->loadMissing(['statusHistory']);
 
-        if ($flight->status === FlightStatus::AdministrativelyClosed) {
+        if ($flight->status === FlightStatus::Closed) {
             return $flight->refresh()->load(['statusHistory']);
         }
 
@@ -32,17 +34,23 @@ class AdministrativelyCloseFlight
             throw new InvalidArgumentException('Only operationally closed flights can be administratively closed.');
         }
 
+        $missing = $this->requirements->missingMessages($flight, FlightStatus::Closed);
+
+        if ($missing !== []) {
+            throw new InvalidArgumentException(implode(' ', $missing));
+        }
+
         return DB::transaction(function () use ($actor, $flight, $notes): Flight {
             $fromStatus = $flight->status;
 
             $flight->forceFill([
-                'status' => FlightStatus::AdministrativelyClosed,
+                'status' => FlightStatus::Closed,
                 'administratively_closed_at' => now(),
             ])->save();
 
             $flight->statusHistory()->create([
                 'from_status' => $fromStatus,
-                'to_status' => FlightStatus::AdministrativelyClosed,
+                'to_status' => FlightStatus::Closed,
                 'changed_by_user_id' => $actor->id,
                 'notes' => $notes,
             ]);

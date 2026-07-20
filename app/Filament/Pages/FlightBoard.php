@@ -53,8 +53,8 @@ class FlightBoard extends Page
     {
         return [
             ['label' => 'Programados', 'value' => Flight::where('status', FlightStatus::Scheduled->value)->count()],
-            ['label' => 'En operacion', 'value' => Flight::where('status', FlightStatus::InProgress->value)->count()],
-            ['label' => 'Cerrados', 'value' => Flight::where('status', FlightStatus::AdministrativelyClosed->value)->count()],
+            ['label' => 'En operacion', 'value' => Flight::where('status', FlightStatus::InFlight->value)->count()],
+            ['label' => 'Cerrados', 'value' => Flight::where('status', FlightStatus::Closed->value)->count()],
         ];
     }
 

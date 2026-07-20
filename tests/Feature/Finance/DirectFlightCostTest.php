@@ -23,7 +23,7 @@ test('administrative closure records direct flight costs once', function () {
     [$operations, $management, $flight] = directCostReadyFlight();
 
     $operational = app(OperationallyCloseFlight::class)->handle($operations, $flight, 'Cierre operacional con costos.');
-    $administrative = app(AdministrativelyCloseFlight::class)->handle($management, $operational->refresh(), 'Cierre administrativo con costos.');
+    $administrative = app(AdministrativelyCloseFlight::class)->handle($operations, $operational->refresh(), 'Cierre administrativo con costos.');
 
     $entries = $administrative->financialEntries()->orderBy('source')->get();
 
@@ -33,7 +33,7 @@ test('administrative closure records direct flight costs once', function () {
         ->and($entries->firstWhere('source', FinancialEntrySource::MaintenanceReserve)?->amount)->toBe('36.00')
         ->and($entries->firstWhere('source', FinancialEntrySource::FuelConsumption)?->snapshot['provisional'])->toBeTrue();
 
-    app(AdministrativelyCloseFlight::class)->handle($management, $administrative->refresh(), 'Reintento administrativo con costos.');
+    app(AdministrativelyCloseFlight::class)->handle($operations, $administrative->refresh(), 'Reintento administrativo con costos.');
 
     expect($flight->financialEntries()->count())->toBe(2);
 });
@@ -78,7 +78,7 @@ function directCostReadyFlight(): array
     $management = User::factory()->create();
     $management->assignRole(RoleName::Management->value);
 
-    $flight = Flight::factory()->create(['status' => FlightStatus::Completed]);
+    $flight = Flight::factory()->create(['status' => FlightStatus::PostFlight]);
     directCostFuelLocation();
 
     app(RecordFlightParameters::class)->handle($operations, $flight, new FlightParameterData(

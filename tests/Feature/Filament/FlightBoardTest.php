@@ -35,7 +35,8 @@ test('flight board renders daily agenda for authorized users', function () {
         ->set('selectedDate', '2026-08-15')
         ->assertSee($aircraft->registration)
         ->assertSee($customer->name)
-        ->assertSee($route->name);
+        ->assertSee($route->originAirport->icao_code)
+        ->assertSee($route->destinationAirport->icao_code);
 });
 
 test('flight board can switch to weekly agenda', function () {

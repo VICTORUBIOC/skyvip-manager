@@ -57,7 +57,7 @@ function fuelIssueReadyFlight(string $fuelBefore = '60.50', string $fuelAfter = 
 {
     $actor = User::factory()->create();
     $actor->assignRole(RoleName::Operations->value);
-    $flight = Flight::factory()->create(['status' => FlightStatus::Completed]);
+    $flight = Flight::factory()->create(['status' => FlightStatus::PostFlight]);
     $location = fuelIssueLocation();
 
     app(RecordFlightParameters::class)->handle($actor, $flight, new FlightParameterData(

@@ -73,7 +73,7 @@ function alertReadyFlight(): array
     $actor->assignRole(RoleName::Operations->value);
 
     $flight = Flight::factory()->create([
-        'status' => FlightStatus::Completed,
+        'status' => FlightStatus::PostFlight,
         'pilot_id' => Pilot::factory()->create()->id,
     ]);
     alertFuelLocation();

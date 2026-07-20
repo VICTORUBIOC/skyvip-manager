@@ -117,7 +117,7 @@
         <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <!-- Table Header - Desktop -->
             <div
-                class="hidden md:grid grid-cols-[0.6fr_0.8fr_1.2fr_1.2fr_0.8fr_0.6fr] gap-3 bg-gradient-to-r from-slate-50 to-white border-b border-slate-200 px-5 py-3">
+                class="hidden grid-cols-[0.6fr_0.8fr_1.2fr_1.2fr_0.8fr_0.6fr] gap-3 bg-gradient-to-r from-slate-50 to-white border-b border-slate-200 px-5 py-3 md:grid">
                 <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     <x-filament::icon icon="heroicon-m-clock" class="size-3.5 inline mr-1" />
                     Hora
@@ -168,13 +168,13 @@
                     </div>
 
                     <!-- Cliente -->
-                    <div class="text-sm font-medium text-slate-900 truncate">
+                    <div class="min-w-0 truncate wrap-anywhere text-sm font-medium text-slate-900">
                         <span class="md:hidden text-xs font-medium text-slate-500 mr-2">Cliente:</span>
                         {{ $flight->customer?->name ?? '—' }}
                     </div>
 
                     <!-- Ruta -->
-                    <div class="text-sm text-slate-600 truncate">
+                    <div class="min-w-0 truncate wrap-anywhere text-sm text-slate-600">
                         <span class="md:hidden text-xs font-medium text-slate-500 mr-2">Ruta:</span>
                         @if($flight->route)
                         <div class="flex items-center gap-1.5">
@@ -200,17 +200,17 @@
                             <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
                             Programado
                         </span>
-                        @elseif ($statusValue === 'departed')
+                        @elseif ($statusValue === 'in_flight')
                         <span
                             class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
                             En vuelo
                         </span>
-                        @elseif ($statusValue === 'completed')
+                        @elseif (in_array($statusValue, ['landed', 'post_flight', 'operationally_closed', 'closed'], true))
                         <span
                             class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                            Completado
+                            {{ $flight->status->label() }}
                         </span>
                         @elseif ($statusValue === 'cancelled')
                         <span
@@ -222,7 +222,7 @@
                         <span
                             class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                            {{ $flight->status->value }}
+                            {{ $flight->status->label() }}
                         </span>
                         @endif
                     </div>

@@ -66,7 +66,7 @@ function aircraftCounterReadyFlight(array $aircraftCounters = []): array
     $aircraft = Aircraft::factory()->create($aircraftCounters);
     $flight = Flight::factory()->create([
         'aircraft_id' => $aircraft->id,
-        'status' => FlightStatus::Completed,
+        'status' => FlightStatus::PostFlight,
     ]);
     aircraftCounterFuelLocation();
 

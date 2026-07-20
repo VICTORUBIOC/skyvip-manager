@@ -26,7 +26,7 @@ test('management dashboard renders financial kpis for management', function () {
     $user->assignRole(RoleName::Management->value);
 
     $flight = Flight::factory()->create([
-        'status' => FlightStatus::AdministrativelyClosed,
+        'status' => FlightStatus::Closed,
         'scheduled_departure_at' => CarbonImmutable::parse('2026-07-12 13:00:00', 'UTC'),
         'scheduled_arrival_at' => CarbonImmutable::parse('2026-07-12 14:00:00', 'UTC'),
     ]);

@@ -8,11 +8,11 @@ use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 
-test('management can administratively close operationally closed flights once', function () {
+test('operations can administratively close operationally closed flights once', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $actor = User::factory()->create();
-    $actor->assignRole(RoleName::Management->value);
+    $actor->assignRole(RoleName::Operations->value);
     $flight = Flight::factory()->create([
         'status' => FlightStatus::OperationallyClosed,
         'operationally_closed_at' => now(),
@@ -20,11 +20,11 @@ test('management can administratively close operationally closed flights once', 
 
     $closed = app(AdministrativelyCloseFlight::class)->handle($actor, $flight, 'Cierre administrativo demo.');
 
-    expect($closed->status)->toBe(FlightStatus::AdministrativelyClosed)
+    expect($closed->status)->toBe(FlightStatus::Closed)
         ->and($closed->administratively_closed_at)->not->toBeNull()
         ->and($closed->statusHistory)->toHaveCount(1)
         ->and($closed->statusHistory->first()->from_status)->toBe(FlightStatus::OperationallyClosed)
-        ->and($closed->statusHistory->first()->to_status)->toBe(FlightStatus::AdministrativelyClosed)
+        ->and($closed->statusHistory->first()->to_status)->toBe(FlightStatus::Closed)
         ->and($closed->statusHistory->first()->notes)->toBe('Cierre administrativo demo.');
 
     $closedAt = $closed->administratively_closed_at->toISOString();
@@ -39,19 +39,19 @@ test('administrative closure requires operational closure first', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $actor = User::factory()->create();
-    $actor->assignRole(RoleName::Management->value);
+    $actor->assignRole(RoleName::Operations->value);
 
     app(AdministrativelyCloseFlight::class)->handle(
         $actor,
-        Flight::factory()->create(['status' => FlightStatus::Completed]),
+        Flight::factory()->create(['status' => FlightStatus::PostFlight]),
     );
 })->throws(InvalidArgumentException::class, 'Only operationally closed flights can be administratively closed.');
 
-test('operations role cannot administratively close flights', function () {
+test('maintenance role cannot administratively close flights', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $actor = User::factory()->create();
-    $actor->assignRole(RoleName::Operations->value);
+    $actor->assignRole(RoleName::Maintenance->value);
 
     app(AdministrativelyCloseFlight::class)->handle(
         $actor,

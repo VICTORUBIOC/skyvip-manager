@@ -31,11 +31,17 @@
                     <div class="flex items-center gap-3">
                         @php
                             $statusColors = [
+                                'pending_assignment' => 'slate',
                                 'scheduled' => 'sky',
-                                'departed' => 'amber',
-                                'in_air' => 'indigo',
-                                'completed' => 'emerald',
+                                'pre_flight' => 'amber',
+                                'authorized' => 'indigo',
+                                'in_flight' => 'indigo',
+                                'landed' => 'amber',
+                                'post_flight' => 'amber',
+                                'operationally_closed' => 'emerald',
+                                'closed' => 'emerald',
                                 'cancelled' => 'red',
+                                'rescheduled' => 'amber',
                             ];
                             $statusColor = $statusColors[$flight->status->value] ?? 'slate';
                         @endphp
@@ -68,7 +74,7 @@
                                     'bg-slate-400' => $statusColor === 'slate',
                                 ])></span>
                             </span>
-                            {{ $flight->status->value }}
+                            {{ $flight->status->label() }}
                         </span>
                     </div>
                 </div>
@@ -138,6 +144,97 @@
                 </div>
             </div>
         </div>
+
+        @php
+            $transitionSummary = $this->transitionSummary();
+            $primaryActionLabel = $this->primaryActionLabel();
+            $nextStatus = $transitionSummary['next'];
+        @endphp
+
+        <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div class="border-b border-slate-100 bg-slate-50 px-6 py-4">
+                <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                    <div>
+                        <h2 class="text-lg font-semibold text-slate-900">Flujo del vuelo</h2>
+                        <p class="text-sm text-slate-500">
+                            Siguiente etapa:
+                            <span class="font-semibold text-slate-700">
+                                {{ $nextStatus?->label() ?? 'Sin acciones pendientes' }}
+                            </span>
+                        </p>
+                    </div>
+
+                    @if ($primaryActionLabel !== null)
+                        <button type="button"
+                            wire:click="advanceFlight"
+                            @disabled(! $this->primaryActionReady())
+                            class="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 {{ $this->primaryActionReady() ? 'bg-cyan-600 text-white hover:bg-cyan-700' : 'bg-slate-200 text-slate-500' }}">
+                            <x-heroicon-m-arrow-right-circle class="h-5 w-5" />
+                            {{ $primaryActionLabel }}
+                        </button>
+                    @endif
+                </div>
+            </div>
+
+            <div class="p-6">
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-9">
+                    @foreach ($this->workflowSteps() as $step)
+                        <div @class([
+                            'rounded-xl border p-3',
+                            'border-emerald-200 bg-emerald-50 text-emerald-800' => $step['state'] === 'complete',
+                            'border-cyan-300 bg-cyan-50 text-cyan-900 ring-2 ring-cyan-100' => $step['state'] === 'current',
+                            'border-slate-200 bg-white text-slate-600' => $step['state'] === 'pending',
+                        ])>
+                            <div class="flex items-center gap-2">
+                                @if ($step['state'] === 'complete')
+                                    <x-heroicon-m-check-circle class="h-5 w-5 text-emerald-600" />
+                                @elseif ($step['state'] === 'current')
+                                    <x-heroicon-m-play-circle class="h-5 w-5 text-cyan-600" />
+                                @else
+                                    <x-heroicon-m-minus-circle class="h-5 w-5 text-slate-300" />
+                                @endif
+                                <span class="text-xs font-semibold leading-tight">{{ $step['label'] }}</span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="mt-6 grid gap-4 lg:grid-cols-3">
+                    <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                        <div class="text-sm font-semibold text-emerald-800">Requisitos completos</div>
+                        <ul class="mt-3 space-y-2 text-sm text-emerald-700">
+                            @forelse ($transitionSummary['complete'] as $message)
+                                <li class="flex gap-2"><x-heroicon-m-check class="mt-0.5 h-4 w-4 shrink-0" />{{ $message }}</li>
+                            @empty
+                                <li>No hay requisitos completos para esta etapa.</li>
+                            @endforelse
+                        </ul>
+                    </div>
+
+                    <div class="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                        <div class="text-sm font-semibold text-amber-800">Requisitos pendientes</div>
+                        <ul class="mt-3 space-y-2 text-sm text-amber-700">
+                            @forelse ($transitionSummary['pending'] as $message)
+                                <li class="flex gap-2"><x-heroicon-m-clock class="mt-0.5 h-4 w-4 shrink-0" />{{ $message }}</li>
+                            @empty
+                                <li>Sin pendientes.</li>
+                            @endforelse
+                        </ul>
+                    </div>
+
+                    <div class="rounded-xl border border-red-200 bg-red-50 p-4">
+                        <div class="text-sm font-semibold text-red-800">Bloqueos</div>
+                        <ul class="mt-3 space-y-2 text-sm text-red-700">
+                            @forelse ($transitionSummary['blocking'] as $message)
+                                <li class="flex gap-2"><x-heroicon-m-exclamation-triangle class="mt-0.5 h-4 w-4 shrink-0" />{{ $message }}</li>
+                            @empty
+                                <li>Sin bloqueos.</li>
+                            @endforelse
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <!-- Main Content Grid -->
         <div class="grid gap-6 lg:grid-cols-2">
@@ -351,7 +448,7 @@
                             </div>
                         </div>
                         <span class="inline-flex items-center rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-700">
-                            {{ $flight->status->value }}
+                            {{ $flight->status->label() }}
                         </span>
                     </div>
                 </div>
@@ -570,7 +667,7 @@
                                         <div class="absolute left-0 w-8 h-8 rounded-full bg-purple-100 border-2 border-purple-400 flex items-center justify-center">
                                             <x-heroicon-m-arrow-path class="h-4 w-4 text-purple-600" />
                                         </div>
-                                        <div class="text-sm font-semibold text-slate-900">{{ $history->new_status }}</div>
+                                        <div class="text-sm font-semibold text-slate-900">{{ $history->to_status?->label() ?? 'Estado registrado' }}</div>
                                         <div class="text-xs text-slate-500 mt-1">{{ $history->created_at->diffForHumans() }}</div>
                                     </div>
                                 @endforeach
@@ -647,21 +744,8 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row lg:flex-col gap-3">
-                        @if ($this->canCloseOperationally())
-                            <button type="button" wire:click="closeOperationally" wire:confirm="¿Confirmar cierre operacional del vuelo?"
-                                class="inline-flex items-center gap-2 rounded-xl border-2 border-cyan-500 bg-white px-6 py-3 text-sm font-semibold text-cyan-700 hover:bg-cyan-50 transition-all duration-200">
-                                <x-heroicon-m-check-circle class="h-5 w-5" />
-                                Cierre Operacional
-                            </button>
-                        @endif
-                        @if ($this->canCloseAdministratively())
-                            <button type="button" wire:click="closeAdministratively" wire:confirm="¿Confirmar cierre administrativo del vuelo?"
-                                class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/25 hover:shadow-xl hover:from-emerald-600 hover:to-green-700 transition-all duration-200">
-                                <x-heroicon-m-lock-closed class="h-5 w-5" />
-                                Cierre Administrativo
-                            </button>
-                        @endif
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+                        Usa la acción principal del flujo para avanzar al cierre que corresponda.
                     </div>
                 </div>
             </div>

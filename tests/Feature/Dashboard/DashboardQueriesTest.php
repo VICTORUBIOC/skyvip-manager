@@ -31,7 +31,7 @@ test('management query calculates revenue direct costs margin and active flights
     CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-07-12 10:00:00', 'America/Guayaquil'));
 
     $flight = Flight::factory()->create([
-        'status' => FlightStatus::Completed,
+        'status' => FlightStatus::PostFlight,
         'scheduled_departure_at' => CarbonImmutable::parse('2026-07-12 15:00:00', 'UTC'),
         'scheduled_arrival_at' => CarbonImmutable::parse('2026-07-12 16:00:00', 'UTC'),
     ]);
@@ -79,7 +79,7 @@ test('operations query reports active flights and fleet availability without man
 
     Flight::factory()->create([
         'aircraft_id' => $availableAircraft->id,
-        'status' => FlightStatus::Confirmed,
+        'status' => FlightStatus::Authorized,
         'scheduled_departure_at' => CarbonImmutable::parse('2026-07-12 13:00:00', 'UTC'),
         'scheduled_arrival_at' => CarbonImmutable::parse('2026-07-12 14:00:00', 'UTC'),
     ]);

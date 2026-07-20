@@ -65,14 +65,14 @@ test('roles cannot execute restricted business actions directly', function () {
     $maintenance = roleQaUser(RoleName::Maintenance);
 
     $quote = roleQaConvertibleQuote();
-    $completedFlight = Flight::factory()->create(['status' => FlightStatus::Completed]);
+    $completedFlight = Flight::factory()->create(['status' => FlightStatus::PostFlight]);
     $operationallyClosedFlight = Flight::factory()->create(['status' => FlightStatus::OperationallyClosed]);
 
     expect(fn () => app(ConvertQuoteToFlight::class)->handle($pilot, $quote, new QuoteConversionData))
         ->toThrow(AuthorizationException::class);
     expect(fn () => app(OperationallyCloseFlight::class)->handle($pilot, $completedFlight))
         ->toThrow(AuthorizationException::class);
-    expect(fn () => app(AdministrativelyCloseFlight::class)->handle($operations, $operationallyClosedFlight))
+    expect(fn () => app(AdministrativelyCloseFlight::class)->handle($maintenance, $operationallyClosedFlight))
         ->toThrow(AuthorizationException::class);
     expect(fn () => app(RecordFlightParameters::class)->handle($maintenance, $completedFlight, new FlightParameterData(
         hobbsStart: '10.00',
@@ -142,6 +142,7 @@ function roleQaExpectedPageAccess(): array
             AlertsHub::class,
         ],
         RoleName::Maintenance->value => [
+            FlightBoard::class,
             MaintenanceHub::class,
             AlertsHub::class,
             ChecklistTemplatesHub::class,

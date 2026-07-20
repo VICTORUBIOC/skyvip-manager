@@ -14,6 +14,7 @@ use App\Models\Flight;
 use App\Models\FlightChecklist;
 use App\Models\FlightParameter;
 use App\Models\User;
+use App\Services\Scheduling\FlightTransitionRequirements;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
@@ -27,6 +28,7 @@ class OperationallyCloseFlight
         private readonly GenerateMaintenanceEventsForFlight $generateMaintenanceEventsForFlight,
         private readonly GenerateOperationalAlertsForFlight $generateOperationalAlertsForFlight,
         private readonly EvaluateFlightAlertsAction $evaluateFlightAlerts,
+        private readonly FlightTransitionRequirements $requirements,
     ) {}
 
     public function handle(User $actor, Flight $flight, ?string $notes = null): Flight
@@ -35,14 +37,15 @@ class OperationallyCloseFlight
 
         $flight->loadMissing(['parameters', 'checklists', 'statusHistory']);
 
-        if (in_array($flight->status, [FlightStatus::OperationallyClosed, FlightStatus::AdministrativelyClosed], true)) {
+        if (in_array($flight->status, [FlightStatus::OperationallyClosed, FlightStatus::Closed], true)) {
             return $flight->refresh()->load(['parameters', 'checklists', 'statusHistory']);
         }
 
-        if ($flight->status !== FlightStatus::Completed) {
-            throw new InvalidArgumentException('Only completed flights can be operationally closed.');
+        if ($flight->status !== FlightStatus::PostFlight) {
+            throw new InvalidArgumentException('Only post-flight flights can be operationally closed.');
         }
 
+        $this->assertTransitionRequirements($flight);
         $this->assertCalculatedParameters($flight->parameters);
         $this->assertChecklistsClosed($flight);
 
@@ -70,6 +73,15 @@ class OperationallyCloseFlight
 
             return $flight->refresh()->load(['parameters', 'checklists', 'statusHistory']);
         });
+    }
+
+    private function assertTransitionRequirements(Flight $flight): void
+    {
+        $missing = $this->requirements->missingMessages($flight, FlightStatus::OperationallyClosed);
+
+        if ($missing !== []) {
+            throw new InvalidArgumentException(implode(' ', $missing));
+        }
     }
 
     private function assertCalculatedParameters(?FlightParameter $parameters): void

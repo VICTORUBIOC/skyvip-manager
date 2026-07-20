@@ -57,7 +57,7 @@ final class FleetSummaryQuery
     private function inFlightAircraftIds(): Collection
     {
         return Aircraft::query()
-            ->whereHas('flights', fn ($query) => $query->where('status', FlightStatus::InProgress->value))
+            ->whereHas('flights', fn ($query) => $query->where('status', FlightStatus::InFlight->value))
             ->pluck('id');
     }
 

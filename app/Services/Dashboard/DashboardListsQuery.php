@@ -28,7 +28,7 @@ final class DashboardListsQuery
             ->where('scheduled_departure_at', '>=', now())
             ->whereNotIn('status', [
                 FlightStatus::Cancelled->value,
-                FlightStatus::AdministrativelyClosed->value,
+                FlightStatus::Closed->value,
             ])
             ->orderBy('scheduled_departure_at')
             ->limit(5)
@@ -112,24 +112,14 @@ final class DashboardListsQuery
 
     private function statusLabel(?FlightStatus $status): string
     {
-        return match ($status) {
-            FlightStatus::PendingAssignment => 'Pendiente de asignacion',
-            FlightStatus::Scheduled => 'Programado',
-            FlightStatus::Confirmed => 'Autorizado',
-            FlightStatus::InProgress => 'En vuelo',
-            FlightStatus::Completed => 'Aterrizado',
-            FlightStatus::OperationallyClosed => 'Cierre operacional',
-            FlightStatus::AdministrativelyClosed => 'Cierre administrativo',
-            FlightStatus::Cancelled => 'Cancelado',
-            default => 'Sin estado',
-        };
+        return $status?->label() ?? 'Sin estado';
     }
 
     private function statusTone(?FlightStatus $status): string
     {
         return match ($status) {
-            FlightStatus::Confirmed, FlightStatus::InProgress => 'primary',
-            FlightStatus::Completed, FlightStatus::OperationallyClosed, FlightStatus::AdministrativelyClosed => 'success',
+            FlightStatus::Authorized, FlightStatus::InFlight => 'primary',
+            FlightStatus::PostFlight, FlightStatus::OperationallyClosed, FlightStatus::Closed => 'success',
             FlightStatus::Cancelled => 'danger',
             default => 'warning',
         };

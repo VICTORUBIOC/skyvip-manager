@@ -20,7 +20,7 @@ use App\ValueObjects\Flights\FlightParameterData;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 
-test('completed flights can be operationally closed once with status history', function () {
+test('post-flight flights can be operationally closed once with status history', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 
     [$actor, $flight] = operationalClosureReadyFlight(withCompletedChecklist: true);
@@ -30,7 +30,7 @@ test('completed flights can be operationally closed once with status history', f
     expect($closed->status)->toBe(FlightStatus::OperationallyClosed)
         ->and($closed->operationally_closed_at)->not->toBeNull()
         ->and($closed->statusHistory)->toHaveCount(1)
-        ->and($closed->statusHistory->first()->from_status)->toBe(FlightStatus::Completed)
+        ->and($closed->statusHistory->first()->from_status)->toBe(FlightStatus::PostFlight)
         ->and($closed->statusHistory->first()->to_status)->toBe(FlightStatus::OperationallyClosed)
         ->and($closed->statusHistory->first()->notes)->toBe('Cierre operacional demo.');
 
@@ -42,29 +42,29 @@ test('completed flights can be operationally closed once with status history', f
         ->and($again->operationally_closed_at->toISOString())->toBe($closedAt);
 });
 
-test('operational closure requires completed status and calculated parameters', function () {
+test('operational closure requires post-flight status and calculated parameters', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $actor = User::factory()->create();
-    $actor->assignRole(RoleName::Operations->value);
+    $actor->assignRole(RoleName::Administrator->value);
 
     app(OperationallyCloseFlight::class)->handle(
         $actor,
-        Flight::factory()->create(['status' => FlightStatus::InProgress]),
+        Flight::factory()->create(['status' => FlightStatus::InFlight]),
     );
-})->throws(InvalidArgumentException::class, 'Only completed flights can be operationally closed.');
+})->throws(InvalidArgumentException::class, 'Only post-flight flights can be operationally closed.');
 
 test('operational closure requires calculated flight parameters', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $actor = User::factory()->create();
-    $actor->assignRole(RoleName::Operations->value);
+    $actor->assignRole(RoleName::Administrator->value);
 
     app(OperationallyCloseFlight::class)->handle(
         $actor,
-        Flight::factory()->create(['status' => FlightStatus::Completed]),
+        Flight::factory()->create(['status' => FlightStatus::PostFlight]),
     );
-})->throws(InvalidArgumentException::class, 'Calculated flight parameters are required before operational closure.');
+})->throws(InvalidArgumentException::class, 'Hobbs completo.');
 
 test('operational closure rejects pending and blocked checklists', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
@@ -74,7 +74,7 @@ test('operational closure rejects pending and blocked checklists', function () {
     app(GenerateFlightChecklist::class)->handle($flight, operationalClosureTemplate());
 
     app(OperationallyCloseFlight::class)->handle($actor, $flight->refresh());
-})->throws(InvalidArgumentException::class, 'Critical checklist items must be completed before operational closure.');
+})->throws(InvalidArgumentException::class, 'Sin ítems críticos pendientes.');
 
 test('operational closure rejects flights without generated checklist', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
@@ -82,7 +82,7 @@ test('operational closure rejects flights without generated checklist', function
     [$actor, $flight] = operationalClosureReadyFlight();
 
     app(OperationallyCloseFlight::class)->handle($actor, $flight->refresh());
-})->throws(InvalidArgumentException::class, 'A generated flight checklist is required before operational closure.');
+})->throws(InvalidArgumentException::class, 'Checklist obligatorio completo.');
 
 test('operational closure rejects blocked checklists first', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
@@ -94,16 +94,16 @@ test('operational closure rejects blocked checklists first', function () {
     app(BlockFlightChecklistItem::class)->handle($actor, $criticalItem, 'Bloqueo demo.');
 
     app(OperationallyCloseFlight::class)->handle($actor, $flight->refresh());
-})->throws(InvalidArgumentException::class, 'Blocked flight checklists must be resolved before operational closure.');
+})->throws(InvalidArgumentException::class, 'Sin checklist bloqueado.');
 
-test('pilot role cannot operationally close flights', function () {
+test('unassigned pilot role cannot operationally close flights', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $user = User::factory()->create();
     $user->assignRole(RoleName::Pilot->value);
-    $pilot = Pilot::factory()->create(['user_id' => $user->id]);
+    Pilot::factory()->create(['user_id' => $user->id]);
 
-    [, $flight] = operationalClosureReadyFlight(['pilot_id' => $pilot->id]);
+    [, $flight] = operationalClosureReadyFlight();
 
     app(OperationallyCloseFlight::class)->handle($user, $flight);
 })->throws(AuthorizationException::class);
@@ -111,9 +111,13 @@ test('pilot role cannot operationally close flights', function () {
 function operationalClosureReadyFlight(array $attributes = [], bool $withCompletedChecklist = false): array
 {
     $actor = User::factory()->create();
-    $actor->assignRole(RoleName::Operations->value);
+    $actor->assignRole(RoleName::Pilot->value);
+    $pilot = Pilot::factory()->create(['user_id' => $actor->id]);
 
-    $flight = Flight::factory()->create(array_merge(['status' => FlightStatus::Completed], $attributes));
+    $flight = Flight::factory()->create(array_merge([
+        'status' => FlightStatus::PostFlight,
+        'pilot_id' => $pilot->id,
+    ], $attributes));
     operationalClosureFuelLocation();
 
     app(RecordFlightParameters::class)->handle($actor, $flight, new FlightParameterData(

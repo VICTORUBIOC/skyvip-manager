@@ -160,7 +160,7 @@
         <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <!-- Table Header - Desktop -->
             <div
-                class="hidden lg:grid grid-cols-[0.5fr_0.8fr_1.2fr_0.8fr_1fr_0.8fr_0.7fr_0.8fr_1.4fr] gap-3 bg-gradient-to-r from-slate-50 to-white border-b border-slate-200 px-5 py-3">
+                class="hidden grid-cols-[0.5fr_0.8fr_1.2fr_0.8fr_1fr_0.8fr_0.7fr_0.8fr_1.4fr] gap-3 bg-gradient-to-r from-slate-50 to-white border-b border-slate-200 px-5 py-3 lg:grid">
                 <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Código</div>
                 <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Fecha</div>
                 <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Cliente</div>
@@ -190,7 +190,7 @@
                     </div>
 
                     <!-- Cliente -->
-                    <div class="text-sm font-medium text-slate-900 truncate">
+                    <div class="min-w-0 truncate wrap-anywhere text-sm font-medium text-slate-900">
                         <span class="lg:hidden text-xs font-medium text-slate-500 mr-2">Cliente:</span>
                         {{ $quote->customer?->name ?? '—' }}
                     </div>
@@ -209,7 +209,7 @@
                     </div>
 
                     <!-- Ruta -->
-                    <div class="text-sm text-slate-600 truncate">
+                    <div class="min-w-0 truncate wrap-anywhere text-sm text-slate-600">
                         <span class="lg:hidden text-xs font-medium text-slate-500 mr-2">Ruta:</span>
                         <span class="font-mono text-xs">{{ $this->routeLabel($quote->route) }}</span>
                     </div>

@@ -41,8 +41,11 @@ Artisan::command('skyvip:evaluate-alerts', function () {
         ->whereIn('status', [
             FlightStatus::PendingAssignment->value,
             FlightStatus::Scheduled->value,
-            FlightStatus::InProgress->value,
-            FlightStatus::Completed->value,
+            FlightStatus::PreFlight->value,
+            FlightStatus::Authorized->value,
+            FlightStatus::InFlight->value,
+            FlightStatus::Landed->value,
+            FlightStatus::PostFlight->value,
             FlightStatus::OperationallyClosed->value,
         ])
         ->with(['aircraft', 'flightType', 'checklists.items', 'maintenanceEvents.rule'])

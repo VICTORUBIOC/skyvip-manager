@@ -8,6 +8,7 @@ use App\Filament\Pages\FlightDetail;
 use App\Models\Airport;
 use App\Models\Flight;
 use App\Models\FuelLocation;
+use App\Models\Pilot;
 use App\Models\User;
 use App\ValueObjects\Flights\FlightParameterData;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -16,47 +17,51 @@ use Livewire\Livewire;
 test('flight detail renders closure summary and executes confirmed closures', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 
-    [$operations, $management, $flight] = closureUiReadyFlight();
+    [$pilotUser, $operations, $flight] = closureUiReadyFlight();
 
-    $this->actingAs($operations)
+    $this->actingAs($pilotUser)
         ->get(FlightDetail::getUrl(['record' => $flight->id], panel: 'admin', isAbsolute: false))
         ->assertOk()
         ->assertSee('Cierre')
         ->assertSee('Calculados')
         ->assertSee('Cierre operacional')
-        ->assertSee('Confirmar cierre operacional del vuelo?', false)
+        ->assertSee('Realizar cierre operacional')
         ->assertSee('66')
         ->assertSee('54')
         ->assertSee('18.25');
 
-    Livewire::actingAs($operations)
+    Livewire::actingAs($pilotUser)
         ->test(FlightDetail::class, ['record' => $flight->id])
         ->call('closeOperationally')
-        ->assertSee(FlightStatus::OperationallyClosed->value);
+        ->assertSee(FlightStatus::OperationallyClosed->label());
 
     expect($flight->refresh()->status)->toBe(FlightStatus::OperationallyClosed);
 
-    Livewire::actingAs($management)
+    Livewire::actingAs($operations)
         ->test(FlightDetail::class, ['record' => $flight->id])
-        ->assertSee('Confirmar cierre administrativo del vuelo?', false)
+        ->assertSee('Realizar cierre administrativo')
         ->call('closeAdministratively')
-        ->assertSee(FlightStatus::AdministrativelyClosed->value);
+        ->assertSee(FlightStatus::Closed->label());
 
-    expect($flight->refresh()->status)->toBe(FlightStatus::AdministrativelyClosed);
+    expect($flight->refresh()->status)->toBe(FlightStatus::Closed);
 });
 
 function closureUiReadyFlight(): array
 {
+    $pilotUser = User::factory()->create();
+    $pilotUser->assignRole(RoleName::Pilot->value);
+    $pilot = Pilot::factory()->create(['user_id' => $pilotUser->id]);
+
     $operations = User::factory()->create();
     $operations->assignRole(RoleName::Operations->value);
 
-    $management = User::factory()->create();
-    $management->assignRole(RoleName::Management->value);
-
-    $flight = Flight::factory()->create(['status' => FlightStatus::Completed]);
+    $flight = Flight::factory()->create([
+        'status' => FlightStatus::PostFlight,
+        'pilot_id' => $pilot->id,
+    ]);
     closureUiFuelLocation();
 
-    app(RecordFlightParameters::class)->handle($operations, $flight, new FlightParameterData(
+    app(RecordFlightParameters::class)->handle($pilotUser, $flight, new FlightParameterData(
         hobbsStart: '120.10',
         hobbsEnd: '121.20',
         flightStart: '80.00',
@@ -64,10 +69,10 @@ function closureUiReadyFlight(): array
         fuelBefore: '60.50',
         fuelAfter: '42.25',
     ));
-    app(CalculateFlightParameters::class)->handle($operations, $flight->refresh());
-    completeDemoChecklistForFlight($operations, $flight->refresh());
+    app(CalculateFlightParameters::class)->handle($pilotUser, $flight->refresh());
+    completeDemoChecklistForFlight($pilotUser, $flight->refresh());
 
-    return [$operations, $management, $flight->refresh()];
+    return [$pilotUser, $operations, $flight->refresh()];
 }
 
 function closureUiFuelLocation(): FuelLocation

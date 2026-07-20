@@ -57,6 +57,7 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::ChangeFlightStatus->value,
             PermissionName::RecordFlightParameters->value,
             PermissionName::OperationallyCloseFlights->value,
+            PermissionName::AdministrativelyCloseFlights->value,
             PermissionName::ExecuteChecklists->value,
             PermissionName::RecordFuelMovements->value,
             PermissionName::ViewCustomers->value,
@@ -78,6 +79,7 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::ViewFlights->value,
             PermissionName::ChangeFlightStatus->value,
             PermissionName::RecordFlightParameters->value,
+            PermissionName::OperationallyCloseFlights->value,
             PermissionName::ExecuteChecklists->value,
             PermissionName::ViewAlerts->value,
         ]);
@@ -87,12 +89,14 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::ViewFlights->value,
             PermissionName::ChangeFlightStatus->value,
             PermissionName::RecordFlightParameters->value,
+            PermissionName::OperationallyCloseFlights->value,
             PermissionName::ExecuteChecklists->value,
             PermissionName::ViewStudents->value,
             PermissionName::ViewAlerts->value,
         ]);
         $this->syncRole(RoleName::Maintenance, [
             PermissionName::AccessAdminPanel->value,
+            PermissionName::ViewFlights->value,
             PermissionName::ViewMaintenance->value,
             PermissionName::ManageChecklistTemplates->value,
             PermissionName::ViewAlerts->value,

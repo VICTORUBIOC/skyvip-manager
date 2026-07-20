@@ -31,12 +31,12 @@ test('operations dashboard renders operational kpis and critical worklists', fun
         'scheduled_arrival_at' => CarbonImmutable::parse('2026-07-11 14:00:00', 'UTC'),
     ]);
     Flight::factory()->create([
-        'status' => FlightStatus::InProgress,
+        'status' => FlightStatus::InFlight,
         'scheduled_departure_at' => CarbonImmutable::parse('2026-07-11 15:00:00', 'UTC'),
         'scheduled_arrival_at' => CarbonImmutable::parse('2026-07-11 16:00:00', 'UTC'),
     ]);
     Flight::factory()->create([
-        'status' => FlightStatus::Completed,
+        'status' => FlightStatus::PostFlight,
         'scheduled_departure_at' => CarbonImmutable::parse('2026-07-11 17:00:00', 'UTC'),
         'scheduled_arrival_at' => CarbonImmutable::parse('2026-07-11 18:00:00', 'UTC'),
     ]);
@@ -60,6 +60,6 @@ test('operations dashboard renders operational kpis and critical worklists', fun
         ->assertSee('Aeronaves disponibles')
         ->assertSee('Agenda del dia')
         ->assertSee('Origen pendiente')
-        ->assertSee('Alertas criticas')
+        ->assertSee('Alertas críticas')
         ->assertSee('Bloqueo critico demo');
 });

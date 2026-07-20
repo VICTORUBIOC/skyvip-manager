@@ -56,7 +56,7 @@ class FlightConflictDetector
             ->when($lockForUpdate, fn (Builder $query) => $query->lockForUpdate())
             ->whereNotIn('status', [
                 FlightStatus::Cancelled->value,
-                FlightStatus::AdministrativelyClosed->value,
+                FlightStatus::Closed->value,
             ])
             ->where('scheduled_departure_at', '<', $end)
             ->where(function (Builder $query) use ($start) {

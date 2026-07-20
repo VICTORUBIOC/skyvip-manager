@@ -113,7 +113,7 @@ function baseCalculatedFlight(int $flightMinutes = 54): array
     $actor->assignRole(RoleName::Operations->value);
 
     $flight = Flight::factory()->create([
-        'status' => FlightStatus::Completed,
+        'status' => FlightStatus::PostFlight,
         'flight_type_id' => FlightType::factory()->create(['is_training' => false])->id,
     ]);
     studentCreditFuelLocation();

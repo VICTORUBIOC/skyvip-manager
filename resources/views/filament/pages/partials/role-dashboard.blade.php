@@ -4,7 +4,7 @@ $primary = $dashboard['primary_panel'];
 $fleet = $dashboard['fleet'];
 @endphp
 
-<div class="space-y-5">
+<div class="space-y-5 wrap-anywhere">
     <!-- Cockpit Header -->
     <div
         class="relative overflow-hidden rounded-xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 shadow-2xl">

@@ -52,8 +52,9 @@ Conflictos de agenda, piloto e instructor quedan para la gestion posterior del v
 Estados e historial formal quedan para `FLIGHT-002`; conflictos de aeronave, piloto e instructor quedan para `FLIGHT-003`.
 
 `FLIGHT-002` centraliza transiciones operativas en `ChangeFlightStatus` y registra `flight_status_history`.
-Transiciones MVP permitidas antes del cierre: `scheduled` a `confirmed` o `cancelled`; `confirmed` a `in_progress` o `cancelled`; `in_progress` a `completed` o `cancelled`.
-Los pasos `operationally_closed` y `administratively_closed` quedan reservados para las tareas CLOSE.
+El flujo canonico vigente es `pending_assignment` -> `scheduled` -> `pre_flight` -> `authorized` -> `in_flight` -> `landed` -> `post_flight` -> `operationally_closed` -> `closed`.
+La migracion incremental `2026_07_19_230000_align_flight_status_flow.php` usa estas equivalencias para datos existentes: `confirmed` -> `authorized` porque el tablero ya lo mostraba como Autorizado; `in_progress` -> `in_flight`; `completed` -> `post_flight`; `administratively_closed` -> `closed`.
+`rescheduled` y `cancelled` quedan fuera del avance lineal y conservan trazabilidad cuando se usen.
 
 `FLIGHT-003` valida solapamientos en `FlightConflictDetector` antes de crear o editar vuelos.
 Se bloquean conflictos por aeronave, piloto e instructor en vuelos no cancelados ni administrativamente cerrados.
@@ -75,8 +76,8 @@ El cierre de vuelo no puede duplicar:
 - eventos de mantenimiento;
 - alertas.
 
-`CLOSE-003` cierra operacionalmente vuelos completados desde `OperationallyCloseFlight`. Requiere parametros calculados y al menos un checklist generado. Todo item obligatorio debe estar completo y ningun item critico puede quedar pendiente o bloqueado. Registra `operationally_closed_at`, cambia estado a `operationally_closed` y escribe historial una sola vez.
-`CLOSE-004` cierra administrativamente vuelos ya cerrados operacionalmente desde `AdministrativelyCloseFlight`. Registra `administratively_closed_at`, cambia estado a `administratively_closed` y escribe historial una sola vez.
+`CLOSE-003` cierra operacionalmente vuelos en `post_flight` desde `OperationallyCloseFlight`. Requiere parametros calculados y al menos un checklist generado. Todo item obligatorio debe estar completo y ningun item critico puede quedar pendiente o bloqueado. Registra `operationally_closed_at`, cambia estado a `operationally_closed` y escribe historial una sola vez.
+`CLOSE-004` cierra administrativamente vuelos ya cerrados operacionalmente desde `AdministrativelyCloseFlight`. Registra `administratively_closed_at`, cambia estado a `closed` y escribe historial una sola vez.
 `CLOSE-005` prueba que los cierres no dupliquen historial ni timestamps y que se reviertan si falla el historial de estado.
 `CLOSE-006` expone cierre operacional y administrativo desde `FlightDetail` con confirmacion de usuario; la UI solo invoca Actions y muestra resumen de parametros, checklist e historial.
 

@@ -53,6 +53,8 @@ test('main demo flow reaches administrative closure and updates derived modules'
 
     $fixture = mainDemoFlowFixture();
     $manager = $fixture['manager'];
+    $operations = $fixture['operations'];
+    $pilotUser = $fixture['pilotUser'];
     $departure = CarbonImmutable::now('America/Guayaquil')->addHour()->setSecond(0);
     $arrival = $departure->addMinutes(70);
 
@@ -110,7 +112,7 @@ test('main demo flow reaches administrative closure and updates derived modules'
     expect($flight->student_id)->toBe($fixture['student']->id);
     expect($flight->aircraft_id)->toBe($fixture['aircraft']->id);
 
-    Livewire::actingAs($manager)
+    Livewire::actingAs($operations)
         ->test(FlightDetail::class, ['record' => $flight->id])
         ->assertSee('Gestión de Vuelo')
         ->assertSee($fixture['aircraft']->registration)
@@ -138,12 +140,12 @@ test('main demo flow reaches administrative closure and updates derived modules'
         ->test(FlightBoard::class)
         ->set('selectedDate', $departure->toDateString())
         ->assertSee($fixture['aircraft']->registration)
-        ->assertSee($fixture['route']->name);
+        ->assertSee($fixture['customer']->name);
 
     $checklist = app(GenerateFlightChecklist::class)->handle($flight, $fixture['checklistTemplate']);
     $items = $checklist->items()->orderBy('sort_order')->get();
 
-    Livewire::actingAs($manager)
+    Livewire::actingAs($pilotUser)
         ->test(FlightDetail::class, ['record' => $flight->id])
         ->assertSee('Checklist QA demo')
         ->assertSee('Registrar Parámetros')
@@ -167,25 +169,27 @@ test('main demo flow reaches administrative closure and updates derived modules'
 
     expect($checklist->refresh()->status)->toBe(ChecklistStatus::Completed);
 
-    app(ChangeFlightStatus::class)->handle($manager, $flight->refresh(), FlightStatus::Confirmed, 'QA confirmado.');
-    app(ChangeFlightStatus::class)->handle($manager, $flight->refresh(), FlightStatus::InProgress, 'QA en progreso.');
-    app(ChangeFlightStatus::class)->handle($manager, $flight->refresh(), FlightStatus::Completed, 'QA completado.');
+    app(ChangeFlightStatus::class)->handle($operations, $flight->refresh(), FlightStatus::PreFlight, 'QA pre vuelo.');
+    app(ChangeFlightStatus::class)->handle($operations, $flight->refresh(), FlightStatus::Authorized, 'QA autorizado.');
+    app(ChangeFlightStatus::class)->handle($pilotUser, $flight->refresh(), FlightStatus::InFlight, 'QA en vuelo.');
+    app(ChangeFlightStatus::class)->handle($pilotUser, $flight->refresh(), FlightStatus::Landed, 'QA aterrizado.');
+    app(ChangeFlightStatus::class)->handle($operations, $flight->refresh(), FlightStatus::PostFlight, 'QA post vuelo.');
 
-    Livewire::actingAs($manager)
+    Livewire::actingAs($pilotUser)
         ->test(FlightDetail::class, ['record' => $flight->id])
         ->call('closeOperationally')
-        ->assertSee(FlightStatus::OperationallyClosed->value);
+        ->assertSee(FlightStatus::OperationallyClosed->label());
 
-    Livewire::actingAs($manager)
+    Livewire::actingAs($operations)
         ->test(FlightDetail::class, ['record' => $flight->id])
         ->call('closeAdministratively')
-        ->assertSee(FlightStatus::AdministrativelyClosed->value);
+        ->assertSee(FlightStatus::Closed->label());
 
     $flight->refresh()->load(['parameters']);
     $fixture['aircraft']->refresh();
     $fixture['enrollment']->refresh();
 
-    expect($flight->status)->toBe(FlightStatus::AdministrativelyClosed);
+    expect($flight->status)->toBe(FlightStatus::Closed);
     expect($flight->parameters->hobbs_minutes)->toBe(66);
     expect($flight->parameters->flight_minutes)->toBe(66);
     expect($flight->parameters->fuel_consumed)->toBe('18.25');
@@ -232,6 +236,8 @@ test('main demo flow reaches administrative closure and updates derived modules'
 /**
  * @return array{
  *     manager: User,
+ *     operations: User,
+ *     pilotUser: User,
  *     customer: Customer,
  *     student: Student,
  *     enrollment: StudentEnrollment,
@@ -247,6 +253,10 @@ function mainDemoFlowFixture(): array
 {
     $manager = User::factory()->create(['email' => 'qa.manager@skyvip.test']);
     $manager->assignRole(RoleName::Management->value);
+    $operations = User::factory()->create(['email' => 'qa.operations@skyvip.test']);
+    $operations->assignRole(RoleName::Operations->value);
+    $pilotUser = User::factory()->create(['email' => 'qa.pilot@skyvip.test']);
+    $pilotUser->assignRole(RoleName::Pilot->value);
 
     $customer = Customer::factory()->create([
         'name' => 'Cliente QA Demo',
@@ -284,7 +294,7 @@ function mainDemoFlowFixture(): array
         'name' => 'Entrenamiento QA demo',
         'is_training' => true,
     ]);
-    $pilot = Pilot::factory()->create(['name' => 'Piloto QA Demo']);
+    $pilot = Pilot::factory()->create(['name' => 'Piloto QA Demo', 'user_id' => $pilotUser->id]);
     $instructor = Pilot::factory()->create(['name' => 'Instructor QA Demo']);
 
     $tariff = TariffVersion::query()->create([
@@ -349,6 +359,8 @@ function mainDemoFlowFixture(): array
 
     return [
         'manager' => $manager,
+        'operations' => $operations,
+        'pilotUser' => $pilotUser,
         'customer' => $customer,
         'student' => $student,
         'enrollment' => $enrollment,

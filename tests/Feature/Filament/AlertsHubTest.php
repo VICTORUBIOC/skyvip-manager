@@ -26,7 +26,7 @@ test('alerts hub renders filters and alert list', function () {
     $this->actingAs($user)
         ->get(AlertsHub::getUrl(panel: 'admin', isAbsolute: false))
         ->assertOk()
-        ->assertSee('Alertas operativas')
+        ->assertSee('Alertas Operativas')
         ->assertSee('Combustible bajo demo')
         ->assertSee('Resolver');
 });

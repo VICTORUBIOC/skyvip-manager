@@ -80,9 +80,11 @@ final readonly class OperationsDashboardQuery
             ->whereDate('scheduled_departure_at', now(config('app.timezone'))->toDateString())
             ->whereIn('status', [
                 FlightStatus::Scheduled->value,
-                FlightStatus::Confirmed->value,
-                FlightStatus::InProgress->value,
-                FlightStatus::Completed->value,
+                FlightStatus::PreFlight->value,
+                FlightStatus::Authorized->value,
+                FlightStatus::InFlight->value,
+                FlightStatus::Landed->value,
+                FlightStatus::PostFlight->value,
             ])
             ->count();
     }
@@ -91,7 +93,7 @@ final readonly class OperationsDashboardQuery
     {
         return Flight::query()
             ->whereIn('status', [
-                FlightStatus::Completed->value,
+                FlightStatus::PostFlight->value,
                 FlightStatus::OperationallyClosed->value,
             ])
             ->count();

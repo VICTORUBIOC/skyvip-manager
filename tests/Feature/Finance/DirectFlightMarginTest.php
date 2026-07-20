@@ -25,7 +25,7 @@ test('administrative closure records revenue and direct margin once', function (
     [$operations, $management, $flight] = marginReadyFlight(totalAmount: '500.00');
 
     $operational = app(OperationallyCloseFlight::class)->handle($operations, $flight, 'Cierre operacional con margen.');
-    $administrative = app(AdministrativelyCloseFlight::class)->handle($management, $operational->refresh(), 'Cierre administrativo con margen.');
+    $administrative = app(AdministrativelyCloseFlight::class)->handle($operations, $operational->refresh(), 'Cierre administrativo con margen.');
 
     $entries = $administrative->financialEntries()->get();
 
@@ -36,7 +36,7 @@ test('administrative closure records revenue and direct margin once', function (
         ->and($entries->firstWhere('source', FinancialEntrySource::DirectMargin)?->amount)->toBe('354.50')
         ->and($entries->firstWhere('source', FinancialEntrySource::DirectMargin)?->snapshot['direct_cost_amount'])->toBe('145.50');
 
-    app(AdministrativelyCloseFlight::class)->handle($management, $administrative->refresh(), 'Reintento administrativo con margen.');
+    app(AdministrativelyCloseFlight::class)->handle($operations, $administrative->refresh(), 'Reintento administrativo con margen.');
 
     expect($flight->financialEntries()->count())->toBe(4);
 });
@@ -78,7 +78,7 @@ function marginReadyFlight(?string $totalAmount): array
     $management = User::factory()->create();
     $management->assignRole(RoleName::Management->value);
 
-    $flight = Flight::factory()->create(['status' => FlightStatus::Completed]);
+    $flight = Flight::factory()->create(['status' => FlightStatus::PostFlight]);
 
     if ($totalAmount !== null) {
         $quote = Quote::query()->create([

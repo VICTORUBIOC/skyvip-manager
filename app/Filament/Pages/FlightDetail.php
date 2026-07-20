@@ -8,6 +8,7 @@ use App\Actions\Checklists\GenerateFlightChecklist;
 use App\Actions\Checklists\StartFlightChecklist;
 use App\Actions\Flights\AdministrativelyCloseFlight;
 use App\Actions\Flights\CalculateFlightParameters;
+use App\Actions\Flights\ChangeFlightStatus;
 use App\Actions\Flights\ManageConvertedFlight;
 use App\Actions\Flights\OperationallyCloseFlight;
 use App\Actions\Flights\RecordFlightParameters;
@@ -22,6 +23,7 @@ use App\Models\FlightChecklist;
 use App\Models\FlightChecklistItem;
 use App\Models\Pilot;
 use App\Models\User;
+use App\Services\Scheduling\FlightTransitionRequirements;
 use App\ValueObjects\Flights\FlightData;
 use App\ValueObjects\Flights\FlightParameterData;
 use BackedEnum;
@@ -230,11 +232,67 @@ class FlightDetail extends Page
 
     public function closeAdministratively(): void
     {
-        app(AdministrativelyCloseFlight::class)->handle(
-            $this->actor(),
-            $this->flight,
-            'Cierre administrativo desde detalle de vuelo.',
-        );
+        try {
+            app(AdministrativelyCloseFlight::class)->handle(
+                $this->actor(),
+                $this->flight,
+                'Cierre administrativo desde detalle de vuelo.',
+            );
+        } catch (InvalidArgumentException $exception) {
+            Notification::make()
+                ->title('No se puede cerrar administrativamente.')
+                ->body($exception->getMessage())
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        $this->reloadFlight();
+    }
+
+    public function advanceFlight(): void
+    {
+        $nextStatus = $this->nextFlightStatus();
+
+        if (! $nextStatus instanceof FlightStatus) {
+            return;
+        }
+
+        if ($this->flight->status === FlightStatus::PendingAssignment) {
+            $this->manageFlight();
+
+            return;
+        }
+
+        if ($this->flight->status === FlightStatus::PostFlight) {
+            $this->closeOperationally();
+
+            return;
+        }
+
+        if ($this->flight->status === FlightStatus::OperationallyClosed) {
+            $this->closeAdministratively();
+
+            return;
+        }
+
+        try {
+            app(ChangeFlightStatus::class)->handle(
+                actor: $this->actor(),
+                flight: $this->flight,
+                toStatus: $nextStatus,
+                notes: 'Avance de etapa desde detalle de vuelo.',
+            );
+        } catch (InvalidArgumentException $exception) {
+            Notification::make()
+                ->title('No se puede avanzar el vuelo.')
+                ->body($exception->getMessage())
+                ->danger()
+                ->send();
+
+            return;
+        }
 
         $this->reloadFlight();
     }
@@ -269,7 +327,7 @@ class FlightDetail extends Page
 
     public function canCloseOperationally(): bool
     {
-        return $this->flight->status === FlightStatus::Completed
+        return $this->flight->status === FlightStatus::PostFlight
             && (auth()->user()?->can('operationallyClose', $this->flight) ?? false);
     }
 
@@ -319,11 +377,81 @@ class FlightDetail extends Page
     public function flightStatusClass(FlightStatus $status): string
     {
         return match ($status) {
-            FlightStatus::AdministrativelyClosed => 'border-emerald-200 bg-emerald-50 text-emerald-700',
+            FlightStatus::Closed => 'border-emerald-200 bg-emerald-50 text-emerald-700',
             FlightStatus::OperationallyClosed => 'border-cyan-200 bg-cyan-50 text-cyan-700',
-            FlightStatus::Completed => 'border-amber-200 bg-amber-50 text-amber-700',
+            FlightStatus::PostFlight, FlightStatus::Landed => 'border-amber-200 bg-amber-50 text-amber-700',
+            FlightStatus::InFlight => 'border-indigo-200 bg-indigo-50 text-indigo-700',
             FlightStatus::Cancelled => 'border-red-200 bg-red-50 text-red-700',
             default => 'border-slate-200 bg-white text-slate-700',
+        };
+    }
+
+    /**
+     * @return list<array{status: FlightStatus, label: string, state: string}>
+     */
+    public function workflowSteps(): array
+    {
+        $workflow = app(FlightTransitionRequirements::class)->workflow();
+        $currentIndex = array_search($this->flight->status, $workflow, true);
+
+        return collect($workflow)
+            ->map(function (FlightStatus $status, int $index) use ($currentIndex): array {
+                $state = match (true) {
+                    $currentIndex === false => 'pending',
+                    $index < $currentIndex => 'complete',
+                    $index === $currentIndex => 'current',
+                    default => 'pending',
+                };
+
+                return [
+                    'status' => $status,
+                    'label' => $status->label(),
+                    'state' => $state,
+                ];
+            })
+            ->all();
+    }
+
+    /**
+     * @return array{complete: list<string>, pending: list<string>, blocking: list<string>, next: ?FlightStatus}
+     */
+    public function transitionSummary(): array
+    {
+        $summary = app(FlightTransitionRequirements::class)->summarize($this->flight);
+
+        if ($summary['next'] instanceof FlightStatus && ! $this->canRunPrimaryAction()) {
+            $summary['blocking'][] = 'Tu usuario no tiene permiso para ejecutar esta etapa.';
+        }
+
+        return $summary;
+    }
+
+    public function nextFlightStatus(): ?FlightStatus
+    {
+        return app(FlightTransitionRequirements::class)->nextStatus($this->flight->status);
+    }
+
+    public function primaryActionLabel(): ?string
+    {
+        return app(FlightTransitionRequirements::class)->actionLabel($this->flight->status);
+    }
+
+    public function primaryActionReady(): bool
+    {
+        $summary = $this->transitionSummary();
+
+        return $summary['next'] instanceof FlightStatus
+            && $summary['pending'] === []
+            && $summary['blocking'] === [];
+    }
+
+    public function canRunPrimaryAction(): bool
+    {
+        return match ($this->flight->status) {
+            FlightStatus::PendingAssignment => $this->canManageFlightAssignment(),
+            FlightStatus::PostFlight => $this->canCloseOperationally(),
+            FlightStatus::OperationallyClosed => $this->canCloseAdministratively(),
+            default => auth()->user()?->can('changeStatus', $this->flight) ?? false,
         };
     }
 
