@@ -9,6 +9,8 @@ use App\Enums\Quotes\QuoteStatus;
 use App\Models\Flight;
 use App\Models\Quote;
 use App\Models\User;
+use App\Services\Scheduling\FlightConflictDetector;
+use App\ValueObjects\Flights\FlightData;
 use App\ValueObjects\Quotes\QuoteConversionData;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -20,11 +22,27 @@ class ConvertQuoteToFlight
     public function __construct(
         private readonly GenerateFlightChecklist $generateFlightChecklist,
         private readonly EvaluateFlightAlertsAction $evaluateFlightAlerts,
+        private readonly FlightConflictDetector $conflicts,
     ) {}
 
     public function handle(User $actor, Quote $quote, QuoteConversionData $data): Flight
     {
         Gate::forUser($actor)->authorize('convert', $quote);
+
+        $flightTypeId = $data->flightTypeId ?? $quote->flight_type_id;
+
+        if (
+            $quote->status !== QuoteStatus::Converted
+            && $quote->aircraft_id !== null
+            && $flightTypeId !== null
+            && ! Flight::query()->where('quote_id', $quote->id)->exists()
+        ) {
+            $flightData = $this->flightData($quote, $data, $flightTypeId);
+
+            if ($flightData instanceof FlightData) {
+                $this->conflicts->assertNoConflicts($flightData);
+            }
+        }
 
         return DB::transaction(function () use ($actor, $quote, $data): Flight {
             /** @var Quote $lockedQuote */
@@ -58,6 +76,12 @@ class ConvertQuoteToFlight
                 throw new RuntimeException('Quote must have aircraft and flight type before conversion.');
             }
 
+            $flightData = $this->flightData($lockedQuote, $data, $flightTypeId);
+
+            if ($flightData instanceof FlightData) {
+                $this->conflicts->assertNoConflicts($flightData, lockForUpdate: true);
+            }
+
             $flight = Flight::query()->create([
                 'quote_id' => $lockedQuote->id,
                 'customer_id' => $lockedQuote->customer_id,
@@ -88,6 +112,28 @@ class ConvertQuoteToFlight
 
             return $flight->refresh()->load(['quote', 'statusHistory']);
         });
+    }
+
+    private function flightData(Quote $quote, QuoteConversionData $data, int $flightTypeId): ?FlightData
+    {
+        if ($data->scheduledDepartureAt === null) {
+            return null;
+        }
+
+        return new FlightData(
+            customerId: $quote->customer_id,
+            aircraftId: $quote->aircraft_id,
+            flightTypeId: $flightTypeId,
+            scheduledDepartureAt: $data->scheduledDepartureAt,
+            scheduledArrivalAt: $data->scheduledArrivalAt,
+            quoteId: $quote->id,
+            studentId: $quote->student_id,
+            routeId: $quote->route_id,
+            pilotId: $data->pilotId,
+            instructorId: $data->instructorId,
+            passengerCount: $data->passengerCount,
+            dispatchNotes: $data->dispatchNotes,
+        );
     }
 
     private function convertedFlight(Quote $quote): Flight

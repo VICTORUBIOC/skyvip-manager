@@ -14,6 +14,8 @@ use App\Actions\Flights\RecordFlightParameters;
 use App\Enums\Access\PermissionName;
 use App\Enums\Checklists\ChecklistStatus;
 use App\Enums\Flights\FlightStatus;
+use App\Exceptions\FlightConflictException;
+use App\Filament\Pages\Concerns\NotifiesFlightConflicts;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\Flight;
 use App\Models\FlightChecklist;
@@ -31,6 +33,7 @@ use InvalidArgumentException;
 
 class FlightDetail extends Page
 {
+    use NotifiesFlightConflicts;
     use RequiresPanelPermission;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-paper-airplane';
@@ -94,22 +97,28 @@ class FlightDetail extends Page
             'manageDispatchNotes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        app(ManageConvertedFlight::class)->handle($this->actor(), $this->flight, new FlightData(
-            customerId: $this->flight->customer_id,
-            aircraftId: $this->flight->aircraft_id,
-            flightTypeId: $this->flight->flight_type_id,
-            scheduledDepartureAt: CarbonImmutable::parse($validated['manageScheduledDepartureAt'], 'America/Guayaquil'),
-            scheduledArrivalAt: filled($validated['manageScheduledArrivalAt'] ?? null)
-                ? CarbonImmutable::parse($validated['manageScheduledArrivalAt'], 'America/Guayaquil')
-                : null,
-            quoteId: $this->flight->quote_id,
-            studentId: $this->flight->student_id,
-            routeId: $this->flight->route_id,
-            pilotId: $validated['managePilotId'] ?? null,
-            instructorId: $validated['manageInstructorId'] ?? null,
-            passengerCount: $validated['managePassengerCount'],
-            dispatchNotes: $validated['manageDispatchNotes'] ?? null,
-        ));
+        try {
+            app(ManageConvertedFlight::class)->handle($this->actor(), $this->flight, new FlightData(
+                customerId: $this->flight->customer_id,
+                aircraftId: $this->flight->aircraft_id,
+                flightTypeId: $this->flight->flight_type_id,
+                scheduledDepartureAt: CarbonImmutable::parse($validated['manageScheduledDepartureAt'], 'America/Guayaquil'),
+                scheduledArrivalAt: filled($validated['manageScheduledArrivalAt'] ?? null)
+                    ? CarbonImmutable::parse($validated['manageScheduledArrivalAt'], 'America/Guayaquil')
+                    : null,
+                quoteId: $this->flight->quote_id,
+                studentId: $this->flight->student_id,
+                routeId: $this->flight->route_id,
+                pilotId: $validated['managePilotId'] ?? null,
+                instructorId: $validated['manageInstructorId'] ?? null,
+                passengerCount: $validated['managePassengerCount'],
+                dispatchNotes: $validated['manageDispatchNotes'] ?? null,
+            ));
+        } catch (FlightConflictException $exception) {
+            $this->notifyFlightConflict($exception);
+
+            return;
+        }
 
         $this->reloadFlight();
     }

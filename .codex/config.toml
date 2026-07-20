@@ -1,0 +1,16 @@
+#:schema https://developers.openai.com/codex/config-schema.json
+
+model_reasoning_effort = "high"
+personality = "pragmatic"
+
+approval_policy = "on-request"
+approvals_reviewer = "user"
+sandbox_mode = "workspace-write"
+
+web_search = "disabled"
+
+[sandbox_workspace_write]
+network_access = false
+
+[projects."/Users/vimaruc/Herd/SKYVIP"]
+trust_level = "trusted"

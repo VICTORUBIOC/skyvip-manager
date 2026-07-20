@@ -27,6 +27,8 @@ class CreateFlight
         $this->conflicts->assertNoConflicts($data);
 
         return DB::transaction(function () use ($data): Flight {
+            $this->conflicts->assertNoConflicts($data, lockForUpdate: true);
+
             $flight = Flight::query()->create([
                 'quote_id' => $data->quoteId,
                 'customer_id' => $data->customerId,

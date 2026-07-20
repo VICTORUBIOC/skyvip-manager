@@ -11,12 +11,12 @@ use Illuminate\Database\Eloquent\Builder;
 
 class FlightConflictDetector
 {
-    public function assertNoConflicts(FlightData $data, ?int $exceptFlightId = null): void
+    public function assertNoConflicts(FlightData $data, ?int $exceptFlightId = null, bool $lockForUpdate = false): void
     {
         $start = CarbonImmutable::instance($data->scheduledDepartureAt)->utc();
         $end = CarbonImmutable::instance($data->scheduledArrivalAt ?? $data->scheduledDepartureAt)->utc();
 
-        $aircraftConflict = $this->overlappingFlights($start, $end, $exceptFlightId)
+        $aircraftConflict = $this->overlappingFlights($start, $end, $exceptFlightId, $lockForUpdate)
             ->where('aircraft_id', $data->aircraftId)
             ->first();
 
@@ -25,7 +25,7 @@ class FlightConflictDetector
         }
 
         if ($data->pilotId !== null) {
-            $pilotConflict = $this->overlappingFlights($start, $end, $exceptFlightId)
+            $pilotConflict = $this->overlappingFlights($start, $end, $exceptFlightId, $lockForUpdate)
                 ->where('pilot_id', $data->pilotId)
                 ->first();
 
@@ -35,7 +35,7 @@ class FlightConflictDetector
         }
 
         if ($data->instructorId !== null) {
-            $instructorConflict = $this->overlappingFlights($start, $end, $exceptFlightId)
+            $instructorConflict = $this->overlappingFlights($start, $end, $exceptFlightId, $lockForUpdate)
                 ->where('instructor_id', $data->instructorId)
                 ->first();
 
@@ -45,10 +45,15 @@ class FlightConflictDetector
         }
     }
 
-    private function overlappingFlights(CarbonImmutable $start, CarbonImmutable $end, ?int $exceptFlightId): Builder
-    {
+    private function overlappingFlights(
+        CarbonImmutable $start,
+        CarbonImmutable $end,
+        ?int $exceptFlightId,
+        bool $lockForUpdate,
+    ): Builder {
         return Flight::query()
             ->when($exceptFlightId !== null, fn (Builder $query) => $query->whereKeyNot($exceptFlightId))
+            ->when($lockForUpdate, fn (Builder $query) => $query->lockForUpdate())
             ->whereNotIn('status', [
                 FlightStatus::Cancelled->value,
                 FlightStatus::AdministrativelyClosed->value,

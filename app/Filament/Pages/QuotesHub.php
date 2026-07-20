@@ -7,6 +7,8 @@ use App\Actions\Quotes\ConvertQuoteToFlight;
 use App\Actions\Quotes\DuplicateQuote;
 use App\Enums\Access\PermissionName;
 use App\Enums\Quotes\QuoteStatus;
+use App\Exceptions\FlightConflictException;
+use App\Filament\Pages\Concerns\NotifiesFlightConflicts;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\Aircraft;
 use App\Models\Customer;
@@ -22,6 +24,7 @@ use UnitEnum;
 
 class QuotesHub extends Page
 {
+    use NotifiesFlightConflicts;
     use RequiresPanelPermission;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-currency-dollar';
@@ -118,13 +121,19 @@ class QuotesHub extends Page
             ->findOrFail($quoteId);
         $alreadyConverted = $quote->flight !== null || $quote->status === QuoteStatus::Converted;
 
-        $flight = app(ConvertQuoteToFlight::class)->handle(
-            actor: auth()->user(),
-            quote: $quote,
-            data: new QuoteConversionData(
-                dispatchNotes: 'Vuelo creado desde pantalla de cotizaciones.',
-            ),
-        );
+        try {
+            $flight = app(ConvertQuoteToFlight::class)->handle(
+                actor: auth()->user(),
+                quote: $quote,
+                data: new QuoteConversionData(
+                    dispatchNotes: 'Vuelo creado desde pantalla de cotizaciones.',
+                ),
+            );
+        } catch (FlightConflictException $exception) {
+            $this->notifyFlightConflict($exception);
+
+            return;
+        }
 
         if ($alreadyConverted) {
             Notification::make()

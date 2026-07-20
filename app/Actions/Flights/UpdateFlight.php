@@ -20,6 +20,8 @@ class UpdateFlight
         $this->conflicts->assertNoConflicts($data, $flight->id);
 
         return DB::transaction(function () use ($flight, $data): Flight {
+            $this->conflicts->assertNoConflicts($data, $flight->id, lockForUpdate: true);
+
             $flight->update([
                 'quote_id' => $data->quoteId,
                 'customer_id' => $data->customerId,

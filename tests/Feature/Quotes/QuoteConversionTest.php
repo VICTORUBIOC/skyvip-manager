@@ -7,6 +7,7 @@ use App\Actions\Quotes\CreateQuote;
 use App\Enums\Access\RoleName;
 use App\Enums\Flights\FlightStatus;
 use App\Enums\Quotes\QuoteStatus;
+use App\Exceptions\FlightConflictException;
 use App\Models\Aircraft;
 use App\Models\AircraftHourlyRate;
 use App\Models\AircraftRouteEstimate;
@@ -120,15 +121,53 @@ test('conversion reuses an existing flight when quote status is stale', function
         'route_id' => $quote->route_id,
         'flight_type_id' => $quote->flight_type_id,
         'status' => FlightStatus::PendingAssignment,
-        'scheduled_departure_at' => null,
+        'scheduled_departure_at' => '2026-08-01 14:00:00',
+        'scheduled_arrival_at' => '2026-08-01 15:00:00',
     ]);
 
-    $flight = app(ConvertQuoteToFlight::class)->handle($operations, $quote->refresh(), new QuoteConversionData);
+    $flight = app(ConvertQuoteToFlight::class)->handle($operations, $quote->refresh(), new QuoteConversionData(
+        scheduledDepartureAt: CarbonImmutable::parse('2026-08-01 09:30:00', 'America/Guayaquil'),
+        scheduledArrivalAt: CarbonImmutable::parse('2026-08-01 10:30:00', 'America/Guayaquil'),
+    ));
 
     expect($flight->id)->toBe($existingFlight->id);
     expect($quote->refresh()->status)->toBe(QuoteStatus::Converted);
     expect(Flight::where('quote_id', $quote->id)->count())->toBe(1);
     expect($quote->statusHistory()->where('to_status', QuoteStatus::Converted->value)->count())->toBe(1);
+});
+
+test('conversion conflict prevents flight creation and leaves quote unchanged', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $manager = User::factory()->create();
+    $manager->assignRole(RoleName::Management->value);
+
+    $operations = User::factory()->create();
+    $operations->assignRole(RoleName::Operations->value);
+
+    $quote = sentConversionQuote($manager);
+
+    Flight::factory()->create([
+        'customer_id' => $quote->customer_id,
+        'aircraft_id' => $quote->aircraft_id,
+        'route_id' => $quote->route_id,
+        'flight_type_id' => $quote->flight_type_id,
+        'status' => FlightStatus::Scheduled,
+        'scheduled_departure_at' => '2026-08-01 14:00:00',
+        'scheduled_arrival_at' => '2026-08-01 15:00:00',
+    ]);
+
+    expect(fn () => app(ConvertQuoteToFlight::class)->handle($operations, $quote, new QuoteConversionData(
+        scheduledDepartureAt: CarbonImmutable::parse('2026-08-01 09:30:00', 'America/Guayaquil'),
+        scheduledArrivalAt: CarbonImmutable::parse('2026-08-01 10:30:00', 'America/Guayaquil'),
+        passengerCount: 2,
+    )))->toThrow(FlightConflictException::class);
+
+    expect($quote->refresh()->status)->toBe(QuoteStatus::Sent);
+    expect($quote->approved_at)->toBeNull();
+    expect($quote->converted_at)->toBeNull();
+    expect($quote->flight()->exists())->toBeFalse();
+    expect($quote->statusHistory()->where('to_status', QuoteStatus::Converted->value)->count())->toBe(0);
 });
 
 function sentConversionQuote(User $manager)
