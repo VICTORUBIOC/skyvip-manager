@@ -684,6 +684,46 @@
                 </div>
             </div>
 
+            <section id="abastecimientos-combustible" class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden scroll-mt-6">
+                <div class="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-6 py-4">
+                    <div class="flex items-center gap-3">
+                        <div class="rounded-xl bg-cyan-100 p-2 text-cyan-700"><x-heroicon-m-beaker class="h-5 w-5" /></div>
+                        <div>
+                            <h2 class="text-lg font-semibold text-slate-900">Abastecimientos de combustible</h2>
+                            <p class="text-sm text-slate-500">Registre el abastecimiento de combustible, incluso cuando la cantidad sea 0.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="mb-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                        Aeronave: <span class="font-semibold">{{ $flight->aircraft?->registration }}</span>
+                        <span class="mx-2 text-slate-300">•</span> Vuelo #{{ $flight->id }}
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-sm">
+                            <thead class="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500"><tr><th class="pb-3">Fecha</th><th class="pb-3">Ubicación</th><th class="pb-3 text-right">Galones</th><th class="pb-3 text-right">USD/gal</th><th class="pb-3 text-right">Total USD</th><th class="pb-3">Observación</th><th class="pb-3"></th></tr></thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @forelse ($flight->fuelSupplies as $supply)
+                                    <tr><td class="py-3">{{ $supply->movement_date?->format('d/m/Y') }}</td><td class="py-3">{{ $supply->location?->name }}</td><td class="py-3 text-right">{{ $supply->quantity }}</td><td class="py-3 text-right">{{ $supply->unit_cost }}</td><td class="py-3 text-right font-medium">{{ $supply->total_cost }}</td><td class="py-3 text-slate-500">{{ $supply->notes ?: '—' }}</td><td class="py-3 text-right">@can('update', $supply)<button wire:click="editFuelSupply({{ $supply->id }})" class="font-medium text-cyan-700 hover:text-cyan-900">Editar</button>@endcan</td></tr>
+                                @empty
+                                    <tr><td colspan="7" class="py-5 text-center text-slate-500">Aún no hay declaraciones de abastecimiento.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                    @if ($this->canRecordFuelSupply())
+                        <form wire:submit="saveFuelSupply" class="mt-6 grid gap-4 rounded-xl border border-cyan-100 bg-cyan-50/50 p-5 sm:grid-cols-2 lg:grid-cols-5">
+                            <div class="lg:col-span-2"><label class="text-xs font-semibold text-cyan-900">Ubicación</label><select wire:model="supplyLocationId" class="mt-1 w-full rounded-lg border-cyan-300 bg-white text-sm"><option value="">Seleccione</option>@foreach ($this->fuelLocationOptions() as $location)<option value="{{ $location->id }}">{{ $location->name }}</option>@endforeach</select>@error('supplyLocationId')<p class="text-xs text-red-600">{{ $message }}</p>@enderror</div>
+                            <div><label class="text-xs font-semibold text-cyan-900">Fecha</label><input type="date" wire:model="supplyMovementDate" class="mt-1 w-full rounded-lg border-cyan-300 bg-white text-sm" />@error('supplyMovementDate')<p class="text-xs text-red-600">{{ $message }}</p>@enderror</div>
+                            <div><label class="text-xs font-semibold text-cyan-900">Galones</label><input wire:model="supplyGallons" inputmode="decimal" class="mt-1 w-full rounded-lg border-cyan-300 bg-white text-sm" />@error('supplyGallons')<p class="text-xs text-red-600">{{ $message }}</p>@enderror</div>
+                            <div><label class="text-xs font-semibold text-cyan-900">Costo por galón</label><input wire:model="supplyUnitCost" inputmode="decimal" class="mt-1 w-full rounded-lg border-cyan-300 bg-white text-sm" />@error('supplyUnitCost')<p class="text-xs text-red-600">{{ $message }}</p>@enderror</div>
+                            <div class="sm:col-span-2 lg:col-span-4"><label class="text-xs font-semibold text-cyan-900">Observación</label><input wire:model="supplyNotes" class="mt-1 w-full rounded-lg border-cyan-300 bg-white text-sm" /></div>
+                            <div class="flex items-end"><button type="submit" class="w-full rounded-lg bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cyan-700">{{ $supplyId ? 'Actualizar' : 'Agregar abastecimiento' }}</button></div>
+                        </form>
+                    @endif
+                </div>
+            </section>
+
             <!-- History Panel -->
             <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
                 <div class="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-6 py-4">

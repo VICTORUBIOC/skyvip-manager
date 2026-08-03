@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fuel;
 
+use App\Enums\Fuel\FuelMovementType;
 use App\Models\FuelMovement;
 use App\Models\User;
 use App\ValueObjects\DecimalQuantity;
@@ -12,47 +13,28 @@ use InvalidArgumentException;
 
 class RecordFuelMovement
 {
-    public function handle(User $actor, FuelMovementData $data): FuelMovement
+    public function handle(User $actor, FuelMovementData $data): \App\Models\FuelMovement
     {
-        Gate::forUser($actor)->authorize('create', FuelMovement::class);
+        if (in_array($data->type, [FuelMovementType::Accreditation, FuelMovementType::Supply], true)) {
+            return app(SaveFuelMovement::class)->handle($actor, $data);
+        }
 
+        Gate::forUser($actor)->authorize('create', FuelMovement::class);
         $quantity = DecimalQuantity::fromString($data->quantity, 'Fuel quantity');
 
         if ($quantity->minorUnits === 0) {
             throw new InvalidArgumentException('Fuel quantity must be greater than zero.');
         }
 
-        $this->assertCurrency($data->currency);
-        $this->assertUnitCost($data->unitCost);
-
-        return DB::transaction(fn (): FuelMovement => FuelMovement::query()
-            ->create([
-                'fuel_location_id' => $data->fuelLocationId,
-                'flight_id' => $data->flightId,
-                'aircraft_id' => $data->aircraftId,
-                'type' => $data->type,
-                'source' => null,
-                'quantity' => $quantity->value,
-                'unit_cost' => $data->unitCost,
-                'currency' => $data->currency,
-                'occurred_at' => $data->occurredAt,
-                'notes' => $data->notes,
-            ])
-            ->refresh()
-            ->load(['location', 'aircraft', 'flight']));
-    }
-
-    private function assertCurrency(string $currency): void
-    {
-        if (preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
+        if (preg_match('/^[A-Z]{3}$/', $data->currency) !== 1) {
             throw new InvalidArgumentException('Fuel movement currency must be a three-letter ISO code.');
         }
-    }
 
-    private function assertUnitCost(?string $unitCost): void
-    {
-        if ($unitCost !== null && preg_match('/^\d{1,8}(\.\d{1,4})?$/', $unitCost) !== 1) {
-            throw new InvalidArgumentException('Fuel movement unit cost must be a non-negative decimal with up to four decimals.');
-        }
+        return DB::transaction(fn (): FuelMovement => FuelMovement::query()->create([
+            'fuel_location_id' => $data->fuelLocationId, 'flight_id' => $data->flightId, 'aircraft_id' => $data->aircraftId,
+            'type' => $data->type, 'source' => null, 'quantity' => $quantity->value, 'unit_cost' => $data->unitCost,
+            'currency' => $data->currency, 'occurred_at' => $data->occurredAt, 'movement_date' => $data->movementDate ?? $data->occurredAt->toDateString(),
+            'notes' => $data->notes, 'created_by' => $actor->id,
+        ])->refresh()->load(['location', 'aircraft', 'flight', 'createdBy']));
     }
 }

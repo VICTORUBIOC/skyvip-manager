@@ -7,6 +7,7 @@ use App\Enums\Finance\FinancialEntrySource;
 use App\Models\Flight;
 use App\Models\FlightFinancialEntry;
 use App\Models\FuelMovement;
+use App\Services\Finance\FuelCostCalculator;
 use App\ValueObjects\DecimalQuantity;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,8 @@ use InvalidArgumentException;
 
 class RecordDirectFlightCosts
 {
+    public function __construct(private readonly FuelCostCalculator $fuelCosts) {}
+
     /**
      * @return Collection<int, FlightFinancialEntry>
      */
@@ -42,10 +45,7 @@ class RecordDirectFlightCosts
 
     private function recordFuelCost(Flight $flight): ?FlightFinancialEntry
     {
-        $unitCost = DecimalQuantity::fromString(
-            (string) config('skyvip.finance.direct_costs.fuel_unit_cost_usd', '0.00'),
-            'Fuel unit cost',
-        );
+        $unitCost = $this->fuelCosts->unitCost();
 
         if ($unitCost->minorUnits === 0) {
             return null;
@@ -69,7 +69,7 @@ class RecordDirectFlightCosts
             $flight,
             FinancialEntrySource::FuelConsumption,
             'Costo directo combustible',
-            $this->multiplyDecimalMoney($quantity, $unitCost),
+            $this->fuelCosts->total($quantity, $unitCost)->value,
             [
                 'provisional' => true,
                 'quantity' => $quantity->value,

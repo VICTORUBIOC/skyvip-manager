@@ -159,7 +159,7 @@ class FlightTransitionRequirements
     {
         return [
             ...$this->scheduleRequirements($flight),
-            $this->requirement('Checklist generado.', $flight->checklists->isNotEmpty(), true),
+            $this->requirement('Checklist completo cuando está asociado.', $this->checklistsSatisfiedWhenAssociated($flight), true),
         ];
     }
 
@@ -183,7 +183,7 @@ class FlightTransitionRequirements
         return [
             $this->requirement('Parámetros iniciales registrados.', $flight->parameters?->hobbs_start !== null && $flight->parameters?->flight_start !== null && $flight->parameters?->fuel_before !== null, true),
             $this->requirement('Hora real de salida registrada.', $flight->actual_departure_at !== null, true),
-            $this->requirement('Checklist pre-vuelo completo.', $this->allChecklistsCompleted($flight), true),
+            $this->requirement('Checklist pre-vuelo completo cuando está asociado.', $this->checklistsSatisfiedWhenAssociated($flight), true),
         ];
     }
 
@@ -214,7 +214,7 @@ class FlightTransitionRequirements
     private function operationalClosureRequirements(Flight $flight): array
     {
         return [
-            $this->requirement('Checklist obligatorio completo.', $this->allChecklistsCompleted($flight), true),
+            $this->requirement('Checklist completo cuando está asociado.', $this->checklistsSatisfiedWhenAssociated($flight), true),
             $this->requirement('Sin ítems críticos pendientes.', ! $this->hasCriticalPendingChecklistItems($flight), true),
             $this->requirement('Hobbs completo.', $flight->parameters?->hobbs_start !== null && $flight->parameters?->hobbs_end !== null && $flight->parameters?->hobbs_minutes !== null, true),
             $this->requirement('Flight completo.', $flight->parameters?->flight_start !== null && $flight->parameters?->flight_end !== null && $flight->parameters?->flight_minutes !== null, true),
@@ -248,6 +248,11 @@ class FlightTransitionRequirements
     {
         return $flight->checklists->isNotEmpty()
             && $flight->checklists->every(fn (FlightChecklist $checklist): bool => $checklist->status === ChecklistStatus::Completed);
+    }
+
+    private function checklistsSatisfiedWhenAssociated(Flight $flight): bool
+    {
+        return $flight->checklists->isEmpty() || $this->allChecklistsCompleted($flight);
     }
 
     private function hasCriticalPendingChecklistItems(Flight $flight): bool

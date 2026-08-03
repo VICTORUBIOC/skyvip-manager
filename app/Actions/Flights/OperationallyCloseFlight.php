@@ -48,6 +48,7 @@ class OperationallyCloseFlight
         $this->assertTransitionRequirements($flight);
         $this->assertCalculatedParameters($flight->parameters);
         $this->assertChecklistsClosed($flight);
+        $this->assertFuelSupplyDeclared($flight);
 
         return DB::transaction(function () use ($actor, $flight, $notes): Flight {
             $fromStatus = $flight->status;
@@ -99,7 +100,7 @@ class OperationallyCloseFlight
         $flight->loadMissing(['checklists.items']);
 
         if ($flight->checklists->isEmpty()) {
-            throw new InvalidArgumentException('A generated flight checklist is required before operational closure.');
+            return;
         }
 
         $blockedChecklist = $flight->checklists
@@ -132,6 +133,13 @@ class OperationallyCloseFlight
 
         if ($pendingChecklist instanceof FlightChecklist) {
             throw new InvalidArgumentException('Flight checklists must be completed before operational closure.');
+        }
+    }
+
+    private function assertFuelSupplyDeclared(Flight $flight): void
+    {
+        if (! $flight->fuelSupplies()->exists()) {
+            throw new InvalidArgumentException('Registre el abastecimiento de combustible, incluso cuando la cantidad sea 0.');
         }
     }
 }

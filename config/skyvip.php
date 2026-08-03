@@ -46,7 +46,7 @@ return [
         'provisional' => true,
         'currency' => 'USD',
         'direct_costs' => [
-            'fuel_unit_cost_usd' => '6.00',
+            'fuel_unit_cost_usd' => env('SKYVIP_FUEL_UNIT_COST_USD', '6.00'),
             'maintenance_reserve_per_flight_hour_usd' => '40.00',
         ],
     ],

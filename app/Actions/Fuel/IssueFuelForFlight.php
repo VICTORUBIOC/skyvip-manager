@@ -7,6 +7,7 @@ use App\Models\Flight;
 use App\Models\FuelLocation;
 use App\Models\FuelMovement;
 use App\Models\User;
+use App\Services\Finance\FuelCostCalculator;
 use App\ValueObjects\DecimalQuantity;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -14,6 +15,8 @@ use InvalidArgumentException;
 
 class IssueFuelForFlight
 {
+    public function __construct(private readonly FuelCostCalculator $fuelCosts) {}
+
     public function handle(User $actor, Flight $flight): ?FuelMovement
     {
         if (! Gate::forUser($actor)->check('create', FuelMovement::class)) {
@@ -45,6 +48,8 @@ class IssueFuelForFlight
             }
 
             $location = $this->defaultLocation();
+            $unitCost = $this->fuelCosts->unitCost();
+            $totalCost = $this->fuelCosts->total($quantity, $unitCost);
 
             return FuelMovement::query()
                 ->create([
@@ -54,7 +59,10 @@ class IssueFuelForFlight
                     'type' => FuelMovementType::Issue,
                     'source' => $source,
                     'quantity' => $quantity->value,
+                    'unit_cost' => $unitCost->value,
+                    'total_cost' => $totalCost->value,
                     'currency' => 'USD',
+                    'movement_date' => ($flight->actual_arrival_at ?? $flight->operationally_closed_at ?? now())->toDateString(),
                     'occurred_at' => $flight->actual_arrival_at ?? $flight->operationally_closed_at ?? now(),
                     'notes' => 'Consumo generado automaticamente al cierre operacional.',
                 ])

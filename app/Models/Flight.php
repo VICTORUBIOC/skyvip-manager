@@ -85,6 +85,12 @@ class Flight extends Model
         return $this->hasMany(FuelMovement::class);
     }
 
+    public function fuelSupplies()
+    {
+        return $this->hasMany(FuelMovement::class)
+            ->where('type', \App\Enums\Fuel\FuelMovementType::Supply->value);
+    }
+
     public function financialEntries()
     {
         return $this->hasMany(FlightFinancialEntry::class);

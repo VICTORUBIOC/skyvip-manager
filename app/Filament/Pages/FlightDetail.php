@@ -12,21 +12,26 @@ use App\Actions\Flights\ChangeFlightStatus;
 use App\Actions\Flights\ManageConvertedFlight;
 use App\Actions\Flights\OperationallyCloseFlight;
 use App\Actions\Flights\RecordFlightParameters;
+use App\Actions\Fuel\SaveFuelMovement;
 use App\Enums\Access\PermissionName;
 use App\Enums\Checklists\ChecklistStatus;
 use App\Enums\Flights\FlightStatus;
+use App\Enums\Fuel\FuelMovementType;
 use App\Exceptions\FlightConflictException;
 use App\Filament\Pages\Concerns\NotifiesFlightConflicts;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\Flight;
 use App\Models\FlightChecklist;
 use App\Models\FlightChecklistItem;
+use App\Models\FuelLocation;
+use App\Models\FuelMovement;
 use App\Models\Pilot;
 use App\Models\User;
 use App\Services\Scheduling\FlightDateTimeConverter;
 use App\Services\Scheduling\FlightTransitionRequirements;
 use App\ValueObjects\Flights\FlightData;
 use App\ValueObjects\Flights\FlightParameterData;
+use App\ValueObjects\Fuel\FuelMovementData;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Notifications\Notification;
@@ -78,6 +83,18 @@ class FlightDetail extends Page
 
     public ?string $manageDispatchNotes = null;
 
+    public ?int $supplyId = null;
+
+    public ?int $supplyLocationId = null;
+
+    public string $supplyMovementDate = '';
+
+    public string $supplyGallons = '0';
+
+    public string $supplyUnitCost = '0';
+
+    public ?string $supplyNotes = null;
+
     public function mount(int|string $record): void
     {
         $this->flight = Flight::query()
@@ -88,6 +105,7 @@ class FlightDetail extends Page
 
         $this->syncParameterForm();
         $this->syncManagementForm();
+        $this->resetSupplyForm();
     }
 
     public function manageFlight(): void
@@ -264,6 +282,63 @@ class FlightDetail extends Page
         }
 
         $this->reloadFlight();
+    }
+
+    public function saveFuelSupply(): void
+    {
+        $validated = $this->validate([
+            'supplyLocationId' => ['required', 'integer', 'exists:fuel_locations,id'],
+            'supplyMovementDate' => ['required', 'date_format:Y-m-d'],
+            'supplyGallons' => ['required', 'regex:/^\d{1,6}(\.\d{1,2})?$/'],
+            'supplyUnitCost' => ['required', 'regex:/^\d{1,6}(\.\d{1,4})?$/'],
+            'supplyNotes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        try {
+            $movement = $this->supplyId === null ? null : $this->flight->fuelSupplies()->findOrFail($this->supplyId);
+
+            app(SaveFuelMovement::class)->handle($this->actor(), new FuelMovementData(
+                fuelLocationId: $validated['supplyLocationId'],
+                type: FuelMovementType::Supply,
+                quantity: $validated['supplyGallons'],
+                occurredAt: CarbonImmutable::parse($validated['supplyMovementDate'], 'America/Guayaquil'),
+                aircraftId: $this->flight->aircraft_id,
+                flightId: $this->flight->id,
+                unitCost: $validated['supplyUnitCost'],
+                notes: $validated['supplyNotes'] ?? null,
+                movementDate: $validated['supplyMovementDate'],
+            ), $movement);
+        } catch (InvalidArgumentException $exception) {
+            Notification::make()->title('No se pudo guardar el abastecimiento.')->body($exception->getMessage())->danger()->send();
+
+            return;
+        }
+
+        $this->resetSupplyForm();
+        $this->reloadFlight();
+    }
+
+    public function editFuelSupply(int $movementId): void
+    {
+        abort_unless($this->actor()->can('update', $this->flight->fuelSupplies()->findOrFail($movementId)), 403);
+
+        $movement = $this->flight->fuelSupplies()->findOrFail($movementId);
+        $this->supplyId = $movement->id;
+        $this->supplyLocationId = $movement->fuel_location_id;
+        $this->supplyMovementDate = $movement->movement_date?->format('Y-m-d') ?? $movement->occurred_at->format('Y-m-d');
+        $this->supplyGallons = $movement->quantity;
+        $this->supplyUnitCost = $movement->unit_cost ?? '0';
+        $this->supplyNotes = $movement->notes;
+    }
+
+    public function fuelLocationOptions()
+    {
+        return FuelLocation::query()->where('is_active', true)->orderBy('name')->get();
+    }
+
+    public function canRecordFuelSupply(): bool
+    {
+        return auth()->user()?->can('create', FuelMovement::class) ?? false;
     }
 
     public function closeAdministratively(): void
@@ -583,6 +658,8 @@ class FlightDetail extends Page
             'pilot',
             'instructor',
             'parameters',
+            'fuelSupplies.location',
+            'fuelSupplies.createdBy',
             'checklists' => fn ($query) => $query->orderBy('id'),
             'checklists.items' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
             'statusHistory',
@@ -597,6 +674,7 @@ class FlightDetail extends Page
 
         $this->syncParameterForm();
         $this->syncManagementForm();
+        $this->resetSupplyForm();
     }
 
     private function actor(): User
@@ -651,6 +729,16 @@ class FlightDetail extends Page
         $this->manageInstructorId = $this->flight->instructor_id;
         $this->managePassengerCount = $this->flight->passenger_count;
         $this->manageDispatchNotes = $this->flight->dispatch_notes;
+    }
+
+    private function resetSupplyForm(): void
+    {
+        $this->supplyId = null;
+        $this->supplyLocationId = null;
+        $this->supplyMovementDate = now('America/Guayaquil')->toDateString();
+        $this->supplyGallons = '0';
+        $this->supplyUnitCost = '0';
+        $this->supplyNotes = null;
     }
 
     private function parameterFormMode(): string

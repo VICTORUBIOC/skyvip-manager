@@ -18,6 +18,8 @@ class FuelMovement extends Model
             'type' => FuelMovementType::class,
             'quantity' => 'decimal:2',
             'unit_cost' => 'decimal:4',
+            'total_cost' => 'decimal:4',
+            'movement_date' => 'date:Y-m-d',
             'occurred_at' => 'datetime',
         ];
     }
@@ -35,5 +37,10 @@ class FuelMovement extends Model
     public function aircraft()
     {
         return $this->belongsTo(Aircraft::class);
+    }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 }
