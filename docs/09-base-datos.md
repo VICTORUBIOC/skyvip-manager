@@ -53,6 +53,7 @@ La suite automatizada usa SQLite en memoria (`DB_DATABASE=:memory:`) definida en
 - `flight_types`
 
 Las relaciones iniciales usan borrado restringido para preservar trazabilidad. En `aircraft`, Hobbs y Flight se guardan como contadores decimales separados.
+Los costos unitarios de combustible y aeronave se configuran por matrícula en `fuel_unit_cost` y `aircraft_hourly_cost`, con cuatro decimales. Los costos derivados del vuelo conservan su snapshot en los movimientos y entradas financieras.
 
 ## Tarifas y cotizaciones
 

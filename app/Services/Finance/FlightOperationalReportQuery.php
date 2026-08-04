@@ -34,9 +34,17 @@ class FlightOperationalReportQuery
         $parameters = $flight->parameters;
         $flightMinutes = $parameters?->flight_minutes;
         $fuelMovement = $flight->fuelMovements->first(fn (FuelMovement $movement): bool => $movement->source === config('skyvip.fuel.flight_consumption_source', 'flight_consumption'));
-        $fuelUnitCost = $fuelMovement?->unit_cost ?? config('skyvip.finance.direct_costs.fuel_unit_cost_usd');
+        $fuelUnitCost = $fuelMovement?->unit_cost
+            ?? $flight->aircraft?->fuel_unit_cost
+            ?? config('skyvip.finance.direct_costs.fuel_unit_cost_usd');
         $fuelCost = $this->entryAmount($flight, FinancialEntrySource::FuelConsumption) ?? $fuelMovement?->total_cost;
-        $aircraftCost = $this->entryAmount($flight, FinancialEntrySource::MaintenanceReserve) ?? $this->aircraftCost($flightMinutes);
+        $aircraftCost = $this->entryAmount($flight, FinancialEntrySource::MaintenanceReserve)
+            ?? $this->aircraftCost($flight, $flightMinutes);
+        $aircraftHourlyCost = data_get(
+            $flight->financialEntries->first(fn (FlightFinancialEntry $entry): bool => $entry->source === FinancialEntrySource::MaintenanceReserve)?->snapshot,
+            'hourly_rate',
+        ) ?? $flight->aircraft?->aircraft_hourly_cost
+            ?? config('skyvip.finance.direct_costs.maintenance_reserve_per_flight_hour_usd');
         $totalCost = $fuelCost !== null && $aircraftCost !== null ? $this->addMoney($fuelCost, $aircraftCost) : null;
         $realHourlyCost = $totalCost !== null && $flightMinutes !== null && $flightMinutes > 0 ? $this->perHour($totalCost, $flightMinutes) : null;
         $estimatedHourlyCost = data_get($flight->quote?->pricing_snapshot, 'rate.hourly_rate');
@@ -46,7 +54,7 @@ class FlightOperationalReportQuery
             'route' => $flight->route?->name ?? 'Pendiente', 'flight_type' => $flight->flightType?->name ?? 'Pendiente',
             'aircraft' => $flight->aircraft?->registration ?? 'Pendiente',
             'fuel_unit_cost' => $this->decimal($fuelUnitCost),
-            'aircraft_hourly_cost' => $this->decimal(config('skyvip.finance.direct_costs.maintenance_reserve_per_flight_hour_usd')),
+            'aircraft_hourly_cost' => $this->decimal($aircraftHourlyCost),
             'date' => ($flight->actual_departure_at ?? $flight->scheduled_departure_at)?->timezone('America/Guayaquil')->format('d/m/Y'),
             'hobbs_start' => $parameters?->hobbs_start, 'flight_start' => $parameters?->flight_start,
             'hobbs_end' => $parameters?->hobbs_end, 'flight_end' => $parameters?->flight_end,
@@ -64,11 +72,17 @@ class FlightOperationalReportQuery
         return $flight->financialEntries->first(fn (FlightFinancialEntry $entry): bool => $entry->source === $source)?->amount;
     }
 
-    private function aircraftCost(?int $minutes): ?string
+    private function aircraftCost(Flight $flight, ?int $minutes): ?string
     {
-        if ($minutes === null) return null;
-        $rate = $this->decimal(config('skyvip.finance.direct_costs.maintenance_reserve_per_flight_hour_usd'));
-        if ($rate === null) return null;
+        if ($minutes === null) {
+            return null;
+        }
+        $rate = $this->decimal($flight->aircraft?->aircraft_hourly_cost
+            ?? config('skyvip.finance.direct_costs.maintenance_reserve_per_flight_hour_usd'));
+        if ($rate === null) {
+            return null;
+        }
+
         return DecimalQuantity::fromMinorUnits(intdiv((DecimalQuantity::fromString($rate, 'Aircraft hourly cost')->minorUnits * $minutes) + 30, 60))->value;
     }
 
@@ -84,20 +98,27 @@ class FlightOperationalReportQuery
 
     private function deviation(mixed $estimated, ?string $real): ?string
     {
-        if (! is_string($estimated) || $real === null) return null;
+        if (! is_string($estimated) || $real === null) {
+            return null;
+        }
+
         return $this->formatSignedMoney(DecimalQuantity::fromString($estimated, 'Estimated cost')->minorUnits - DecimalQuantity::fromString($real, 'Real cost')->minorUnits);
     }
 
     private function hours(int $minutes): string
     {
         $hundredths = intdiv((($minutes % 60) * 100) + 30, 60);
+
         return (intdiv($minutes, 60) + intdiv($hundredths, 100)).'.'.str_pad((string) ($hundredths % 100), 2, '0', STR_PAD_LEFT);
     }
 
     private function decimal(mixed $value): ?string
     {
-        if (! is_string($value) || preg_match('/^\d{1,8}(\.\d{1,4})?$/', $value) !== 1) return null;
+        if (! is_string($value) || preg_match('/^\d{1,8}(\.\d{1,4})?$/', $value) !== 1) {
+            return null;
+        }
         [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
+
         return DecimalQuantity::fromString($whole.'.'.str_pad(substr($fraction, 0, 2), 2, '0'), 'Report value')->value;
     }
 
@@ -105,6 +126,7 @@ class FlightOperationalReportQuery
     {
         $sign = $cents < 0 ? '-' : '';
         $absolute = abs($cents);
+
         return $sign.intdiv($absolute, 100).'.'.str_pad((string) ($absolute % 100), 2, '0', STR_PAD_LEFT);
     }
 }

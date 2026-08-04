@@ -22,6 +22,8 @@ test('catalog and fleet tables exist with expected columns', function (string $t
             'display_name',
             'current_hobbs_hours',
             'current_flight_hours',
+            'fuel_unit_cost',
+            'aircraft_hourly_cost',
             'is_active',
             'notes',
             'created_at',

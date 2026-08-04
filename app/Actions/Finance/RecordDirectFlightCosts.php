@@ -22,7 +22,7 @@ class RecordDirectFlightCosts
      */
     public function handle(Flight $flight): Collection
     {
-        $flight->loadMissing(['parameters', 'fuelMovements']);
+        $flight->loadMissing(['aircraft', 'parameters', 'fuelMovements']);
 
         $this->assertCurrency($this->currency());
 
@@ -45,14 +45,16 @@ class RecordDirectFlightCosts
 
     private function recordFuelCost(Flight $flight): ?FlightFinancialEntry
     {
-        $unitCost = $this->fuelCosts->unitCost();
+        $movement = $flight->fuelMovements
+            ->first(fn (FuelMovement $movement): bool => $movement->source === config('skyvip.fuel.flight_consumption_source', 'flight_consumption'));
+        $unitCost = $movement?->unit_cost === null
+            ? $this->fuelCosts->unitCost($flight->aircraft)
+            : DecimalQuantity::fromString((string) $movement->unit_cost, 'Flight fuel unit cost');
 
         if ($unitCost->minorUnits === 0) {
             return null;
         }
 
-        $movement = $flight->fuelMovements
-            ->first(fn (FuelMovement $movement): bool => $movement->source === config('skyvip.fuel.flight_consumption_source', 'flight_consumption'));
         $quantityValue = $movement?->quantity ?? $flight->parameters?->fuel_consumed;
 
         if ($quantityValue === null) {
@@ -75,16 +77,14 @@ class RecordDirectFlightCosts
                 'quantity' => $quantity->value,
                 'unit_cost' => $unitCost->value,
                 'movement_id' => $movement?->id,
+                'aircraft_id' => $flight->aircraft_id,
             ],
         );
     }
 
     private function recordMaintenanceReserve(Flight $flight): ?FlightFinancialEntry
     {
-        $rate = DecimalQuantity::fromString(
-            (string) config('skyvip.finance.direct_costs.maintenance_reserve_per_flight_hour_usd', '0.00'),
-            'Maintenance reserve hourly rate',
-        );
+        $rate = $this->aircraftHourlyCost($flight);
 
         if ($rate->minorUnits === 0 || $flight->parameters?->flight_minutes === null) {
             return null;
@@ -105,6 +105,7 @@ class RecordDirectFlightCosts
                 'provisional' => true,
                 'flight_minutes' => $flightMinutes,
                 'hourly_rate' => $rate->value,
+                'aircraft_id' => $flight->aircraft_id,
             ],
         );
     }
@@ -148,6 +149,15 @@ class RecordDirectFlightCosts
     private function multiplyMinutesMoney(int $minutes, DecimalQuantity $hourlyRate): string
     {
         return DecimalQuantity::fromMinorUnits(intdiv(($minutes * $hourlyRate->minorUnits) + 30, 60))->value;
+    }
+
+    private function aircraftHourlyCost(Flight $flight): DecimalQuantity
+    {
+        return DecimalQuantity::fromString(
+            (string) ($flight->aircraft?->aircraft_hourly_cost
+                ?? config('skyvip.finance.direct_costs.maintenance_reserve_per_flight_hour_usd', '0.00')),
+            'Aircraft hourly cost',
+        );
     }
 
     private function currency(): string

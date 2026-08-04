@@ -710,9 +710,9 @@ class FlightDetail extends Page
             ?: $dates->rawUtcAttributeToLocalInput($this->flight, 'scheduled_departure_at');
         $this->actualArrivalAt = $dates->rawUtcAttributeToLocalInput($this->flight, 'actual_arrival_at')
             ?: $dates->rawUtcAttributeToLocalInput($this->flight, 'scheduled_arrival_at');
-        $this->hobbsStart = $parameters?->hobbs_start;
+        $this->hobbsStart = $parameters?->hobbs_start ?? $this->flight->aircraft?->current_hobbs_hours;
         $this->hobbsEnd = $parameters?->hobbs_end;
-        $this->flightStart = $parameters?->flight_start;
+        $this->flightStart = $parameters?->flight_start ?? $this->flight->aircraft?->current_flight_hours;
         $this->flightEnd = $parameters?->flight_end;
         $this->fuelBefore = $parameters?->fuel_before;
         $this->fuelAfter = $parameters?->fuel_after;

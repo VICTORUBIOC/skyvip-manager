@@ -46,6 +46,7 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::ChangeQuoteStatus->value,
             PermissionName::ConvertQuotes->value,
             PermissionName::ManageChecklistTemplates->value,
+            PermissionName::ManageAircraftOperationalSettings->value,
             PermissionName::ViewAlerts->value,
             PermissionName::ViewUsers->value,
         ]);
@@ -100,6 +101,7 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionName::AccessAdminPanel->value,
             PermissionName::ViewFlights->value,
             PermissionName::ViewMaintenance->value,
+            PermissionName::ManageAircraftOperationalSettings->value,
             PermissionName::ManageChecklistTemplates->value,
             PermissionName::ViewAlerts->value,
         ]);

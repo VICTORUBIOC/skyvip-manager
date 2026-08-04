@@ -35,6 +35,7 @@
 `MAINT-002` usa enums PHP para base de contador y estado de evento de mantenimiento; las reglas sin intervalo configurado no generan eventos.
 `FIN-001` usa `config/skyvip.php` para costos directos demo y enums PHP para fuentes de entradas financieras.
 `FIN-002` agrega la categoria financiera `direct_margin` para no guardar margen como ajuste generico.
+Los costos operacionales por aeronave se guardan en `aircraft.fuel_unit_cost` y `aircraft.aircraft_hourly_cost`; los contadores Hobbs y Flight permanecen separados en la misma aeronave.
 `ALERT-001` usa `config/skyvip.php` para el umbral demo de combustible y enums PHP para estado y fuente base de alertas.
 
 ## Seguridad
@@ -90,6 +91,7 @@ Administrador recibe todos los permisos vigentes; Gerencia y Operaciones pueden 
 `CLOSE-003` agrega `flights.operational-close`; Gerencia y Operaciones pueden ejecutar el cierre operacional.
 `CLOSE-004` agrega `flights.administrative-close`; Gerencia puede ejecutar el cierre administrativo.
 `FUEL-001` agrega `fuel.record-movements`; Gerencia y Operaciones pueden registrar movimientos del libro de combustible.
+`aircraft-operational-settings.manage` permite a Administrador, Gerencia y Mantenimiento gestionar costos y contadores por aeronave; el acceso directo y la Action verifican el permiso.
 
 ## Configuracion provisional
 

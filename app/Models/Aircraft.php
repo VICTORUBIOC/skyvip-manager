@@ -16,6 +16,8 @@ class Aircraft extends Model
         return [
             'current_hobbs_hours' => 'decimal:2',
             'current_flight_hours' => 'decimal:2',
+            'fuel_unit_cost' => 'decimal:4',
+            'aircraft_hourly_cost' => 'decimal:4',
             'is_active' => 'boolean',
         ];
     }

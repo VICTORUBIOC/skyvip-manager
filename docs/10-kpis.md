@@ -27,6 +27,10 @@ Ingresos y costos salen de `flight_financial_entries` vinculados a vuelos operad
 
 El grafico principal muestra ingresos, costos directos y margen de los ultimos 7 o 30 dias sin instalar librerias nuevas.
 
+## Reporte operacional de vuelos
+
+El reporte operacional usa el costo por galón y el costo por hora configurados en la aeronave del vuelo. Hobbs y Flight se muestran y calculan por separado; el costo de aeronave se aplica sobre los minutos Flight registrados. Los movimientos de combustible y las entradas financieras mantienen el valor aplicado al cerrar para conservar trazabilidad.
+
 ## Piloto e instructor
 
 - Próximos vuelos.

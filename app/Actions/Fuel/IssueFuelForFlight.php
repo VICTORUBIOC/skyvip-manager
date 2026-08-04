@@ -23,7 +23,7 @@ class IssueFuelForFlight
             Gate::forUser($actor)->authorize('operationallyClose', $flight);
         }
 
-        $flight->loadMissing(['parameters']);
+        $flight->loadMissing(['aircraft', 'parameters']);
 
         if ($flight->parameters?->fuel_consumed === null) {
             throw new InvalidArgumentException('Calculated fuel consumption is required before fuel movement.');
@@ -48,7 +48,7 @@ class IssueFuelForFlight
             }
 
             $location = $this->defaultLocation();
-            $unitCost = $this->fuelCosts->unitCost();
+            $unitCost = $this->fuelCosts->unitCost($flight->aircraft);
             $totalCost = $this->fuelCosts->total($quantity, $unitCost);
 
             return FuelMovement::query()

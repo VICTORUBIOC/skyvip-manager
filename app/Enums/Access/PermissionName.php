@@ -30,6 +30,7 @@ enum PermissionName: string
     case ViewStudents = 'students.view';
     case ManageChecklistTemplates = 'checklist-templates.manage';
     case ViewMaintenance = 'maintenance.view';
+    case ManageAircraftOperationalSettings = 'aircraft-operational-settings.manage';
     case ViewAlerts = 'alerts.view';
     case ViewUsers = 'users.view';
     case CreateUsers = 'users.create';
