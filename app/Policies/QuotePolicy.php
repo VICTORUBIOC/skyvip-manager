@@ -48,4 +48,10 @@ class QuotePolicy
                 QuoteStatus::Converted,
             ], true);
     }
+
+    public function generateDocument(User $user, Quote $quote): bool
+    {
+        return $user->can(PermissionName::GenerateQuoteDocuments->value)
+            && $this->view($user, $quote);
+    }
 }

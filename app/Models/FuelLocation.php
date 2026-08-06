@@ -11,6 +11,16 @@ class FuelLocation extends Model
 
     protected $guarded = [];
 
+    public function advances()
+    {
+        return $this->hasMany(FuelAdvance::class);
+    }
+
+    public function tankerLoads()
+    {
+        return $this->hasMany(FuelTankerLoad::class);
+    }
+
     protected function casts(): array
     {
         return [

@@ -6,6 +6,7 @@ enum FuelMovementType: string
 {
     case Accreditation = 'accreditation';
     case Supply = 'supply';
+    case InFlightRefill = 'in_flight_refill';
     case Receipt = 'receipt';
     case Issue = 'issue';
     case Adjustment = 'adjustment';
@@ -26,6 +27,7 @@ enum FuelMovementType: string
         return match ($this) {
             self::Accreditation => 'Acreditación',
             self::Supply => 'Abastecimiento',
+            self::InFlightRefill => 'Refill durante vuelo',
             self::Receipt => 'Recepción',
             self::Issue => 'Consumo',
             self::Adjustment => 'Ajuste',

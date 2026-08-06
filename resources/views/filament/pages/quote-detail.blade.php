@@ -353,18 +353,27 @@
             </div>
         </section>
 
-        <!-- Action Button -->
-        @if ($quote->flight)
-            <div class="flex justify-end">
-                <a 
-                    href="{{ \App\Filament\Pages\FlightDetail::getUrl(['record' => $quote->flight->id], panel: 'admin', isAbsolute: false) }}" 
-                    class="inline-flex items-center gap-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-cyan-500/25 hover:shadow-xl hover:shadow-cyan-500/30 hover:from-cyan-600 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 transition-all duration-200 group"
-                >
-                    <x-heroicon-m-rocket-launch class="h-5 w-5 group-hover:scale-110 transition-transform" />
-                    Gestionar Vuelo
-                    <x-heroicon-m-arrow-right class="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                </a>
+        <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div class="border-b border-slate-100 px-6 py-4"><h2 class="text-lg font-semibold text-slate-900">Costos asociados</h2><p class="text-sm text-slate-500">Conceptos comerciales y de control interno guardados en esta cotización.</p></div>
+            <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead class="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500"><tr><th class="px-6 py-3">Concepto</th><th class="px-6 py-3">Descripción</th><th class="px-6 py-3 text-right">Cantidad</th><th class="px-6 py-3 text-right">V. unitario</th><th class="px-6 py-3 text-right">Total</th><th class="px-6 py-3">Clasificación</th></tr></thead><tbody class="divide-y divide-slate-100">@forelse($quote->associatedCosts as $cost)<tr><td class="px-6 py-3 font-medium text-slate-900">{{ $cost->name }}</td><td class="px-6 py-3 text-slate-600">{{ $cost->description ?: '—' }}</td><td class="px-6 py-3 text-right tabular-nums">{{ $cost->quantity }}</td><td class="px-6 py-3 text-right tabular-nums">{{ $quote->currency }} {{ $cost->unit_amount }}</td><td class="px-6 py-3 text-right font-medium tabular-nums">{{ $quote->currency }} {{ $cost->total_amount }}</td><td class="px-6 py-3 text-slate-600">{{ $cost->is_billable ? 'Cobrable' : 'Solo interno' }}{{ $cost->is_taxable ? ' · IVA' : '' }}</td></tr>@empty<tr><td colspan="6" class="px-6 py-6 text-center text-slate-500">No hay costos asociados.</td></tr>@endforelse</tbody></table></div>
+            <div class="grid gap-3 border-t border-slate-100 bg-slate-50 p-5 sm:grid-cols-3"><div><p class="text-xs uppercase tracking-wide text-slate-500">Costos internos estimados</p><p class="mt-1 text-lg font-semibold tabular-nums text-slate-900">{{ $quote->currency }} {{ data_get($quote->pricing_snapshot, 'summary.internal_costs', '0.00') }}</p></div><div><p class="text-xs uppercase tracking-wide text-slate-500">Costo total estimado</p><p class="mt-1 text-lg font-semibold tabular-nums text-slate-900">{{ $quote->currency }} {{ data_get($quote->pricing_snapshot, 'summary.estimated_cost', '0.00') }}</p></div><div><p class="text-xs uppercase tracking-wide text-slate-500">Margen estimado</p><p class="mt-1 text-lg font-semibold tabular-nums text-slate-900">{{ $quote->currency }} {{ data_get($quote->pricing_snapshot, 'summary.estimated_margin', '0.00') }}</p></div></div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div class="flex flex-col gap-4 border-b border-slate-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div><h2 class="text-lg font-semibold text-slate-900">Documentos de cotización</h2><p class="text-sm text-slate-500">PDFs privados versionados con el snapshot vigente al momento de generarlos.</p></div>
+                @if ($this->canGenerateDocuments())
+                    <div class="flex flex-wrap gap-2"><button wire:click="generatePdf('commercial')" class="rounded-lg bg-cyan-600 px-3 py-2 text-sm font-semibold text-white hover:bg-cyan-700">Generar PDF comercial</button><button wire:click="generatePdf('internal')" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Generar PDF interno</button></div>
+                @endif
             </div>
+            <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead class="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500"><tr><th class="px-6 py-3">Tipo</th><th class="px-6 py-3">Versión</th><th class="px-6 py-3">Archivo</th><th class="px-6 py-3">Generado</th><th class="px-6 py-3">Usuario</th><th class="px-6 py-3">Estado</th><th class="px-6 py-3"></th></tr></thead><tbody class="divide-y divide-slate-100">@forelse($quote->documents as $document)<tr><td class="px-6 py-3 font-medium text-slate-900">{{ \App\Enums\Quotes\QuoteDocumentType::from($document->type)->label() }}</td><td class="px-6 py-3">v{{ $document->version }}</td><td class="px-6 py-3 text-slate-600">{{ $document->filename }}</td><td class="px-6 py-3 text-slate-600">{{ $document->generated_at?->timezone('America/Guayaquil')->format('d/m/Y H:i') }}</td><td class="px-6 py-3 text-slate-600">{{ $document->generatedBy?->name ?? 'Sistema' }}</td><td class="px-6 py-3">@if($document->is_current)<span class="rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">Vigente</span>@else<span class="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">Histórico</span>@endif</td><td class="px-6 py-3 text-right"><a href="{{ route('quotes.documents.show', $document) }}" target="_blank" class="font-medium text-cyan-700 hover:text-cyan-900">Ver</a><a href="{{ route('quotes.documents.download', $document) }}" class="ml-3 font-medium text-cyan-700 hover:text-cyan-900">Descargar</a></td></tr>@empty<tr><td colspan="7" class="px-6 py-6 text-center text-slate-500">Todavía no se han generado documentos.</td></tr>@endforelse</tbody></table></div>
+        </section>
+
+        @if ($quote->flights->isNotEmpty())
+            <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <div class="border-b border-slate-100 px-6 py-4"><h2 class="text-lg font-semibold text-slate-900">Operación y tramos</h2><p class="text-sm text-slate-500">{{ $quote->is_round_trip ? 'Servicio ida y regreso' : 'Servicio de un solo tramo' }}</p></div>
+                <div class="divide-y divide-slate-100">@foreach ($quote->flights as $flight)<a href="{{ \App\Filament\Pages\FlightDetail::getUrl(['record' => $flight->id], panel: 'admin', isAbsolute: false) }}" class="flex items-center justify-between gap-4 px-6 py-4 hover:bg-slate-50"><div class="min-w-0"><p class="font-medium text-slate-900">Tramo {{ $flight->leg_number ?? 1 }} · {{ $flight->route?->name ?? 'Ruta pendiente' }}</p><p class="text-sm text-slate-500">{{ $flight->route?->originAirport?->code ?? '—' }} → {{ $flight->route?->destinationAirport?->code ?? '—' }} · {{ $flight->aircraft?->registration }}</p></div><span class="text-sm font-medium text-cyan-700">Gestionar</span></a>@endforeach</div>
+            </section>
         @endif
     </div>
 </x-filament-panels::page>

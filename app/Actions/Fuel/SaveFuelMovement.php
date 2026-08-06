@@ -2,10 +2,12 @@
 
 namespace App\Actions\Fuel;
 
+use App\Enums\Flights\FlightStatus;
 use App\Enums\Fuel\FuelMovementType;
 use App\Models\Flight;
 use App\Models\FuelMovement;
 use App\Models\User;
+use App\Services\Fuel\FlightFuelConsumptionCalculator;
 use App\ValueObjects\DecimalQuantity;
 use App\ValueObjects\Fuel\FuelMovementData;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +16,8 @@ use InvalidArgumentException;
 
 class SaveFuelMovement
 {
+    public function __construct(private readonly FlightFuelConsumptionCalculator $fuelConsumption) {}
+
     public function handle(User $actor, FuelMovementData $data, ?FuelMovement $movement = null): FuelMovement
     {
         Gate::forUser($actor)->authorize($movement instanceof FuelMovement ? 'update' : 'create', $movement ?? FuelMovement::class);
@@ -21,6 +25,9 @@ class SaveFuelMovement
         $quantity = DecimalQuantity::fromString($data->quantity, 'Fuel gallons');
         $this->assertUnitCost($data->unitCost);
         $flight = $this->validateRelations($data);
+        if ($flight !== null && in_array($flight->status, [FlightStatus::OperationallyClosed, FlightStatus::Closed], true)) {
+            throw new InvalidArgumentException('No se pueden modificar movimientos de combustible de un vuelo cerrado.');
+        }
         $movementDate = $data->movementDate ?? $data->occurredAt->toDateString();
 
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $movementDate) !== 1) {
@@ -37,15 +44,18 @@ class SaveFuelMovement
                 'quantity' => $quantity->value,
                 'unit_cost' => $data->unitCost,
                 'total_cost' => $this->totalCost($quantity->value, $data->unitCost),
+                'reference_number' => $data->referenceNumber,
                 'currency' => 'USD',
                 'movement_date' => $movementDate,
-                'occurred_at' => $movementDate.' 00:00:00',
+                'occurred_at' => $data->occurredAt,
                 'notes' => $data->notes,
             ];
 
             $record = $movement instanceof FuelMovement
                 ? tap($movement)->forceFill($attributes)->save()
                 : FuelMovement::query()->create([...$attributes, 'created_by' => $actor->id]);
+
+            $this->syncFlightFuelConsumption($flight);
 
             return $record->refresh()->load(['location', 'aircraft', 'flight', 'createdBy']);
         });
@@ -61,12 +71,12 @@ class SaveFuelMovement
             return null;
         }
 
-        if ($data->type !== FuelMovementType::Supply) {
+        if (! in_array($data->type, [FuelMovementType::Supply, FuelMovementType::InFlightRefill], true)) {
             return $this->legacyFlight($data);
         }
 
         if ($data->flightId === null) {
-            throw new InvalidArgumentException('A fuel supply must be linked to a flight.');
+            throw new InvalidArgumentException('El abastecimiento o refill debe estar vinculado a un vuelo.');
         }
 
         $flight = Flight::query()->findOrFail($data->flightId);
@@ -76,6 +86,17 @@ class SaveFuelMovement
         }
 
         return $flight;
+    }
+
+    private function syncFlightFuelConsumption(?Flight $flight): void
+    {
+        if ($flight === null || $flight->parameters?->fuel_before === null || $flight->parameters?->fuel_after === null) {
+            return;
+        }
+
+        $flight->parameters->forceFill([
+            'fuel_consumed' => $this->fuelConsumption->calculate($flight->refresh()->load('inFlightRefills'))->value,
+        ])->save();
     }
 
     private function legacyFlight(FuelMovementData $data): ?Flight

@@ -26,6 +26,8 @@ class Quote extends Model
             'approved_at' => 'datetime',
             'converted_at' => 'datetime',
             'expires_at' => 'datetime',
+            'is_round_trip' => 'boolean',
+            'passenger_count' => 'integer',
         ];
     }
 
@@ -69,6 +71,21 @@ class Quote extends Model
         return $this->hasMany(QuoteCharge::class);
     }
 
+    public function associatedCosts()
+    {
+        return $this->hasMany(QuoteAssociatedCost::class)->orderBy('sort_order');
+    }
+
+    public function documents()
+    {
+        return $this->hasMany(QuoteDocument::class)->latest('generated_at');
+    }
+
+    public function collectionPayments()
+    {
+        return $this->hasMany(CollectionPayment::class);
+    }
+
     public function statusHistory()
     {
         return $this->hasMany(QuoteStatusHistory::class);
@@ -76,6 +93,16 @@ class Quote extends Model
 
     public function flight()
     {
-        return $this->hasOne(Flight::class);
+        return $this->hasOne(Flight::class)->orderBy('leg_number');
+    }
+
+    public function flights()
+    {
+        return $this->hasMany(Flight::class)->orderBy('leg_number');
+    }
+
+    public function operation()
+    {
+        return $this->hasOne(FlightOperation::class);
     }
 }

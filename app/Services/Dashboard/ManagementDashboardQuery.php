@@ -7,6 +7,7 @@ use App\Enums\Finance\FinancialEntrySource;
 use App\Enums\Flights\FlightStatus;
 use App\Models\Flight;
 use App\Models\FlightFinancialEntry;
+use App\Models\CollectionPayment;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
@@ -30,8 +31,8 @@ final readonly class ManagementDashboardQuery
         $todayEntries = $this->financialEntriesForDay($today);
         $yesterdayEntries = $this->financialEntriesForDay($yesterday);
 
-        $todayRevenue = $this->sumCategory($todayEntries, FinancialCategory::Revenue);
-        $yesterdayRevenue = $this->sumCategory($yesterdayEntries, FinancialCategory::Revenue);
+        $todayRevenue = $this->collectionsForDay($today);
+        $yesterdayRevenue = $this->collectionsForDay($yesterday);
         $todayCosts = $this->sumCategory($todayEntries, FinancialCategory::DirectCost);
         $yesterdayCosts = $this->sumCategory($yesterdayEntries, FinancialCategory::DirectCost);
         $todayFuelCosts = $this->sumFuelCosts($todayEntries);
@@ -43,14 +44,14 @@ final readonly class ManagementDashboardQuery
             'subtitle' => 'Ingresos, costos, margen provisional y operacion del dia.',
             'kpis' => [
                 [
-                    'label' => 'Ingresos generados hoy',
+                    'label' => 'Facturación cobrada hoy',
                     'value' => $this->money->formatUsd($todayRevenue),
                     'meta' => $this->money->percentChange($todayRevenue, $yesterdayRevenue).' vs ayer',
                     'tone' => 'primary',
                     'icon' => 'heroicon-o-banknotes',
                     'trend_icon' => $todayRevenue >= $yesterdayRevenue ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down',
                     'trend_tone' => $todayRevenue >= $yesterdayRevenue ? 'success' : 'danger',
-                    'tooltip' => 'Representa ingresos generados, no necesariamente cobrados.',
+                    'tooltip' => 'Representa exclusivamente cobros válidos con fecha real de cobro.',
                 ],
                 [
                     'label' => 'Costos directos hoy',
@@ -106,6 +107,12 @@ final readonly class ManagementDashboardQuery
                     ->orWhereBetween('administratively_closed_at', [$start, $end]);
             })
             ->get();
+    }
+
+    private function collectionsForDay(CarbonImmutable $day): int
+    {
+        return CollectionPayment::query()->where('status', 'valid')->whereDate('paid_on', $day->toDateString())->get()
+            ->sum(fn (CollectionPayment $payment): int => $this->money->centsFromDecimal((string) $payment->amount));
     }
 
     /**

@@ -665,6 +665,10 @@
                                             <input wire:model="parameterNotes" class="{{ $this->parameterFieldClass() }}" />
                                             @error('parameterNotes') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
                                         </div>
+                                        <label class="flex items-center gap-2 text-xs font-medium text-cyan-800 sm:col-span-2">
+                                            <input type="checkbox" wire:model="noIncidentsDeclared" class="rounded border-cyan-300 text-cyan-600" />
+                                            No existieron novedades durante este tramo.
+                                        </label>
                                     @endif
 
                                     <div class="sm:col-span-2">
@@ -684,12 +688,33 @@
                 </div>
             </div>
 
+            <section id="refills-durante-vuelo" class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden scroll-mt-6">
+                <div class="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-6 py-4">
+                    <h2 class="text-lg font-semibold text-slate-900">Refills durante el vuelo</h2>
+                    <p class="text-sm text-slate-500">Cargas realizadas durante el itinerario; afectan el consumo y los costos del tramo.</p>
+                </div>
+                <div class="p-6">
+                    <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead class="border-b border-slate-200 text-left text-xs uppercase text-slate-500"><tr><th class="pb-3">Fecha y hora</th><th class="pb-3">Ubicación</th><th class="pb-3 text-right">Galones</th><th class="pb-3 text-right">Total</th><th class="pb-3">Comprobante</th><th></th></tr></thead><tbody class="divide-y divide-slate-100">@forelse($flight->inFlightRefills as $refill)<tr><td class="py-3">{{ $refill->occurred_at?->timezone('America/Guayaquil')->format('d/m/Y H:i') }}</td><td class="py-3">{{ $refill->location?->name }}</td><td class="py-3 text-right">{{ $refill->quantity }}</td><td class="py-3 text-right">{{ $refill->total_cost }}</td><td class="py-3">{{ $refill->reference_number ?: '—' }}</td><td class="py-3 text-right">@can('update', $refill)<button wire:click="editInFlightRefill({{ $refill->id }})" class="font-medium text-cyan-700">Editar</button>@endcan @can('delete', $refill)<button wire:click="deleteInFlightRefill({{ $refill->id }})" wire:confirm="¿Eliminar este refill?" class="ml-2 font-medium text-red-700">Eliminar</button>@endcan</td></tr>@empty<tr><td colspan="6" class="py-5 text-center text-slate-500">No se registraron refills durante el itinerario.</td></tr>@endforelse</tbody></table></div>
+                    @if ($this->canRecordFuelSupply())
+                        <form wire:submit="saveInFlightRefill" class="mt-6 grid gap-4 rounded-xl border border-cyan-100 bg-cyan-50/50 p-5 sm:grid-cols-2 lg:grid-cols-3">
+                            <div><label class="text-xs font-semibold text-cyan-900">Ubicación</label><select wire:model="refillLocationId" class="mt-1 w-full rounded-lg border-cyan-300 bg-white text-sm"><option value="">Seleccione</option>@foreach ($this->fuelLocationOptions() as $location)<option value="{{ $location->id }}">{{ $location->name }}</option>@endforeach</select>@error('refillLocationId')<p class="text-xs text-red-600">{{ $message }}</p>@enderror</div>
+                            <div><label class="text-xs font-semibold text-cyan-900">Fecha y hora</label><input type="datetime-local" wire:model="refillOccurredAt" class="mt-1 w-full rounded-lg border-cyan-300 bg-white text-sm" />@error('refillOccurredAt')<p class="text-xs text-red-600">{{ $message }}</p>@enderror</div>
+                            <div><label class="text-xs font-semibold text-cyan-900">Galones</label><input wire:model="refillGallons" inputmode="decimal" class="mt-1 w-full rounded-lg border-cyan-300 bg-white text-sm" />@error('refillGallons')<p class="text-xs text-red-600">{{ $message }}</p>@enderror</div>
+                            <div><label class="text-xs font-semibold text-cyan-900">Costo por galón</label><input wire:model="refillUnitCost" inputmode="decimal" class="mt-1 w-full rounded-lg border-cyan-300 bg-white text-sm" />@error('refillUnitCost')<p class="text-xs text-red-600">{{ $message }}</p>@enderror</div>
+                            <div><label class="text-xs font-semibold text-cyan-900">Comprobante</label><input wire:model="refillReferenceNumber" class="mt-1 w-full rounded-lg border-cyan-300 bg-white text-sm" /></div>
+                            <div><label class="text-xs font-semibold text-cyan-900">Observación</label><input wire:model="refillNotes" class="mt-1 w-full rounded-lg border-cyan-300 bg-white text-sm" /></div>
+                            <div class="lg:col-span-3"><button type="submit" class="rounded-lg bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cyan-700">{{ $refillId ? 'Actualizar refill' : 'Agregar refill' }}</button></div>
+                        </form>
+                    @endif
+                </div>
+            </section>
+
             <section id="abastecimientos-combustible" class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden scroll-mt-6">
                 <div class="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-6 py-4">
                     <div class="flex items-center gap-3">
                         <div class="rounded-xl bg-cyan-100 p-2 text-cyan-700"><x-heroicon-m-beaker class="h-5 w-5" /></div>
                         <div>
-                            <h2 class="text-lg font-semibold text-slate-900">Abastecimientos de combustible</h2>
+                            <h2 class="text-lg font-semibold text-slate-900">Abastecimiento posterior</h2>
                             <p class="text-sm text-slate-500">Registre el abastecimiento de combustible, incluso cuando la cantidad sea 0.</p>
                         </div>
                     </div>
@@ -966,6 +991,17 @@
             </div>
         </section>
     </div>
+
+    @if (auth()->user()?->can(\App\Enums\Access\PermissionName::ViewInternalCosts->value))
+        @php($costSheet = $this->costSheet())
+        <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex flex-col gap-2 border-b border-slate-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 class="text-lg font-semibold text-slate-900">Hoja interna de costeo</h2><p class="text-sm text-slate-500">Uso interno. El costo estándar por hora incluye combustible; los refills externos se suman una sola vez.</p></div><span @class(['inline-flex w-fit rounded-full px-3 py-1 text-xs font-semibold', 'bg-red-100 text-red-700' => $costSheet['is_over_estimate'], 'bg-emerald-100 text-emerald-700' => ! $costSheet['is_over_estimate']])>{{ $costSheet['is_over_estimate'] ? 'Sobre estimado' : 'En o bajo estimado' }}</span></div>
+            <dl class="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-4"><div><dt class="text-xs font-semibold uppercase text-slate-500">Costo estándar / Flight h</dt><dd class="mt-1 text-lg font-semibold text-slate-900">{{ $costSheet['hourly_cost'] }}</dd></div><div><dt class="text-xs font-semibold uppercase text-slate-500">Costo estimado</dt><dd class="mt-1 text-lg font-semibold text-slate-900">{{ $costSheet['estimated_cost'] }}</dd></div><div><dt class="text-xs font-semibold uppercase text-slate-500">Costo real</dt><dd class="mt-1 text-lg font-semibold text-slate-900">{{ $costSheet['real_cost'] }}</dd></div><div><dt class="text-xs font-semibold uppercase text-slate-500">Desviación</dt><dd class="mt-1 text-lg font-semibold {{ $costSheet['is_over_estimate'] ? 'text-red-700' : 'text-emerald-700' }}">{{ $costSheet['deviation_amount'] }}{{ $costSheet['deviation_percentage'] !== null ? ' · '.$costSheet['deviation_percentage'].'%' : '' }}</dd></div><div><dt class="text-xs font-semibold uppercase text-slate-500">Adicionales estimados</dt><dd class="mt-1 font-medium text-slate-800">{{ $costSheet['estimated_additional_cost'] }}</dd></div><div><dt class="text-xs font-semibold uppercase text-slate-500">Adicionales reales</dt><dd class="mt-1 font-medium text-slate-800">{{ $costSheet['real_additional_cost'] }}</dd></div><div><dt class="text-xs font-semibold uppercase text-slate-500">Ingreso cobrado</dt><dd class="mt-1 font-medium text-slate-800">{{ $costSheet['collected_amount'] }}</dd></div><div><dt class="text-xs font-semibold uppercase text-slate-500">Margen operativo</dt><dd class="mt-1 font-medium text-slate-800">{{ $costSheet['operating_margin'] }}</dd></div></dl>
+            @can('update', $flight)
+                <div class="grid gap-5 border-t border-slate-100 p-6 lg:grid-cols-2"><form wire:submit="saveWaitingTime" class="rounded-xl bg-slate-50 p-4"><h3 class="font-semibold text-slate-900">Registrar espera del tramo</h3><div class="mt-3 grid gap-3 sm:grid-cols-2"><input type="datetime-local" wire:model="waitingStartedAt" class="rounded-lg border-slate-300 text-sm"><input type="datetime-local" wire:model="waitingEndedAt" class="rounded-lg border-slate-300 text-sm"><input wire:model="waitingNotes" placeholder="Observación" class="rounded-lg border-slate-300 text-sm sm:col-span-2"><button class="rounded-lg bg-cyan-600 px-3 py-2 text-sm font-semibold text-white sm:col-span-2">Guardar espera</button></div></form><form wire:submit="saveOperationalExpense" class="rounded-xl bg-slate-50 p-4"><h3 class="font-semibold text-slate-900">Tasa o gasto variable</h3><div class="mt-3 grid gap-3 sm:grid-cols-2"><select wire:model="expenseCategory" class="rounded-lg border-slate-300 text-sm"><option value="per_diem">Viático</option><option value="miscellaneous">Varios</option><option value="airport_fee">Tasa aeroportuaria</option><option value="waiting">Espera</option><option value="other">Otro</option></select><select wire:model="expenseAirportId" class="rounded-lg border-slate-300 text-sm"><option value="">Aeropuerto / ubicación</option>@foreach($this->airports() as $airport)<option value="{{ $airport->id }}">{{ $airport->name }}</option>@endforeach</select><input wire:model="expenseDescription" placeholder="Descripción" class="rounded-lg border-slate-300 text-sm"><input type="date" wire:model="expenseDate" class="rounded-lg border-slate-300 text-sm"><input wire:model="expenseQuantity" placeholder="Cantidad" class="rounded-lg border-slate-300 text-sm"><input wire:model="expenseUnitAmount" placeholder="Valor unitario" class="rounded-lg border-slate-300 text-sm"><label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="expenseBillable"> Cobrable</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="expenseInternal"> Costo interno</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="expenseIncluded"> Incluida</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="expenseTaxable"> IVA</label><input wire:model="expenseReference" placeholder="Comprobante / referencia" class="rounded-lg border-slate-300 text-sm sm:col-span-2"><button class="rounded-lg bg-cyan-600 px-3 py-2 text-sm font-semibold text-white sm:col-span-2">Guardar gasto</button></div></form></div>
+            @endcan
+        </section>
+    @endif
 
     <!-- Custom Styles -->
     <style>

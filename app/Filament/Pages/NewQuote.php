@@ -18,6 +18,7 @@ use App\Models\BillingProfile;
 use App\Models\Customer;
 use App\Models\FlightType;
 use App\Models\Quote;
+use App\Models\QuoteCostConcept;
 use App\Models\Route;
 use App\Models\Student;
 use App\Models\TariffPaymentMethod;
@@ -26,6 +27,7 @@ use App\Models\User;
 use App\Services\Pricing\QuotePricingService;
 use App\ValueObjects\Pricing\QuotePrice;
 use App\ValueObjects\Quotes\QuoteData;
+use App\ValueObjects\Quotes\QuoteAssociatedCostData;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -88,6 +90,8 @@ class NewQuote extends Page
 
     public int $passengerCount = 0;
 
+    public bool $isRoundTrip = false;
+
     public ?string $notes = null;
 
     public ?int $routeId = null;
@@ -103,6 +107,9 @@ class NewQuote extends Page
     public ?string $taxPercentage = null;
 
     public ?string $quotePreviewMessage = null;
+
+    /** @var list<array<string, mixed>> */
+    public array $associatedCosts = [];
 
     public function mount(): void
     {
@@ -375,6 +382,11 @@ class NewQuote extends Page
         $this->resetValidation('passengerCount');
     }
 
+    public function updatedIsRoundTrip(): void
+    {
+        $this->resetValidation('isRoundTrip');
+    }
+
     public function updatedRouteId(): void
     {
         $this->syncAutomaticRouteEstimate();
@@ -410,6 +422,47 @@ class NewQuote extends Page
     public function updatedTaxPercentage(): void
     {
         $this->resetValidation('taxPercentage');
+        $this->recalculateQuotePreview();
+    }
+
+    public function addAssociatedCost(): void
+    {
+        $this->associatedCosts[] = [
+            'conceptId' => null,
+            'description' => null,
+            'quantity' => '1.00',
+            'unitAmount' => '0.0000',
+            'isBillable' => true,
+            'isInternalCost' => false,
+            'isTaxable' => false,
+            'notes' => null,
+        ];
+
+        $this->recalculateQuotePreview();
+    }
+
+    public function removeAssociatedCost(int $index): void
+    {
+        unset($this->associatedCosts[$index]);
+        $this->associatedCosts = array_values($this->associatedCosts);
+        $this->recalculateQuotePreview();
+    }
+
+    public function updatedAssociatedCosts(mixed $value, string $key): void
+    {
+        if (preg_match('/^(\d+)\.conceptId$/', $key, $matches) === 1 && filled($value)) {
+            $concept = QuoteCostConcept::query()->whereKey($value)->where('is_active', true)->first();
+
+            if ($concept instanceof QuoteCostConcept) {
+                $index = (int) $matches[1];
+                $this->associatedCosts[$index]['description'] ??= $concept->name;
+                $this->associatedCosts[$index]['isBillable'] = $concept->is_billable_by_default;
+                $this->associatedCosts[$index]['isInternalCost'] = $concept->is_internal_cost_by_default;
+                $this->associatedCosts[$index]['isTaxable'] = $concept->is_taxable_by_default;
+            }
+        }
+
+        $this->resetValidation('associatedCosts');
         $this->recalculateQuotePreview();
     }
 
@@ -527,6 +580,18 @@ class NewQuote extends Page
             ->values();
     }
 
+    /**
+     * @return Collection<int, QuoteCostConcept>
+     */
+    public function associatedCostConceptOptions(): Collection
+    {
+        return QuoteCostConcept::query()
+            ->where('is_active', true)
+            ->orderBy('category')
+            ->orderBy('name')
+            ->get();
+    }
+
     private function activeTariff(): ?TariffVersion
     {
         return TariffVersion::query()
@@ -573,6 +638,23 @@ class NewQuote extends Page
             discountAmount: (string) $this->discountAmount,
             taxPercentage: $this->taxPercentage ?? $this->defaultTaxPercentage(),
             notes: $this->notes,
+            passengerCount: $this->passengerCount,
+            isRoundTrip: $this->isRoundTrip,
+            associatedCosts: array_map(
+                fn (array $cost, int $index): QuoteAssociatedCostData => new QuoteAssociatedCostData(
+                    conceptId: (int) ($cost['conceptId'] ?? 0),
+                    description: filled($cost['description'] ?? null) ? (string) $cost['description'] : null,
+                    quantity: (string) ($cost['quantity'] ?? '0'),
+                    unitAmount: (string) ($cost['unitAmount'] ?? '0'),
+                    isBillable: (bool) ($cost['isBillable'] ?? false),
+                    isInternalCost: (bool) ($cost['isInternalCost'] ?? false),
+                    isTaxable: (bool) ($cost['isTaxable'] ?? false),
+                    notes: filled($cost['notes'] ?? null) ? (string) $cost['notes'] : null,
+                    sortOrder: $index + 1,
+                ),
+                $this->associatedCosts,
+                array_keys($this->associatedCosts),
+            ),
         );
     }
 
@@ -601,6 +683,20 @@ class NewQuote extends Page
             ...$this->stepTwoRules(),
             ...$this->stepThreeRules(),
         ]);
+
+        foreach ($this->associatedCosts as $index => $cost) {
+            if (! (bool) ($cost['isBillable'] ?? false) && ! (bool) ($cost['isInternalCost'] ?? false)) {
+                throw ValidationException::withMessages([
+                    "associatedCosts.{$index}.isBillable" => 'El rubro debe cobrarse al cliente o registrarse como costo interno.',
+                ]);
+            }
+        }
+
+        if (! $this->currentPrice() instanceof QuotePrice) {
+            throw ValidationException::withMessages([
+                'associatedCosts' => $this->quotePreviewMessage ?? 'No se pudo calcular el resumen financiero.',
+            ]);
+        }
     }
 
     /**
@@ -614,6 +710,7 @@ class NewQuote extends Page
             'billingProfileId' => [$this->billToSameCustomer ? 'nullable' : 'required', 'nullable', 'integer', 'exists:billing_profiles,id'],
             'flightTypeId' => ['required', 'integer', 'exists:flight_types,id'],
             'passengerCount' => ['required', 'integer', 'min:0', 'max:20'],
+            'isRoundTrip' => ['boolean'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ];
 
@@ -647,6 +744,15 @@ class NewQuote extends Page
             'flightMinutes' => ['nullable', 'integer', 'min:1', 'max:1440'],
             'discountAmount' => ['required', 'regex:/^\d+(\.\d{1,2})?$/'],
             'taxPercentage' => ['nullable', 'regex:/^\d+(\.\d{1,3})?$/'],
+            'associatedCosts' => ['array'],
+            'associatedCosts.*.conceptId' => ['required', 'integer', 'exists:quote_cost_concepts,id'],
+            'associatedCosts.*.description' => ['nullable', 'string', 'max:255'],
+            'associatedCosts.*.quantity' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
+            'associatedCosts.*.unitAmount' => ['required', 'regex:/^\d{1,8}(\.\d{1,4})?$/'],
+            'associatedCosts.*.isBillable' => ['boolean'],
+            'associatedCosts.*.isInternalCost' => ['boolean'],
+            'associatedCosts.*.isTaxable' => ['boolean'],
+            'associatedCosts.*.notes' => ['nullable', 'string', 'max:1000'],
         ];
     }
 

@@ -4,6 +4,7 @@ namespace App\Actions\Flights;
 
 use App\Models\Flight;
 use App\Models\User;
+use App\Services\Fuel\FlightFuelConsumptionCalculator;
 use App\ValueObjects\DecimalQuantity;
 use App\ValueObjects\Flights\FlightParameterData;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +13,8 @@ use InvalidArgumentException;
 
 class RecordFlightParameters
 {
+    public function __construct(private readonly FlightFuelConsumptionCalculator $fuelConsumption) {}
+
     public function handle(User $actor, Flight $flight, FlightParameterData $data): Flight
     {
         Gate::forUser($actor)->authorize('recordParameters', $flight);
@@ -21,6 +24,10 @@ class RecordFlightParameters
         $this->assertCounterPair('Flight', $data->flightStart, $data->flightEnd);
         $this->assertDecimal('Fuel before', $data->fuelBefore);
         $this->assertDecimal('Fuel after', $data->fuelAfter);
+
+        if ($data->fuelBefore !== null && $data->fuelAfter !== null) {
+            $this->fuelConsumption->calculate($flight, $data->fuelBefore, $data->fuelAfter);
+        }
 
         return DB::transaction(function () use ($flight, $data): Flight {
             $flight->forceFill([
@@ -38,6 +45,7 @@ class RecordFlightParameters
                     'fuel_before' => $data->fuelBefore,
                     'fuel_after' => $data->fuelAfter,
                     'notes' => $data->notes,
+                    'no_incidents_declared' => $data->noIncidentsDeclared,
                 ],
             );
 

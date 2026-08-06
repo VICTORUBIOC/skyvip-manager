@@ -5,8 +5,10 @@ namespace App\Filament\Pages;
 use App\Actions\Quotes\ChangeQuoteStatus;
 use App\Actions\Quotes\ConvertQuoteToFlight;
 use App\Actions\Quotes\DuplicateQuote;
+use App\Actions\Quotes\GenerateQuotePdf;
 use App\Enums\Access\PermissionName;
 use App\Enums\Quotes\QuoteStatus;
+use App\Enums\Quotes\QuoteDocumentType;
 use App\Exceptions\FlightConflictException;
 use App\Filament\Pages\Concerns\NotifiesFlightConflicts;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
@@ -20,6 +22,9 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
+use InvalidArgumentException;
+use Throwable;
 use UnitEnum;
 
 class QuotesHub extends Page
@@ -114,12 +119,37 @@ class QuotesHub extends Page
             ->send();
     }
 
+    public function generateCommercialPdf(int $quoteId)
+    {
+        $quote = Quote::query()->findOrFail($quoteId);
+
+        try {
+            $document = app(GenerateQuotePdf::class)->handle(
+                auth()->user(),
+                $quote,
+                QuoteDocumentType::Commercial,
+            );
+        } catch (InvalidArgumentException $exception) {
+            Notification::make()->title('No se pudo generar el PDF comercial.')->body($exception->getMessage())->danger()->send();
+
+            return null;
+        } catch (Throwable) {
+            Notification::make()->title('No se pudo generar el PDF comercial.')->body('Revisa los datos de la cotización e inténtalo nuevamente.')->danger()->send();
+
+            return null;
+        }
+
+        return Storage::disk('local')->download($document->path, $document->filename, [
+            'Content-Type' => $document->mime_type,
+        ]);
+    }
+
     public function convertQuote(int $quoteId): void
     {
         $quote = Quote::query()
-            ->with('flight')
+            ->with('flights')
             ->findOrFail($quoteId);
-        $alreadyConverted = $quote->flight !== null || $quote->status === QuoteStatus::Converted;
+        $alreadyConverted = $quote->flights->isNotEmpty() || $quote->status === QuoteStatus::Converted;
 
         try {
             $flight = app(ConvertQuoteToFlight::class)->handle(
@@ -131,6 +161,14 @@ class QuotesHub extends Page
             );
         } catch (FlightConflictException $exception) {
             $this->notifyFlightConflict($exception);
+
+            return;
+        } catch (InvalidArgumentException $exception) {
+            Notification::make()
+                ->title('No se pudo convertir la cotización.')
+                ->body($exception->getMessage())
+                ->danger()
+                ->send();
 
             return;
         }
@@ -151,7 +189,7 @@ class QuotesHub extends Page
     public function quotes(): Collection
     {
         return Quote::query()
-            ->with(['customer', 'aircraft', 'route', 'flightType', 'flight'])
+            ->with(['customer', 'aircraft', 'route', 'flightType', 'flights'])
             ->when($this->search !== '', function (Builder $query): void {
                 $query->where(function (Builder $searchQuery): void {
                     $searchQuery->where('id', $this->search)
@@ -231,6 +269,11 @@ class QuotesHub extends Page
             && (auth()->user()?->can('convert', $quote) ?? false);
     }
 
+    public function canGenerateCommercialPdf(Quote $quote): bool
+    {
+        return auth()->user()?->can('generateDocument', $quote) ?? false;
+    }
+
     /**
      * @return array<int, string>
      */
@@ -256,6 +299,10 @@ class QuotesHub extends Page
 
         if ($this->canConvertQuote($quote)) {
             $actions[] = 'convert';
+        }
+
+        if ($this->canGenerateCommercialPdf($quote)) {
+            $actions[] = 'generate_commercial_pdf';
         }
 
         if ($quote->status === QuoteStatus::Converted && $this->manageFlightUrl($quote) !== null) {

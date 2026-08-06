@@ -13,9 +13,9 @@ use InvalidArgumentException;
 
 class RecordFuelMovement
 {
-    public function handle(User $actor, FuelMovementData $data): \App\Models\FuelMovement
+    public function handle(User $actor, FuelMovementData $data): FuelMovement
     {
-        if (in_array($data->type, [FuelMovementType::Accreditation, FuelMovementType::Supply], true)) {
+        if (in_array($data->type, [FuelMovementType::Accreditation, FuelMovementType::Supply, FuelMovementType::InFlightRefill], true)) {
             return app(SaveFuelMovement::class)->handle($actor, $data);
         }
 
@@ -33,6 +33,7 @@ class RecordFuelMovement
         return DB::transaction(fn (): FuelMovement => FuelMovement::query()->create([
             'fuel_location_id' => $data->fuelLocationId, 'flight_id' => $data->flightId, 'aircraft_id' => $data->aircraftId,
             'type' => $data->type, 'source' => null, 'quantity' => $quantity->value, 'unit_cost' => $data->unitCost,
+            'reference_number' => $data->referenceNumber,
             'currency' => $data->currency, 'occurred_at' => $data->occurredAt, 'movement_date' => $data->movementDate ?? $data->occurredAt->toDateString(),
             'notes' => $data->notes, 'created_by' => $actor->id,
         ])->refresh()->load(['location', 'aircraft', 'flight', 'createdBy']));

@@ -14,6 +14,7 @@ use App\Models\Flight;
 use App\Models\FlightChecklist;
 use App\Models\FlightParameter;
 use App\Models\User;
+use App\Services\Fuel\FlightFuelConsumptionCalculator;
 use App\Services\Scheduling\FlightTransitionRequirements;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +30,7 @@ class OperationallyCloseFlight
         private readonly GenerateOperationalAlertsForFlight $generateOperationalAlertsForFlight,
         private readonly EvaluateFlightAlertsAction $evaluateFlightAlerts,
         private readonly FlightTransitionRequirements $requirements,
+        private readonly FlightFuelConsumptionCalculator $fuelConsumption,
     ) {}
 
     public function handle(User $actor, Flight $flight, ?string $notes = null): Flight
@@ -47,6 +49,7 @@ class OperationallyCloseFlight
 
         $this->assertTransitionRequirements($flight);
         $this->assertCalculatedParameters($flight->parameters);
+        $this->fuelConsumption->calculate($flight->load('inFlightRefills'));
         $this->assertChecklistsClosed($flight);
         $this->assertFuelSupplyDeclared($flight);
 

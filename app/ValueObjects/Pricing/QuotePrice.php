@@ -21,7 +21,12 @@ final readonly class QuotePrice
         public string $taxAmount,
         public string $surchargeAmount,
         public string $totalAmount,
+        public string $associatedBillableAmount,
+        public string $internalCostAmount,
+        public string $estimatedCostAmount,
+        public string $estimatedMarginAmount,
         public array $charges,
+        public array $associatedCosts,
         public array $snapshot,
     ) {}
 

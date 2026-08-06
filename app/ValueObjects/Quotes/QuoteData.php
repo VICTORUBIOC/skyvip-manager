@@ -9,6 +9,7 @@ final readonly class QuoteData
 {
     /**
      * @param  list<string>|null  $surchargeCodes
+     * @param  list<QuoteAssociatedCostData>  $associatedCosts
      */
     public function __construct(
         public int $customerId,
@@ -27,6 +28,9 @@ final readonly class QuoteData
         public ?CarbonInterface $effectiveAt = null,
         public ?CarbonInterface $expiresAt = null,
         public ?string $notes = null,
+        public int $passengerCount = 0,
+        public bool $isRoundTrip = false,
+        public array $associatedCosts = [],
     ) {}
 
     public function pricingInput(): QuotePricingInput
@@ -42,6 +46,7 @@ final readonly class QuoteData
             taxPercentage: $this->taxPercentage,
             surchargeCodes: $this->surchargeCodes,
             effectiveAt: $this->effectiveAt,
+            associatedCosts: $this->associatedCosts,
         );
     }
 }

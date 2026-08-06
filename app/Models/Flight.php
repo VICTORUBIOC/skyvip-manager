@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Flights\FlightStatus;
+use App\Enums\Fuel\FuelMovementType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -28,6 +29,11 @@ class Flight extends Model
     public function quote()
     {
         return $this->belongsTo(Quote::class);
+    }
+
+    public function operation()
+    {
+        return $this->belongsTo(FlightOperation::class, 'flight_operation_id');
     }
 
     public function aircraft()
@@ -88,12 +94,34 @@ class Flight extends Model
     public function fuelSupplies()
     {
         return $this->hasMany(FuelMovement::class)
-            ->where('type', \App\Enums\Fuel\FuelMovementType::Supply->value);
+            ->where('type', FuelMovementType::Supply->value);
+    }
+
+    public function inFlightRefills()
+    {
+        return $this->hasMany(FuelMovement::class)
+            ->where('type', FuelMovementType::InFlightRefill->value)
+            ->orderBy('occurred_at');
     }
 
     public function financialEntries()
     {
         return $this->hasMany(FlightFinancialEntry::class);
+    }
+
+    public function waitingTimes()
+    {
+        return $this->hasMany(FlightWaitingTime::class)->latest('started_at');
+    }
+
+    public function operationalExpenses()
+    {
+        return $this->hasMany(FlightOperationalExpense::class)->latest('expense_date');
+    }
+
+    public function collectionPayments()
+    {
+        return $this->hasMany(CollectionPayment::class);
     }
 
     public function maintenanceEvents()

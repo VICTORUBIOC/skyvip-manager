@@ -2,12 +2,14 @@
 
 namespace App\ValueObjects\Pricing;
 
+use App\ValueObjects\Quotes\QuoteAssociatedCostData;
 use Carbon\CarbonInterface;
 
 final readonly class QuotePricingInput
 {
     /**
      * @param  list<string>|null  $surchargeCodes
+     * @param  list<QuoteAssociatedCostData>  $associatedCosts
      */
     public function __construct(
         public int $aircraftId,
@@ -20,5 +22,6 @@ final readonly class QuotePricingInput
         public ?string $taxPercentage = null,
         public ?array $surchargeCodes = null,
         public ?CarbonInterface $effectiveAt = null,
+        public array $associatedCosts = [],
     ) {}
 }

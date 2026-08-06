@@ -8,9 +8,12 @@ use App\Enums\Maintenance\MaintenanceEventStatus;
 use App\Models\Flight;
 use App\Models\FlightChecklist;
 use App\Models\MaintenanceEvent;
+use App\Services\Fuel\FlightFuelConsumptionCalculator;
 
 class FlightTransitionRequirements
 {
+    public function __construct(private readonly FlightFuelConsumptionCalculator $fuelConsumption) {}
+
     /**
      * @return list<FlightStatus>
      */
@@ -72,6 +75,7 @@ class FlightTransitionRequirements
             'maintenanceEvents.rule',
             'financialEntries',
             'quote',
+            'inFlightRefills',
         ]);
 
         $toStatus ??= $this->nextStatus($flight->status);
@@ -216,9 +220,13 @@ class FlightTransitionRequirements
         return [
             $this->requirement('Checklist completo cuando está asociado.', $this->checklistsSatisfiedWhenAssociated($flight), true),
             $this->requirement('Sin ítems críticos pendientes.', ! $this->hasCriticalPendingChecklistItems($flight), true),
+            $this->requirement('Salida y llegada real registradas.', $flight->actual_departure_at !== null && $flight->actual_arrival_at !== null, true),
             $this->requirement('Hobbs completo.', $flight->parameters?->hobbs_start !== null && $flight->parameters?->hobbs_end !== null && $flight->parameters?->hobbs_minutes !== null, true),
             $this->requirement('Flight completo.', $flight->parameters?->flight_start !== null && $flight->parameters?->flight_end !== null && $flight->parameters?->flight_minutes !== null, true),
             $this->requirement('Combustible completo.', $flight->parameters?->fuel_before !== null && $flight->parameters?->fuel_after !== null && $flight->parameters?->fuel_consumed !== null, true),
+            $this->requirement('Cálculo de combustible válido.', $this->fuelIsValid($flight), true),
+            $this->requirement('Abastecimiento posterior declarado, incluso en cero galones.', $flight->fuelSupplies()->exists(), true),
+            $this->requirement('Novedades registradas o declaradas como inexistentes.', filled($flight->parameters?->notes) || (bool) $flight->parameters?->no_incidents_declared, true),
             $this->requirement('Sin checklist bloqueado.', $this->blockedChecklistsCount($flight) === 0, true),
         ];
     }
@@ -275,5 +283,16 @@ class FlightTransitionRequirements
             fn (MaintenanceEvent $event): bool => $event->status === MaintenanceEventStatus::Open
                 && (bool) $event->rule?->blocks_aircraft
         );
+    }
+
+    private function fuelIsValid(Flight $flight): bool
+    {
+        try {
+            $this->fuelConsumption->calculate($flight);
+
+            return true;
+        } catch (\InvalidArgumentException) {
+            return false;
+        }
     }
 }

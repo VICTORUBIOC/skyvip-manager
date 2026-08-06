@@ -18,5 +18,6 @@ final readonly class FuelMovementData
         public string $currency = 'USD',
         public ?string $notes = null,
         public ?string $movementDate = null,
+        public ?string $referenceNumber = null,
     ) {}
 }

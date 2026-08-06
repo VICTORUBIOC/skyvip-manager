@@ -16,5 +16,6 @@ final readonly class FlightParameterData
         public ?string $fuelBefore = null,
         public ?string $fuelAfter = null,
         public ?string $notes = null,
+        public bool $noIncidentsDeclared = false,
     ) {}
 }

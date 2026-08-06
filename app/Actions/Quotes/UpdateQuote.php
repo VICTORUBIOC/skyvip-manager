@@ -16,7 +16,10 @@ class UpdateQuote
     use ResolvesQuoteBillingProfile;
     use WritesQuoteCharges;
 
-    public function __construct(private readonly QuotePricingService $pricing) {}
+    public function __construct(
+        private readonly QuotePricingService $pricing,
+        private readonly SyncQuoteAssociatedCosts $syncAssociatedCosts,
+    ) {}
 
     public function handle(User $actor, Quote $quote, QuoteData $data): Quote
     {
@@ -33,13 +36,16 @@ class UpdateQuote
                 'billing_snapshot' => $billingProfile->snapshot(),
                 'student_id' => $data->studentId,
                 'flight_type_id' => $data->flightTypeId,
+                'passenger_count' => $data->passengerCount,
+                'is_round_trip' => $data->isRoundTrip,
                 'expires_at' => $data->expiresAt,
                 'notes' => $data->notes,
             ]);
 
             $this->replaceQuoteCharges($quote, $price);
+            $this->syncAssociatedCosts->handle($quote, $data->associatedCosts, $price);
 
-            return $quote->refresh()->load(['charges']);
+            return $quote->refresh()->load(['charges', 'associatedCosts']);
         });
     }
 }

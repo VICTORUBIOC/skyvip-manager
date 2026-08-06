@@ -22,7 +22,7 @@ class RecordDirectFlightCosts
      */
     public function handle(Flight $flight): Collection
     {
-        $flight->loadMissing(['aircraft', 'parameters', 'fuelMovements']);
+        $flight->loadMissing(['aircraft', 'parameters', 'fuelMovements', 'inFlightRefills']);
 
         $this->assertCurrency($this->currency());
 
@@ -32,6 +32,11 @@ class RecordDirectFlightCosts
             $fuelEntry = $this->recordFuelCost($flight);
             if ($fuelEntry instanceof FlightFinancialEntry) {
                 $entries->push($fuelEntry);
+            }
+
+            $refillEntry = $this->recordInFlightRefillCost($flight);
+            if ($refillEntry instanceof FlightFinancialEntry) {
+                $entries->push($refillEntry);
             }
 
             $maintenanceReserveEntry = $this->recordMaintenanceReserve($flight);
@@ -110,6 +115,31 @@ class RecordDirectFlightCosts
         );
     }
 
+    private function recordInFlightRefillCost(Flight $flight): ?FlightFinancialEntry
+    {
+        $refills = $flight->inFlightRefills;
+        if ($refills->isEmpty()) {
+            return null;
+        }
+
+        $minor = $refills->sum(fn (FuelMovement $movement): int => $this->costToMinorUnits((string) ($movement->total_cost ?? '0.0000')));
+        if ($minor === 0) {
+            return null;
+        }
+
+        return $this->upsertEntry(
+            $flight,
+            FinancialEntrySource::InFlightRefills,
+            'Costo de refills durante el itinerario',
+            DecimalQuantity::fromMinorUnits($minor)->value,
+            [
+                'provisional' => false,
+                'movement_ids' => $refills->pluck('id')->all(),
+                'aircraft_id' => $flight->aircraft_id,
+            ],
+        );
+    }
+
     /**
      * @param  array<string, mixed>  $snapshot
      */
@@ -149,6 +179,18 @@ class RecordDirectFlightCosts
     private function multiplyMinutesMoney(int $minutes, DecimalQuantity $hourlyRate): string
     {
         return DecimalQuantity::fromMinorUnits(intdiv(($minutes * $hourlyRate->minorUnits) + 30, 60))->value;
+    }
+
+    private function costToMinorUnits(string $value): int
+    {
+        if (preg_match('/^(\d+)(?:\.(\d{1,4}))?$/', $value, $matches) !== 1) {
+            throw new InvalidArgumentException('El costo del refill debe ser un decimal no negativo.');
+        }
+
+        $fraction = str_pad($matches[2] ?? '', 4, '0');
+        $tenThousandths = ((int) $matches[1] * 10000) + (int) $fraction;
+
+        return intdiv($tenThousandths + 50, 100);
     }
 
     private function aircraftHourlyCost(Flight $flight): DecimalQuantity

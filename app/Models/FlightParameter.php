@@ -21,6 +21,7 @@ class FlightParameter extends Model
             'fuel_before' => 'decimal:2',
             'fuel_after' => 'decimal:2',
             'fuel_consumed' => 'decimal:2',
+            'no_incidents_declared' => 'boolean',
         ];
     }
 

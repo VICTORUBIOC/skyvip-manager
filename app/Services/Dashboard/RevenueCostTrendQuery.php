@@ -5,6 +5,7 @@ namespace App\Services\Dashboard;
 use App\Enums\Finance\FinancialCategory;
 use App\Enums\Finance\FinancialEntrySource;
 use App\Models\FlightFinancialEntry;
+use App\Models\CollectionPayment;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -31,12 +32,14 @@ final readonly class RevenueCostTrendQuery
                     ->orWhereBetween('administratively_closed_at', [$start->startOfDay()->utc(), $today->endOfDay()->utc()]);
             })
             ->get();
+        $collections = CollectionPayment::query()->where('status', 'valid')->whereBetween('paid_on', [$start->toDateString(), $today->toDateString()])->get();
 
         $daysData = collect(range(0, $range - 1))
             ->map(fn (int $offset): CarbonImmutable => $start->addDays($offset))
-            ->map(function (CarbonImmutable $day) use ($entries): array {
+            ->map(function (CarbonImmutable $day) use ($entries, $collections): array {
                 $dayEntries = $this->entriesForOperationalDay($entries, $day);
-                $revenue = $this->sumCategory($dayEntries, FinancialCategory::Revenue);
+                $revenue = $collections->filter(fn (CollectionPayment $payment): bool => $payment->paid_on?->toDateString() === $day->toDateString())
+                    ->sum(fn (CollectionPayment $payment): int => $this->money->centsFromDecimal((string) $payment->amount));
                 $costs = $this->sumCategory($dayEntries, FinancialCategory::DirectCost);
                 $margin = $revenue - $costs;
 

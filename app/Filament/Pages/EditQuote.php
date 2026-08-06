@@ -12,9 +12,9 @@ class EditQuote extends NewQuote
 
     protected static ?string $slug = 'quotes/{record}/edit';
 
-public function mount(int|string|null $record = null): void
-{
-        $quote = Quote::query()->findOrFail($record);
+    public function mount(int|string|null $record = null): void
+    {
+        $quote = Quote::query()->with('associatedCosts')->findOrFail($record);
 
         abort_unless(auth()->user()?->can('update', $quote), 403);
         abort_unless($quote->status === QuoteStatus::Draft, 403);
@@ -23,13 +23,26 @@ public function mount(int|string|null $record = null): void
         $this->customerId = $quote->customer_id;
         $this->studentId = $quote->student_id;
         $this->flightTypeId = $quote->flight_type_id;
-        $this->passengerCount = 0;
+        $this->passengerCount = $quote->passenger_count;
+        $this->isRoundTrip = $quote->is_round_trip;
         $this->notes = $quote->notes;
         $this->routeId = $quote->route_id;
         $this->aircraftId = $quote->aircraft_id;
         $this->flightMinutes = $quote->quoted_flight_minutes;
         $this->discountAmount = (string) $quote->discount_amount;
         $this->taxPercentage = (string) data_get($quote->pricing_snapshot, 'tax.percentage', '0.000');
+        $this->associatedCosts = $quote->associatedCosts
+            ->map(fn ($cost): array => [
+                'conceptId' => $cost->quote_cost_concept_id,
+                'description' => $cost->description,
+                'quantity' => $cost->quantity,
+                'unitAmount' => $cost->unit_amount,
+                'isBillable' => $cost->is_billable,
+                'isInternalCost' => $cost->is_internal_cost,
+                'isTaxable' => $cost->is_taxable,
+                'notes' => $cost->notes,
+            ])
+            ->all();
     }
 
     public function getTitle(): string

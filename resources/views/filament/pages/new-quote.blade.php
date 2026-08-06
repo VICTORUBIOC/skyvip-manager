@@ -200,6 +200,11 @@
                             @enderror
                         </div>
 
+                        <label class="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 hover:bg-slate-50">
+                            <input type="checkbox" wire:model.live="isRoundTrip" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                            <span><span class="text-sm font-medium text-slate-700">Ida y regreso</span><span class="block text-xs text-slate-500">Genera los tramos definidos en la configuración operacional.</span></span>
+                        </label>
+
                         <!-- Cliente Rápido -->
                         <div class="space-y-2">
                             <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
@@ -567,18 +572,42 @@
                             </p>@enderror
                         </div>
                     </div>
+                    <section class="mt-6 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div><h3 class="font-semibold text-slate-900">Costos y conceptos asociados</h3><p class="text-sm text-slate-500">Agrega rubros comerciales o de control interno sin salir del cotizador.</p></div>
+                            <button type="button" wire:click="addAssociatedCost" class="inline-flex items-center justify-center gap-2 rounded-lg border border-cyan-600 bg-white px-3 py-2 text-sm font-semibold text-cyan-700 hover:bg-cyan-50"><x-filament::icon icon="heroicon-m-plus" class="size-4" />Agregar rubro</button>
+                        </div>
+                        <div class="mt-4 space-y-3">
+                            @forelse ($associatedCosts as $index => $cost)
+                                <div wire:key="associated-cost-{{ $index }}" class="grid gap-3 rounded-lg border border-slate-200 bg-white p-3 md:grid-cols-12">
+                                    <div class="md:col-span-3"><label class="text-xs font-medium text-slate-600">Tipo</label><select wire:model.live="associatedCosts.{{ $index }}.conceptId" class="mt-1 w-full rounded-lg border-slate-300 text-sm"><option value="">Seleccione</option>@foreach ($this->associatedCostConceptOptions() as $concept)<option value="{{ $concept->id }}">{{ $concept->name }}</option>@endforeach</select>@error("associatedCosts.$index.conceptId")<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror</div>
+                                    <div class="md:col-span-3"><label class="text-xs font-medium text-slate-600">Descripción</label><input wire:model.live="associatedCosts.{{ $index }}.description" class="mt-1 w-full rounded-lg border-slate-300 text-sm" />@error("associatedCosts.$index.description")<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror</div>
+                                    <div class="md:col-span-1"><label class="text-xs font-medium text-slate-600">Cantidad</label><input wire:model.live="associatedCosts.{{ $index }}.quantity" inputmode="decimal" class="mt-1 w-full rounded-lg border-slate-300 text-sm" />@error("associatedCosts.$index.quantity")<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror</div>
+                                    <div class="md:col-span-2"><label class="text-xs font-medium text-slate-600">Valor unitario</label><input wire:model.live="associatedCosts.{{ $index }}.unitAmount" inputmode="decimal" class="mt-1 w-full rounded-lg border-slate-300 text-sm" />@error("associatedCosts.$index.unitAmount")<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror</div>
+                                    <div class="md:col-span-2"><label class="text-xs font-medium text-slate-600">Total</label><div class="mt-1 rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold tabular-nums text-slate-800">{{ $price?->associatedCosts[$index]['total_amount'] ?? '0.00' }}</div></div>
+                                    <div class="flex items-end justify-end"><button type="button" wire:click="removeAssociatedCost({{ $index }})" class="rounded-lg p-2 text-red-600 hover:bg-red-50" aria-label="Eliminar rubro"><x-filament::icon icon="heroicon-m-trash" class="size-5" /></button></div>
+                                    <div class="flex flex-wrap gap-4 text-xs text-slate-700 md:col-span-12"><label class="inline-flex items-center gap-2"><input type="checkbox" wire:model.live="associatedCosts.{{ $index }}.isBillable" class="rounded border-slate-300 text-cyan-600" />Se cobra al cliente</label><label class="inline-flex items-center gap-2"><input type="checkbox" wire:model.live="associatedCosts.{{ $index }}.isInternalCost" class="rounded border-slate-300 text-cyan-600" />Costo interno</label><label class="inline-flex items-center gap-2"><input type="checkbox" wire:model.live="associatedCosts.{{ $index }}.isTaxable" class="rounded border-slate-300 text-cyan-600" />Aplica IVA</label><input wire:model.live="associatedCosts.{{ $index }}.notes" class="min-w-48 flex-1 rounded-lg border-slate-300 text-sm" placeholder="Observación" /></div>
+                                </div>
+                            @empty
+                                <p class="rounded-lg border border-dashed border-slate-300 bg-white px-4 py-5 text-center text-sm text-slate-500">Sin conceptos asociados. Agrega solo los que apliquen a esta cotización.</p>
+                            @endforelse
+                        </div>
+                    </section>
                     @if(! $price && $pricingMessage)
                     <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
                         {{ $pricingMessage }}
                     </div>
                     @endif
-                    <div class="mt-5 grid gap-3 grid-cols-2 md:grid-cols-5">
+                    <div class="mt-5 grid gap-3 grid-cols-2 md:grid-cols-4 lg:grid-cols-8">
                         @foreach ([
                         ['label' => 'Tarifa Base', 'amount' => $price?->baseAmount, 'color' => 'blue'],
                         ['label' => 'Descuento', 'amount' => $price?->discountAmount, 'color' => 'red'],
                         ['label' => 'Recargos', 'amount' => $price?->surchargeAmount, 'color' => 'orange'],
                         ['label' => 'IVA', 'amount' => $price?->taxAmount, 'color' => 'purple'],
                         ['label' => 'Total', 'amount' => $price?->totalAmount, 'color' => 'green'],
+                        ['label' => 'Costos internos', 'amount' => $price?->internalCostAmount, 'color' => 'slate'],
+                        ['label' => 'Costo estimado', 'amount' => $price?->estimatedCostAmount, 'color' => 'slate'],
+                        ['label' => 'Margen estimado', 'amount' => $price?->estimatedMarginAmount, 'color' => 'blue'],
                         ] as $item)
                         @php
                         $borderClass = match($item['color']) {

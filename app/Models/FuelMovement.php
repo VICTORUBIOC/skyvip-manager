@@ -43,4 +43,9 @@ class FuelMovement extends Model
     {
         return $this->belongsTo(User::class, 'created_by');
     }
+
+    public function advanceApplications()
+    {
+        return $this->hasMany(FuelAdvanceApplication::class);
+    }
 }

@@ -16,7 +16,7 @@ class DuplicateQuote
         Gate::forUser($actor)->authorize('view', $quote);
 
         return DB::transaction(function () use ($quote): Quote {
-            $quote->loadMissing('charges');
+            $quote->loadMissing(['charges', 'associatedCosts']);
 
             $duplicate = Quote::query()->create([
                 'customer_id' => $quote->customer_id,
@@ -27,6 +27,8 @@ class DuplicateQuote
                 'aircraft_id' => $quote->aircraft_id,
                 'route_id' => $quote->route_id,
                 'flight_type_id' => $quote->flight_type_id,
+                'passenger_count' => $quote->passenger_count,
+                'is_round_trip' => $quote->is_round_trip,
                 'status' => QuoteStatus::Draft,
                 'quoted_flight_minutes' => $quote->quoted_flight_minutes,
                 'quoted_hobbs_minutes' => $quote->quoted_hobbs_minutes,
@@ -52,7 +54,26 @@ class DuplicateQuote
                 ]);
             });
 
-            return $duplicate->refresh()->load(['charges']);
+            $quote->associatedCosts->each(function ($cost) use ($duplicate): void {
+                $duplicate->associatedCosts()->create([
+                    'quote_cost_concept_id' => $cost->quote_cost_concept_id,
+                    'code' => $cost->code,
+                    'name' => $cost->name,
+                    'category' => $cost->category,
+                    'description' => $cost->description,
+                    'quantity' => $cost->quantity,
+                    'unit_amount' => $cost->unit_amount,
+                    'total_amount' => $cost->total_amount,
+                    'is_billable' => $cost->is_billable,
+                    'is_internal_cost' => $cost->is_internal_cost,
+                    'is_taxable' => $cost->is_taxable,
+                    'notes' => $cost->notes,
+                    'snapshot' => $cost->snapshot,
+                    'sort_order' => $cost->sort_order,
+                ]);
+            });
+
+            return $duplicate->refresh()->load(['charges', 'associatedCosts']);
         });
     }
 }

@@ -12,6 +12,7 @@ use Illuminate\Support\Collection;
 
 class FlightOperationalReportQuery
 {
+    public function __construct(private readonly FlightCostingService $costing) {}
     /**
      * @return Collection<int, array<string, string|null>>
      */
@@ -48,6 +49,7 @@ class FlightOperationalReportQuery
         $totalCost = $fuelCost !== null && $aircraftCost !== null ? $this->addMoney($fuelCost, $aircraftCost) : null;
         $realHourlyCost = $totalCost !== null && $flightMinutes !== null && $flightMinutes > 0 ? $this->perHour($totalCost, $flightMinutes) : null;
         $estimatedHourlyCost = data_get($flight->quote?->pricing_snapshot, 'rate.hourly_rate');
+        $costing = $this->costing->summary($flight);
 
         return [
             'client' => $flight->student?->displayName() ?? $flight->customer?->displayName() ?? 'Vuelo interno',
@@ -64,6 +66,14 @@ class FlightOperationalReportQuery
             'fuel_cost' => $this->decimal($fuelCost), 'aircraft_cost' => $this->decimal($aircraftCost), 'total_cost' => $this->decimal($totalCost),
             'real_hourly_cost' => $this->decimal($realHourlyCost), 'estimated_hourly_cost' => $this->decimal(is_string($estimatedHourlyCost) ? $estimatedHourlyCost : null),
             'deviation' => $this->deviation($estimatedHourlyCost, $realHourlyCost),
+            'estimated_cost' => $costing['estimated_cost'],
+            'real_cost' => $costing['real_cost'],
+            'cost_deviation' => $costing['deviation_amount'],
+            'cost_deviation_percentage' => $costing['deviation_percentage'],
+            'cost_deviation_status' => $costing['is_over_estimate'] ? 'danger' : 'success',
+            'cost_deviation_label' => $costing['is_over_estimate'] ? 'Sobre estimado' : 'En o bajo estimado',
+            'collected_amount' => $costing['collected_amount'],
+            'operating_margin' => $costing['operating_margin'],
         ];
     }
 

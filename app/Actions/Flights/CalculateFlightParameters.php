@@ -5,6 +5,7 @@ namespace App\Actions\Flights;
 use App\Models\Flight;
 use App\Models\FlightParameter;
 use App\Models\User;
+use App\Services\Fuel\FlightFuelConsumptionCalculator;
 use App\ValueObjects\DecimalQuantity;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -12,6 +13,8 @@ use InvalidArgumentException;
 
 class CalculateFlightParameters
 {
+    public function __construct(private readonly FlightFuelConsumptionCalculator $fuelConsumption) {}
+
     public function handle(User $actor, Flight $flight): Flight
     {
         Gate::forUser($actor)->authorize('recordParameters', $flight);
@@ -24,7 +27,7 @@ class CalculateFlightParameters
 
         $hobbsDuration = $this->counterDuration($parameters->hobbs_start, $parameters->hobbs_end, 'Hobbs');
         $flightDuration = $this->counterDuration($parameters->flight_start, $parameters->flight_end, 'Flight');
-        $fuelConsumed = $this->fuelConsumed($parameters);
+        $fuelConsumed = $this->fuelConsumption->calculate($flight->load('inFlightRefills'));
 
         return DB::transaction(function () use ($flight, $parameters, $hobbsDuration, $flightDuration, $fuelConsumed): Flight {
             $parameters->forceFill([
@@ -47,18 +50,6 @@ class CalculateFlightParameters
         }
 
         return $endDecimal->difference($startDecimal, "{$label} duration");
-    }
-
-    private function fuelConsumed(FlightParameter $parameters): DecimalQuantity
-    {
-        $before = $this->requiredDecimal($parameters->fuel_before, 'Fuel before');
-        $after = $this->requiredDecimal($parameters->fuel_after, 'Fuel after');
-
-        if ($after->isGreaterThan($before)) {
-            throw new InvalidArgumentException('Fuel after cannot be greater than fuel before.');
-        }
-
-        return $before->difference($after, 'Fuel consumed');
     }
 
     private function requiredDecimal(?string $value, string $label): DecimalQuantity

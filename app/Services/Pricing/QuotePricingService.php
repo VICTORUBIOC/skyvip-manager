@@ -3,12 +3,14 @@
 namespace App\Services\Pricing;
 
 use App\Models\AircraftHourlyRate;
+use App\Models\Aircraft;
 use App\Models\AircraftRouteEstimate;
 use App\Models\TariffPaymentMethod;
 use App\Models\TariffSurcharge;
 use App\Models\TariffVersion;
 use App\ValueObjects\Pricing\QuotePrice;
 use App\ValueObjects\Pricing\QuotePricingInput;
+use App\ValueObjects\Quotes\QuoteAssociatedCostData;
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
 use RuntimeException;
@@ -57,16 +59,26 @@ class QuotePricingService
             baseAfterDiscountCents: $baseCents - $discountCents,
         );
         $charges = array_values(array_filter([...$surchargeCharges, $paymentAdjustment['charge']]));
-        $surchargeCents = array_sum(array_column($charges, 'amount_cents'));
+        $tariffSurchargeCents = array_sum(array_column($charges, 'amount_cents'));
+        $associatedCosts = $this->associatedCosts($input->associatedCosts);
+        $associatedBillableCents = array_sum(array_column(array_filter($associatedCosts, fn (array $cost): bool => $cost['is_billable']), 'total_cents'));
+        $associatedTaxableCents = array_sum(array_column(array_filter($associatedCosts, fn (array $cost): bool => $cost['is_billable'] && $cost['is_taxable']), 'total_cents'));
+        $internalCostCents = array_sum(array_column(array_filter($associatedCosts, fn (array $cost): bool => $cost['is_internal_cost']), 'total_cents'));
+        $surchargeCents = $tariffSurchargeCents + $associatedBillableCents;
 
         $taxPercentage = $input->taxPercentage
             ?? $tariff->tax_percentage
             ?? (string) config('skyvip.pricing.tax_percentage', '0.000');
-        $taxableCents = $baseCents - $discountCents + $surchargeCents;
+        $subtotalCents = $baseCents - $discountCents + $tariffSurchargeCents + $associatedBillableCents;
+        $taxableCents = $baseCents - $discountCents + $tariffSurchargeCents + $associatedTaxableCents;
         $taxCents = $this->percentageOf($taxableCents, $taxPercentage);
-        $totalCents = $taxableCents + $taxCents;
+        $totalCents = $subtotalCents + $taxCents;
 
         $currency = $rate->currency ?: $tariff->currency ?: (string) config('skyvip.pricing.currency', 'USD');
+        $aircraft = Aircraft::query()->find($input->aircraftId);
+        $operationalHourlyCost = (string) ($aircraft?->aircraft_hourly_cost ?? '0.0000');
+        $standardOperationalCostCents = $this->operationalMinutesCost($flightMinutes, $operationalHourlyCost);
+        $estimatedCostCents = $standardOperationalCostCents + $internalCostCents;
         $snapshotCharges = array_map(
             fn (array $charge): array => [
                 'code' => $charge['code'],
@@ -109,6 +121,20 @@ class QuotePricingService
                 'amount' => $this->centsToMoney($taxCents),
             ],
             'surcharges' => $snapshotCharges,
+            'associated_costs' => array_map(fn (array $cost): array => $this->snapshotAssociatedCost($cost), $associatedCosts),
+            'summary' => [
+                'associated_billable' => $this->centsToMoney($associatedBillableCents),
+                'subtotal' => $this->centsToMoney($subtotalCents),
+                'internal_costs' => $this->centsToMoney($internalCostCents),
+                'standard_operational_cost' => $this->centsToMoney($standardOperationalCostCents),
+                'estimated_cost' => $this->centsToMoney($estimatedCostCents),
+                'estimated_margin' => $this->centsToMoney($totalCents - $estimatedCostCents),
+            ],
+            'operational_costing' => [
+                'hourly_cost' => $operationalHourlyCost,
+                'fuel_included' => true,
+                'source' => 'aircraft.aircraft_hourly_cost',
+            ],
         ];
 
         return new QuotePrice(
@@ -124,6 +150,10 @@ class QuotePricingService
             taxAmount: $this->centsToMoney($taxCents),
             surchargeAmount: $this->centsToMoney($surchargeCents),
             totalAmount: $this->centsToMoney($totalCents),
+            associatedBillableAmount: $this->centsToMoney($associatedBillableCents),
+            internalCostAmount: $this->centsToMoney($internalCostCents),
+            estimatedCostAmount: $this->centsToMoney($estimatedCostCents),
+            estimatedMarginAmount: $this->centsToMoney($totalCents - $estimatedCostCents),
             charges: array_map(
                 fn (array $charge): array => [
                     'code' => $charge['code'],
@@ -136,8 +166,68 @@ class QuotePricingService
                 ],
                 $charges,
             ),
+            associatedCosts: array_map(fn (array $cost): array => $this->snapshotAssociatedCost($cost), $associatedCosts),
             snapshot: $snapshot,
         );
+    }
+
+    /**
+     * @param  list<QuoteAssociatedCostData>  $costs
+     * @return list<array<string, mixed>>
+     */
+    private function associatedCosts(array $costs): array
+    {
+        return array_map(function (QuoteAssociatedCostData $cost): array {
+            $quantity = $this->decimalToUnits($cost->quantity, 2);
+            $unitAmount = $this->decimalToUnits($cost->unitAmount, 4);
+
+            if ($quantity <= 0 || $unitAmount < 0) {
+                throw new InvalidArgumentException('La cantidad y el valor unitario de un concepto deben ser decimales válidos no negativos.');
+            }
+
+            if (! $cost->isBillable && ! $cost->isInternalCost) {
+                throw new InvalidArgumentException('Cada concepto debe ser cobrable o registrarse como costo interno.');
+            }
+
+            return [
+                'concept_id' => $cost->conceptId,
+                'description' => $cost->description,
+                'quantity' => $this->unitsToDecimal($quantity, 2),
+                'unit_amount' => $this->unitsToDecimal($unitAmount, 4),
+                'total_cents' => intdiv(($quantity * $unitAmount) + 5000, 10000),
+                'is_billable' => $cost->isBillable,
+                'is_internal_cost' => $cost->isInternalCost,
+                'is_taxable' => $cost->isTaxable,
+                'notes' => $cost->notes,
+                'sort_order' => $cost->sortOrder,
+            ];
+        }, $costs);
+    }
+
+    private function operationalMinutesCost(int $minutes, string $hourlyCost): int
+    {
+        if (preg_match('/^(\d{1,8})(?:\.(\d{1,4}))?$/', $hourlyCost, $matches) !== 1) {
+            return 0;
+        }
+
+        $rateCents = intdiv((((int) $matches[1] * 10000) + (int) str_pad($matches[2] ?? '', 4, '0')) + 50, 100);
+
+        return intdiv(($minutes * $rateCents) + 30, 60);
+    }
+
+    /**
+     * @param  array<string, mixed>  $cost
+     * @return array<string, mixed>
+     */
+    private function snapshotAssociatedCost(array $cost): array
+    {
+        $totalCents = $cost['total_cents'];
+        unset($cost['total_cents']);
+
+        return [
+            ...$cost,
+            'total_amount' => $this->centsToMoney($totalCents),
+        ];
     }
 
     private function tariff(QuotePricingInput $input): TariffVersion
@@ -366,6 +456,11 @@ class QuotePricingService
     private function centsToMoney(int $cents): string
     {
         return sprintf('%d.%02d', intdiv($cents, 100), abs($cents % 100));
+    }
+
+    private function unitsToDecimal(int $units, int $scale): string
+    {
+        return sprintf('%d.%0'.$scale.'d', intdiv($units, 10 ** $scale), abs($units % (10 ** $scale)));
     }
 
     private function decimalToUnits(string $amount, int $scale): int
