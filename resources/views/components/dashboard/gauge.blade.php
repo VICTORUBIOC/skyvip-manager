@@ -17,7 +17,7 @@
 
     $toneConfiguration = match ($tone) {
         'success' => [
-            'stroke' => 'stroke-emerald-400',
+            'stroke' => '#34d399',
             'text' => 'text-emerald-400',
             'iconBackground' => 'bg-emerald-500/10',
             'iconBorder' => 'border-emerald-500/20',
@@ -25,7 +25,7 @@
             'shadow' => 'drop-shadow-[0_0_8px_rgba(52,211,153,0.40)]',
         ],
         'warning' => [
-            'stroke' => 'stroke-amber-400',
+            'stroke' => '#fbbf24',
             'text' => 'text-amber-400',
             'iconBackground' => 'bg-amber-500/10',
             'iconBorder' => 'border-amber-500/20',
@@ -33,7 +33,7 @@
             'shadow' => 'drop-shadow-[0_0_8px_rgba(251,191,36,0.40)]',
         ],
         'danger' => [
-            'stroke' => 'stroke-orange-500',
+            'stroke' => '#f97316',
             'text' => 'text-orange-400',
             'iconBackground' => 'bg-orange-500/10',
             'iconBorder' => 'border-orange-500/20',
@@ -41,7 +41,7 @@
             'shadow' => 'drop-shadow-[0_0_8px_rgba(249,115,22,0.40)]',
         ],
         default => [
-            'stroke' => 'stroke-sky-400',
+            'stroke' => '#38bdf8',
             'text' => 'text-sky-400',
             'iconBackground' => 'bg-sky-500/10',
             'iconBorder' => 'border-sky-500/20',
@@ -117,7 +117,8 @@
                     stroke-linecap="round"
                     pathLength="100"
                     stroke-dasharray="{{ $displayPercentage }} 100"
-                    class="{{ $toneConfiguration['stroke'] }} {{ $toneConfiguration['shadow'] }}"
+                    stroke="{{ $toneConfiguration['stroke'] }}"
+                    class="{{ $toneConfiguration['shadow'] }}"
                 />
 
                 {{-- Marcas --}}

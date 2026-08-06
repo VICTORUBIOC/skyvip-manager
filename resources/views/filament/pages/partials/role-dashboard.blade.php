@@ -62,6 +62,13 @@
     ];
 
     $quickActions = $dashboard['quick_actions'] ?? [];
+    $fuelConsumption = $dashboard['fuel_consumption'] ?? null;
+    $flightVariations = $dashboard['flight_variations'] ?? null;
+
+    $periodFilter = $dashboard['period_filter'] ?? [];
+    $periodFilterState = ($periodFilter['enabled'] ?? false)
+        ? $this->dashboardPeriodFilter()
+        : null;
 
     $donutGradient = $fleet['donut_gradient']
         ?? '#334155 0% 100%';
@@ -125,8 +132,12 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                        @if ($periodFilterState)
                         <div
-                            x-data="{ period: 'day' }"
+                            x-data="{
+                                mode: @js($periodFilterState['mode']),
+                                values: @js($periodFilterState['values']),
+                            }"
                             class="rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2"
                         >
                             <div class="flex items-center justify-between gap-4">
@@ -142,8 +153,8 @@
                                     @foreach (['day' => 'Día', 'week' => 'Semana', 'month' => 'Mes'] as $period => $label)
                                         <button
                                             type="button"
-                                            x-on:click="period = '{{ $period }}'"
-                                            x-bind:class="period === '{{ $period }}'
+                                            x-on:click="mode = '{{ $period }}'"
+                                            x-bind:class="mode === '{{ $period }}'
                                                 ? 'bg-sky-500 text-white shadow-sm'
                                                 : 'text-slate-500 hover:text-slate-200'"
                                             class="rounded px-1.5 py-1 text-[9px] font-semibold transition sm:px-2"
@@ -154,11 +165,11 @@
                                 </div>
                             </div>
 
-                            <div class="mt-2">
+                            <div class="mt-2 space-y-2">
                                 <input
-                                    x-show="period === 'day'"
+                                    x-show="mode === 'day'"
+                                    x-model="values.day"
                                     type="date"
-                                    value="{{ now()->timezone('America/Guayaquil')->toDateString() }}"
                                     aria-label="Seleccionar día"
                                     class="w-full border-0 bg-transparent p-0 text-xs font-medium text-slate-200
                                         [color-scheme:dark] focus:ring-0"
@@ -166,9 +177,9 @@
 
                                 <input
                                     x-cloak
-                                    x-show="period === 'week'"
+                                    x-show="mode === 'week'"
+                                    x-model="values.week"
                                     type="week"
-                                    value="{{ now()->timezone('America/Guayaquil')->format('o-\\WW') }}"
                                     aria-label="Seleccionar semana"
                                     class="w-full border-0 bg-transparent p-0 text-xs font-medium text-slate-200
                                         [color-scheme:dark] focus:ring-0"
@@ -176,15 +187,27 @@
 
                                 <input
                                     x-cloak
-                                    x-show="period === 'month'"
+                                    x-show="mode === 'month'"
+                                    x-model="values.month"
                                     type="month"
-                                    value="{{ now()->timezone('America/Guayaquil')->format('Y-m') }}"
                                     aria-label="Seleccionar mes"
                                     class="w-full border-0 bg-transparent p-0 text-xs font-medium text-slate-200
                                         [color-scheme:dark] focus:ring-0"
                                 />
+
+                                <button
+                                    type="button"
+                                    x-on:click="$wire.applyDashboardPeriod(mode, values[mode])"
+                                    wire:loading.attr="disabled"
+                                    wire:target="applyDashboardPeriod"
+                                    class="w-full rounded bg-sky-500 px-2 py-1 text-[9px] font-semibold text-white transition hover:bg-sky-400 disabled:cursor-wait disabled:opacity-60"
+                                >
+                                    <span wire:loading.remove wire:target="applyDashboardPeriod">Aplicar período</span>
+                                    <span wire:loading wire:target="applyDashboardPeriod">Actualizando…</span>
+                                </button>
                             </div>
                         </div>
+                        @endif
 
                         <div
                             class="rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-right"
@@ -462,6 +485,101 @@
                 </div>
             </section>
 
+            @if (is_array($fuelConsumption))
+            <section
+                class="overflow-hidden rounded-xl border border-slate-700 bg-slate-900
+                    shadow-lg shadow-black/20"
+            >
+                <div
+                    class="flex items-center justify-between border-b border-slate-700 bg-slate-800/70
+                        px-4 py-3"
+                >
+                    <div class="flex items-center gap-2">
+                        <div
+                            class="grid size-8 place-items-center rounded-lg border border-amber-500/20
+                                bg-amber-500/10 text-amber-400"
+                        >
+                            <x-filament::icon icon="heroicon-m-fire" class="size-4" />
+                        </div>
+
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Consumo de combustible
+                            </h2>
+
+                            <p class="mt-0.5 text-[9px] text-slate-500">
+                                Galones consumidos en el período seleccionado
+                            </p>
+                        </div>
+                    </div>
+
+                    <span
+                        class="rounded-full border border-amber-500/20 bg-amber-500/10 px-2.5 py-1
+                            font-mono text-[10px] font-semibold text-amber-300"
+                    >
+                        {{ $fuelConsumption['total_gallons'] ?? '0.00' }} gal
+                    </span>
+                </div>
+
+                @if (!empty($fuelConsumption['items']))
+                    <div class="p-3">
+                        <div class="overflow-x-auto pb-2">
+                            <svg
+                                viewBox="0 0 1000 280"
+                                preserveAspectRatio="none"
+                                role="img"
+                                aria-label="Evolución de galones consumidos"
+                                class="h-52 min-w-[360px] w-full"
+                            >
+                                <path d="M 0 250 H 1000" class="stroke-slate-700" stroke-width="2" />
+                                <path d="M 0 140 H 1000" class="stroke-slate-800" stroke-width="1" />
+                                <path d="M 0 30 H 1000" class="stroke-slate-800" stroke-width="1" />
+                                <polyline
+                                    points="{{ $fuelConsumption['line_points'] }}"
+                                    fill="none"
+                                    class="stroke-amber-400"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="7"
+                                />
+                                @foreach ($fuelConsumption['items'] as $point)
+                                    <circle
+                                        cx="{{ $point['x'] }}"
+                                        cy="{{ $point['y'] }}"
+                                        r="10"
+                                        class="fill-slate-950 stroke-amber-300"
+                                        stroke-width="5"
+                                    >
+                                        <title>{{ $point['label'] }} · {{ $point['gallons'] }} galones</title>
+                                    </circle>
+                                @endforeach
+                            </svg>
+                        </div>
+
+                        <div class="cockpit-scrollbar flex gap-3 overflow-x-auto pt-1">
+                            @foreach ($fuelConsumption['items'] as $point)
+                                <div class="min-w-20 rounded-md border border-slate-700 bg-slate-950/60 px-2 py-1.5">
+                                    <div class="truncate text-[9px] text-slate-500">{{ $point['label'] }}</div>
+                                    <div class="mt-0.5 font-mono text-[11px] font-semibold text-amber-300">
+                                        {{ $point['gallons'] }} gal
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @else
+                    <div class="grid min-h-44 place-items-center px-6 text-center">
+                        <div>
+                            <x-filament::icon icon="heroicon-m-beaker" class="mx-auto size-8 text-slate-600" />
+                            <p class="mt-2 text-sm font-medium text-slate-300">Sin consumo registrado</p>
+                            <p class="mt-1 text-xs text-slate-500">
+                                No existen parámetros de combustible válidos en este período.
+                            </p>
+                        </div>
+                    </div>
+                @endif
+            </section>
+            @else
             {{-- Alertas críticas --}}
             <section
                 class="overflow-hidden rounded-xl border border-slate-700 bg-slate-900
@@ -625,6 +743,101 @@
                     @endforelse
                 </div>
             </section>
+            @endif
+
+            @if (is_array($flightVariations))
+            <section
+                class="overflow-hidden rounded-xl border border-slate-700 bg-slate-900
+                    shadow-lg shadow-black/20"
+            >
+                <div
+                    class="flex items-center justify-between border-b border-slate-700 bg-slate-800/70
+                        px-4 py-3"
+                >
+                    <div class="flex items-center gap-2">
+                        <div
+                            class="grid size-8 place-items-center rounded-lg border border-violet-500/20
+                                bg-violet-500/10 text-violet-300"
+                        >
+                            <x-filament::icon icon="heroicon-m-arrows-up-down" class="size-4" />
+                        </div>
+
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">
+                                Variación por vuelo
+                            </h2>
+
+                            <p class="mt-0.5 text-[9px] text-slate-500">
+                                Costo real menos costo estimado · línea central: USD 0.00
+                            </p>
+                        </div>
+                    </div>
+
+                    <span class="font-mono text-[10px] text-slate-500">
+                        ± {{ $flightVariations['maximum'] ?? 'USD 0.00' }}
+                    </span>
+                </div>
+
+                @if (!empty($flightVariations['items']))
+                    <div class="p-3">
+                        <div class="overflow-x-auto pb-2">
+                            <svg
+                                viewBox="0 0 1000 280"
+                                preserveAspectRatio="none"
+                                role="img"
+                                aria-label="Variación de costo por vuelo"
+                                class="h-52 min-w-[360px] w-full"
+                            >
+                                <path d="M 0 40 H 1000" class="stroke-slate-800" stroke-width="1" />
+                                <path d="M 0 140 H 1000" class="stroke-slate-500" stroke-dasharray="12 10" stroke-width="2" />
+                                <path d="M 0 240 H 1000" class="stroke-slate-800" stroke-width="1" />
+                                <polyline
+                                    points="{{ $flightVariations['line_points'] }}"
+                                    fill="none"
+                                    class="stroke-violet-300"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="6"
+                                />
+                                @foreach ($flightVariations['items'] as $point)
+                                    <circle
+                                        cx="{{ $point['x'] }}"
+                                        cy="{{ $point['y'] }}"
+                                        r="10"
+                                        class="fill-slate-950 {{ $point['tone'] === 'danger' ? 'stroke-red-400' : ($point['tone'] === 'success' ? 'stroke-emerald-400' : 'stroke-slate-400') }}"
+                                        stroke-width="5"
+                                    >
+                                        <title>{{ $point['label'] }} · {{ $point['variation'] }} · {{ $point['status'] }}</title>
+                                    </circle>
+                                @endforeach
+                            </svg>
+                        </div>
+
+                        <div class="cockpit-scrollbar flex gap-3 overflow-x-auto pt-1">
+                            @foreach ($flightVariations['items'] as $point)
+                                <div class="min-w-28 rounded-md border border-slate-700 bg-slate-950/60 px-2 py-1.5">
+                                    <div class="truncate text-[9px] text-slate-500">{{ $point['label'] }}</div>
+                                    <div class="mt-0.5 font-mono text-[11px] font-semibold {{ $point['tone'] === 'danger' ? 'text-red-300' : ($point['tone'] === 'success' ? 'text-emerald-300' : 'text-slate-300') }}">
+                                        {{ $point['variation'] }}
+                                    </div>
+                                    <div class="mt-0.5 text-[9px] text-slate-500">{{ $point['status'] }}</div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @else
+                    <div class="grid min-h-44 place-items-center px-6 text-center">
+                        <div>
+                            <x-filament::icon icon="heroicon-m-chart-bar-square" class="mx-auto size-8 text-slate-600" />
+                            <p class="mt-2 text-sm font-medium text-slate-300">Sin variaciones comparables</p>
+                            <p class="mt-1 text-xs text-slate-500">
+                                Se requiere un costo estimado y un vuelo cerrado en el período.
+                            </p>
+                        </div>
+                    </div>
+                @endif
+            </section>
+            @endif
         </div>
 
         {{-- Flota y panel analítico --}}
@@ -814,32 +1027,10 @@
                         </div>
                     </div>
 
-                    @if (($primary['type'] ?? null) === 'trend')
-                        <div
-                            class="inline-flex w-fit rounded-lg border border-slate-700 bg-slate-950 p-1"
-                        >
-                            <button
-                                type="button"
-                                wire:click="$set('trendDays', 7)"
-                                class="rounded-md px-3 py-1.5 text-[10px] font-semibold transition
-                                    {{ ($primary['range'] ?? 7) === 7
-                                        ? 'bg-sky-500 text-white shadow'
-                                        : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}"
-                            >
-                                7 días
-                            </button>
-
-                            <button
-                                type="button"
-                                wire:click="$set('trendDays', 30)"
-                                class="rounded-md px-3 py-1.5 text-[10px] font-semibold transition
-                                    {{ ($primary['range'] ?? 7) === 30
-                                        ? 'bg-sky-500 text-white shadow'
-                                        : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}"
-                            >
-                                30 días
-                            </button>
-                        </div>
+                    @if (($primary['type'] ?? null) === 'trend' && $periodFilterState)
+                        <span class="rounded-md border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-[10px] text-slate-400">
+                            {{ $periodFilterState['label'] }}
+                        </span>
                     @endif
                 </div>
 

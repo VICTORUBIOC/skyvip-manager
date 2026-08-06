@@ -77,6 +77,7 @@ class CalculateDirectFlightMargin
         return FlightFinancialEntry::query()
             ->where('flight_id', $flight->id)
             ->where('category', FinancialCategory::DirectCost->value)
+            ->where('source', '!=', FinancialEntrySource::FuelConsumption->value)
             ->get()
             ->sum(fn (FlightFinancialEntry $entry): int => DecimalQuantity::fromString((string) $entry->amount, 'Direct cost amount')->minorUnits);
     }

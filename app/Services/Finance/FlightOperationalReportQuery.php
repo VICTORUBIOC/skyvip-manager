@@ -6,6 +6,7 @@ use App\Enums\Finance\FinancialEntrySource;
 use App\Models\Flight;
 use App\Models\FlightFinancialEntry;
 use App\Models\FuelMovement;
+use App\ValueObjects\AircraftHourlyCost;
 use App\ValueObjects\DecimalQuantity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -13,6 +14,7 @@ use Illuminate\Support\Collection;
 class FlightOperationalReportQuery
 {
     public function __construct(private readonly FlightCostingService $costing) {}
+
     /**
      * @return Collection<int, array<string, string|null>>
      */
@@ -87,18 +89,22 @@ class FlightOperationalReportQuery
         if ($minutes === null) {
             return null;
         }
-        $rate = $this->decimal($flight->aircraft?->aircraft_hourly_cost
-            ?? config('skyvip.finance.direct_costs.maintenance_reserve_per_flight_hour_usd'));
-        if ($rate === null) {
+        $rateValue = $flight->aircraft?->aircraft_hourly_cost
+            ?? config('skyvip.finance.direct_costs.maintenance_reserve_per_flight_hour_usd');
+        if (! is_string($rateValue)) {
             return null;
         }
 
-        return DecimalQuantity::fromMinorUnits(intdiv((DecimalQuantity::fromString($rate, 'Aircraft hourly cost')->minorUnits * $minutes) + 30, 60))->value;
+        $rate = AircraftHourlyCost::fromString($rateValue);
+
+        return DecimalQuantity::fromMinorUnits(intdiv(($rate->tenThousandths * $minutes) + 3000, 6000))->value;
     }
 
     private function addMoney(string $first, string $second): string
     {
-        return DecimalQuantity::fromMinorUnits(DecimalQuantity::fromString($first, 'Fuel cost')->minorUnits + DecimalQuantity::fromString($second, 'Aircraft cost')->minorUnits)->value;
+        return DecimalQuantity::fromMinorUnits(
+            $this->money($first, 'Fuel cost')->minorUnits + $this->money($second, 'Aircraft cost')->minorUnits,
+        )->value;
     }
 
     private function perHour(string $amount, int $minutes): string
@@ -124,12 +130,27 @@ class FlightOperationalReportQuery
 
     private function decimal(mixed $value): ?string
     {
-        if (! is_string($value) || preg_match('/^\d{1,8}(\.\d{1,4})?$/', $value) !== 1) {
+        if (! is_string($value)) {
             return null;
         }
-        [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
 
-        return DecimalQuantity::fromString($whole.'.'.str_pad(substr($fraction, 0, 2), 2, '0'), 'Report value')->value;
+        try {
+            return $this->money($value, 'Report value')->value;
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
+    }
+
+    private function money(string $value, string $label): DecimalQuantity
+    {
+        if (preg_match('/^(\d{1,8})(?:\.(\d{1,4}))?$/', $value, $matches) !== 1) {
+            throw new \InvalidArgumentException("{$label} must be a non-negative decimal with up to four decimals.");
+        }
+
+        $tenThousandths = (int) str_pad($matches[2] ?? '', 4, '0');
+        $minorUnits = ((int) $matches[1] * 100) + intdiv($tenThousandths + 50, 100);
+
+        return DecimalQuantity::fromMinorUnits($minorUnits);
     }
 
     private function formatSignedMoney(int $cents): string

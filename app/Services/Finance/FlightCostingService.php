@@ -19,7 +19,8 @@ class FlightCostingService
         $estimatedMinutes = (int) ($flight->quote?->quoted_flight_minutes ?? 0);
         $realMinutes = (int) ($flight->parameters?->flight_minutes ?? 0);
         $estimatedAdditional = $this->quoteInternalCosts($flight);
-        $realAdditional = $this->realAdditionalCosts($flight);
+        $refillCosts = $this->inFlightRefillCosts($flight);
+        $realAdditional = $this->realAdditionalCosts($flight, $refillCosts);
         $estimated = $this->minutesAtRate($estimatedMinutes, $hourlyRate) + $estimatedAdditional;
         $real = $this->minutesAtRate($realMinutes, $hourlyRate) + $realAdditional;
         $deviation = $real - $estimated;
@@ -38,6 +39,7 @@ class FlightCostingService
             'is_over_estimate' => $real > $estimated,
             'estimated_additional_cost' => $this->money($estimatedAdditional),
             'real_additional_cost' => $this->money($realAdditional),
+            'additional_refill_cost' => $this->money($refillCosts),
         ];
     }
 
@@ -54,17 +56,20 @@ class FlightCostingService
             ->sum(fn ($cost): int => DecimalQuantity::fromString((string) $cost->total_amount, 'Costo estimado')->minorUnits);
     }
 
-    private function realAdditionalCosts(Flight $flight): int
+    private function realAdditionalCosts(Flight $flight, int $refillCosts): int
     {
         $waiting = $flight->waitingTimes->where('is_internal_cost', true)
             ->sum(fn (FlightWaitingTime $item): int => DecimalQuantity::fromString((string) $item->total_amount, 'Espera')->minorUnits);
         $expenses = $flight->operationalExpenses
             ->filter(fn (FlightOperationalExpense $item): bool => $item->is_internal_cost && ! $item->is_included)
             ->sum(fn (FlightOperationalExpense $item): int => DecimalQuantity::fromString((string) $item->total_amount, 'Gasto operativo')->minorUnits);
-        $refills = $flight->inFlightRefills
-            ->sum(fn (FuelMovement $item): int => $this->costToCents((string) ($item->total_cost ?? '0.0000')));
+        return $waiting + $expenses + $refillCosts;
+    }
 
-        return $waiting + $expenses + $refills;
+    private function inFlightRefillCosts(Flight $flight): int
+    {
+        return $flight->inFlightRefills
+            ->sum(fn (FuelMovement $item): int => $this->costToCents((string) ($item->total_cost ?? '0.0000')));
     }
 
     private function minutesAtRate(int $minutes, string $rate): int

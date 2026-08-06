@@ -8,6 +8,7 @@ use App\Enums\Flights\FlightStatus;
 use App\Filament\Pages\FlightDetail;
 use App\Models\Alert;
 use App\Models\Flight;
+use App\ValueObjects\DashboardPeriod;
 use Carbon\CarbonInterface;
 
 final class DashboardListsQuery
@@ -53,6 +54,27 @@ final class DashboardListsQuery
                 });
             })
             ->whereDate('scheduled_departure_at', $today)
+            ->orderBy('scheduled_departure_at')
+            ->limit(6)
+            ->get()
+            ->map(fn (Flight $flight): array => $this->flightRow($flight))
+            ->all();
+    }
+
+    /**
+     * @return array<int, array<string, string|int|null>>
+     */
+    public function flightsInPeriod(DashboardPeriod $period, ?int $userId = null, bool $assignedOnly = false): array
+    {
+        return Flight::query()
+            ->with(['aircraft.aircraftModel', 'route.originAirport', 'route.destinationAirport', 'pilot'])
+            ->when($assignedOnly && $userId !== null, function ($query) use ($userId): void {
+                $query->where(function ($nested) use ($userId): void {
+                    $nested->whereHas('pilot', fn ($pilotQuery) => $pilotQuery->where('user_id', $userId))
+                        ->orWhereHas('instructor', fn ($pilotQuery) => $pilotQuery->where('user_id', $userId));
+                });
+            })
+            ->whereBetween('scheduled_departure_at', [$period->startsAt->utc(), $period->endsAt->utc()])
             ->orderBy('scheduled_departure_at')
             ->limit(6)
             ->get()

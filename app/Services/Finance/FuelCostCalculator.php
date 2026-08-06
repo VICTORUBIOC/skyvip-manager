@@ -4,25 +4,26 @@ namespace App\Services\Finance;
 
 use App\Models\Aircraft;
 use App\ValueObjects\DecimalQuantity;
-use InvalidArgumentException;
+use App\ValueObjects\FuelUnitCost;
 
 class FuelCostCalculator
 {
-    public function unitCost(?Aircraft $aircraft = null): DecimalQuantity
+    public function unitCost(?Aircraft $aircraft = null): FuelUnitCost
     {
-        return DecimalQuantity::fromString(
+        return FuelUnitCost::fromString(
             (string) ($aircraft?->fuel_unit_cost
                 ?? config('skyvip.finance.direct_costs.fuel_unit_cost_usd', '0.00')),
             'Fuel unit cost',
         );
     }
 
-    public function total(DecimalQuantity $gallons, DecimalQuantity $unitCost): DecimalQuantity
+    public function fromUnitCost(string $value, string $label = 'Fuel unit cost'): FuelUnitCost
     {
-        if ($unitCost->minorUnits < 0) {
-            throw new InvalidArgumentException('Fuel unit cost must be non-negative.');
-        }
+        return FuelUnitCost::fromString($value, $label);
+    }
 
-        return DecimalQuantity::fromMinorUnits(intdiv(($gallons->minorUnits * $unitCost->minorUnits) + 50, 100));
+    public function total(DecimalQuantity $gallons, FuelUnitCost $unitCost): DecimalQuantity
+    {
+        return DecimalQuantity::fromMinorUnits(intdiv(($gallons->minorUnits * $unitCost->tenThousandths) + 5000, 10000));
     }
 }

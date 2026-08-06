@@ -2,45 +2,41 @@
 
 namespace App\Services\Dashboard;
 
-use App\Enums\Finance\FinancialCategory;
-use App\Enums\Finance\FinancialEntrySource;
-use App\Models\FlightFinancialEntry;
 use App\Models\CollectionPayment;
+use App\Services\Finance\OperationalCostPeriodQuery;
+use App\ValueObjects\DashboardPeriod;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Collection;
 
 final readonly class RevenueCostTrendQuery
 {
-    public function __construct(private DashboardMoney $money) {}
+    public function __construct(
+        private DashboardMoney $money,
+        private OperationalCostPeriodQuery $operationalCosts,
+    ) {}
 
     /**
      * @return array{range: int, days: array<int, array<string, int|string>>, max_cents: int}
      */
-    public function get(int $days = 7): array
+    public function get(?DashboardPeriod $period = null): array
     {
-        $range = in_array($days, [7, 30], true) ? $days : 7;
-        $today = CarbonImmutable::now(config('app.timezone'))->startOfDay();
-        $start = $today->subDays($range - 1);
+        $period ??= DashboardPeriod::fromInput('week', DashboardPeriod::defaultInputFor('week'));
+        $range = $period->days();
+        $start = $period->startsAt;
+        $end = $period->endsAt;
 
-        $entries = FlightFinancialEntry::query()
-            ->with('flight')
-            ->whereHas('flight', function ($query) use ($start, $today): void {
-                $query
-                    ->whereBetween('scheduled_departure_at', [$start->startOfDay()->utc(), $today->endOfDay()->utc()])
-                    ->orWhereBetween('actual_departure_at', [$start->startOfDay()->utc(), $today->endOfDay()->utc()])
-                    ->orWhereBetween('operationally_closed_at', [$start->startOfDay()->utc(), $today->endOfDay()->utc()])
-                    ->orWhereBetween('administratively_closed_at', [$start->startOfDay()->utc(), $today->endOfDay()->utc()]);
-            })
+        $costRecords = $this->operationalCosts->get($period);
+        $collections = CollectionPayment::query()
+            ->where('status', 'valid')
+            ->whereNull('voided_at')
+            ->whereBetween('paid_on', [$start->toDateString(), $end->toDateString()])
             ->get();
-        $collections = CollectionPayment::query()->where('status', 'valid')->whereBetween('paid_on', [$start->toDateString(), $today->toDateString()])->get();
 
         $daysData = collect(range(0, $range - 1))
             ->map(fn (int $offset): CarbonImmutable => $start->addDays($offset))
-            ->map(function (CarbonImmutable $day) use ($entries, $collections): array {
-                $dayEntries = $this->entriesForOperationalDay($entries, $day);
+            ->map(function (CarbonImmutable $day) use ($costRecords, $collections): array {
                 $revenue = $collections->filter(fn (CollectionPayment $payment): bool => $payment->paid_on?->toDateString() === $day->toDateString())
                     ->sum(fn (CollectionPayment $payment): int => $this->money->centsFromDecimal((string) $payment->amount));
-                $costs = $this->sumCategory($dayEntries, FinancialCategory::DirectCost);
+                $costs = $costRecords->where('operational_date', $day->toDateString())->sum('cost_cents');
                 $margin = $revenue - $costs;
 
                 return [
@@ -75,41 +71,4 @@ final readonly class RevenueCostTrendQuery
         ];
     }
 
-    /**
-     * @param  Collection<int, FlightFinancialEntry>  $entries
-     * @return Collection<int, FlightFinancialEntry>
-     */
-    private function entriesForOperationalDay(Collection $entries, CarbonImmutable $day): Collection
-    {
-        return $entries->filter(function (FlightFinancialEntry $entry) use ($day): bool {
-            $flight = $entry->flight;
-            $operationalAt = $flight?->actual_departure_at
-                ?? $flight?->operationally_closed_at
-                ?? $flight?->administratively_closed_at
-                ?? $flight?->scheduled_departure_at;
-
-            return $operationalAt?->timezone(config('app.timezone'))->isSameDay($day) ?? false;
-        });
-    }
-
-    /**
-     * @param  Collection<int, FlightFinancialEntry>  $entries
-     */
-    private function sumCategory(Collection $entries, FinancialCategory $category): int
-    {
-        return $entries
-            ->where('category', $category)
-            ->sum(fn (FlightFinancialEntry $entry): int => $this->money->centsFromDecimal((string) $entry->amount));
-    }
-
-    /**
-     * @param  Collection<int, FlightFinancialEntry>  $entries
-     */
-    public function sumFuelCosts(Collection $entries): int
-    {
-        return $entries
-            ->where('category', FinancialCategory::DirectCost)
-            ->where('source', FinancialEntrySource::FuelConsumption)
-            ->sum(fn (FlightFinancialEntry $entry): int => $this->money->centsFromDecimal((string) $entry->amount));
-    }
 }

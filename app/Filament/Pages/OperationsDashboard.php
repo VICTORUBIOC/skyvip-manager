@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\Access\PermissionName;
+use App\Filament\Pages\Concerns\InteractsWithDashboardPeriod;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Services\Dashboard\OperationsDashboardQuery;
 use BackedEnum;
@@ -11,6 +12,7 @@ use UnitEnum;
 
 class OperationsDashboard extends Page
 {
+    use InteractsWithDashboardPeriod;
     use RequiresPanelPermission;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-squares-2x2';
@@ -38,6 +40,6 @@ class OperationsDashboard extends Page
      */
     public function dashboardData(): array
     {
-        return app(OperationsDashboardQuery::class)->get();
+        return app(OperationsDashboardQuery::class)->get($this->dashboardPeriod());
     }
 }

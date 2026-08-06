@@ -2,20 +2,20 @@
 
 namespace App\Services\Dashboard;
 
-use App\Enums\Finance\FinancialCategory;
-use App\Enums\Finance\FinancialEntrySource;
 use App\Enums\Flights\FlightStatus;
-use App\Models\Flight;
-use App\Models\FlightFinancialEntry;
 use App\Models\CollectionPayment;
-use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use App\Models\Flight;
+use App\Services\Finance\OperationalCostPeriodQuery;
+use App\ValueObjects\DashboardPeriod;
 
 final readonly class ManagementDashboardQuery
 {
     public function __construct(
         private DashboardMoney $money,
         private RevenueCostTrendQuery $trendQuery,
+        private OperationalCostPeriodQuery $operationalCosts,
+        private FuelConsumptionTrendQuery $fuelTrendQuery,
+        private FlightVariationTrendQuery $flightVariationTrendQuery,
         private DashboardListsQuery $listsQuery,
         private FleetSummaryQuery $fleetSummaryQuery,
     ) {}
@@ -23,56 +23,67 @@ final readonly class ManagementDashboardQuery
     /**
      * @return array<string, mixed>
      */
-    public function get(int $trendDays = 7): array
+    public function get(?DashboardPeriod $period = null): array
     {
-        $today = CarbonImmutable::now(config('app.timezone'))->startOfDay();
-        $yesterday = $today->subDay();
+        $period ??= DashboardPeriod::fromInput('day', DashboardPeriod::defaultInputFor('day'));
+        $previousPeriod = DashboardPeriod::fromInput(
+            $period->mode,
+            match ($period->mode) {
+                'week' => $period->startsAt->subWeek()->format('o-\\WW'),
+                'month' => $period->startsAt->subMonth()->format('Y-m'),
+                default => $period->startsAt->subDay()->toDateString(),
+            },
+        );
 
-        $todayEntries = $this->financialEntriesForDay($today);
-        $yesterdayEntries = $this->financialEntriesForDay($yesterday);
+        $periodCostRecords = $this->operationalCosts->get($period);
+        $previousPeriodCostRecords = $this->operationalCosts->get($previousPeriod);
 
-        $todayRevenue = $this->collectionsForDay($today);
-        $yesterdayRevenue = $this->collectionsForDay($yesterday);
-        $todayCosts = $this->sumCategory($todayEntries, FinancialCategory::DirectCost);
-        $yesterdayCosts = $this->sumCategory($yesterdayEntries, FinancialCategory::DirectCost);
-        $todayFuelCosts = $this->sumFuelCosts($todayEntries);
-        $todayMargin = $todayRevenue - $todayCosts;
-        $yesterdayMargin = $yesterdayRevenue - $yesterdayCosts;
+        $periodRevenue = $this->collectionsForPeriod($period);
+        $previousPeriodRevenue = $this->collectionsForPeriod($previousPeriod);
+        $periodCosts = $periodCostRecords->sum('cost_cents');
+        $previousPeriodCosts = $previousPeriodCostRecords->sum('cost_cents');
+        $periodFuelCosts = $periodCostRecords->sum('additional_fuel_cents');
+        $periodMargin = $periodRevenue - $periodCosts;
+        $previousPeriodMargin = $previousPeriodRevenue - $previousPeriodCosts;
+        $periodTitle = $period->mode === 'day' && $period->startsAt->isToday()
+            ? 'hoy'
+            : 'del período';
 
         return [
             'title' => 'Dashboard Gerencia',
-            'subtitle' => 'Ingresos, costos, margen provisional y operacion del dia.',
+            'subtitle' => 'Cobros válidos, costo operacional real y margen del período seleccionado.',
+            'period_filter' => ['enabled' => true, 'label' => $period->label()],
             'kpis' => [
                 [
-                    'label' => 'Facturación cobrada hoy',
-                    'value' => $this->money->formatUsd($todayRevenue),
-                    'meta' => $this->money->percentChange($todayRevenue, $yesterdayRevenue).' vs ayer',
+                    'label' => 'Facturación cobrada '.$periodTitle,
+                    'value' => $this->money->formatUsd($periodRevenue),
+                    'meta' => $this->money->percentChange($periodRevenue, $previousPeriodRevenue).' vs período anterior',
                     'tone' => 'primary',
                     'icon' => 'heroicon-o-banknotes',
-                    'trend_icon' => $todayRevenue >= $yesterdayRevenue ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down',
-                    'trend_tone' => $todayRevenue >= $yesterdayRevenue ? 'success' : 'danger',
+                    'trend_icon' => $periodRevenue >= $previousPeriodRevenue ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down',
+                    'trend_tone' => $periodRevenue >= $previousPeriodRevenue ? 'success' : 'danger',
                     'tooltip' => 'Representa exclusivamente cobros válidos con fecha real de cobro.',
                 ],
                 [
-                    'label' => 'Costos directos hoy',
-                    'value' => $this->money->formatUsd($todayCosts),
-                    'meta' => 'Combustible '.$this->money->formatUsd($todayFuelCosts).' / '.$this->money->percentOf($todayFuelCosts, $todayCosts),
+                    'label' => 'Costos operacionales '.$periodTitle,
+                    'value' => $this->money->formatUsd($periodCosts),
+                    'meta' => 'Combustible estándar incluido / '.$this->money->formatUsd($periodFuelCosts).' refills adicionales',
                     'tone' => 'warning',
                     'icon' => 'heroicon-o-fire',
-                    'tooltip' => 'Incluye costos operativos directos registrados para vuelos del dia.',
+                    'tooltip' => 'Incluye costo por hora Flight, esperas, gastos internos y refills adicionales, sin duplicarlos.',
                 ],
                 [
-                    'label' => 'Margen directo hoy',
-                    'value' => $this->money->formatUsd($todayMargin),
-                    'meta' => $this->money->percentOf($todayMargin, max(1, $todayRevenue)).' margen / '.$this->money->percentChange($todayMargin, $yesterdayMargin).' vs ayer',
-                    'tone' => $todayMargin >= 0 ? 'success' : 'danger',
+                    'label' => 'Margen operativo '.$periodTitle,
+                    'value' => $this->money->formatUsd($periodMargin),
+                    'meta' => $this->money->percentOf($periodMargin, max(1, $periodRevenue)).' margen / '.$this->money->percentChange($periodMargin, $previousPeriodMargin).' vs período anterior',
+                    'tone' => $periodMargin >= 0 ? 'success' : 'danger',
                     'icon' => 'heroicon-o-chart-bar',
-                    'tooltip' => 'Margen provisional basado en costos operativos directos.',
+                    'tooltip' => 'Cobros válidos menos costo operacional real del mismo período.',
                 ],
                 [
                     'label' => 'Vuelos activos',
-                    'value' => (string) $this->activeFlightsToday(),
-                    'meta' => $this->scheduledToday().' programados / '.$this->pendingClosureToday().' pendientes de cierre',
+                    'value' => (string) $this->activeFlightsForPeriod($period),
+                    'meta' => $this->scheduledForPeriod($period).' programados / '.$this->pendingClosureForPeriod($period).' pendientes de cierre',
                     'tone' => 'primary',
                     'icon' => 'heroicon-o-paper-airplane',
                     'tooltip' => 'Usa estados operativos equivalentes del MVP: programado, autorizado, en vuelo y aterrizado.',
@@ -81,65 +92,31 @@ final readonly class ManagementDashboardQuery
             'primary_panel' => [
                 'type' => 'trend',
                 'title' => 'Ingresos, costos y margen',
-                'range' => $trendDays,
-                'trend' => $this->trendQuery->get($trendDays),
+                'range' => $period->days(),
+                'trend' => $this->trendQuery->get($period),
             ],
             'upcoming_flights' => $this->listsQuery->upcomingFlights(),
             'alerts' => $this->listsQuery->openAlerts(),
+            'fuel_consumption' => $this->fuelTrendQuery->get($period),
+            'flight_variations' => $this->flightVariationTrendQuery->get($period),
             'fleet' => $this->fleetSummaryQuery->get(),
         ];
     }
 
-    /**
-     * @return EloquentCollection<int, FlightFinancialEntry>
-     */
-    private function financialEntriesForDay(CarbonImmutable $day): EloquentCollection
+    private function collectionsForPeriod(DashboardPeriod $period): int
     {
-        return FlightFinancialEntry::query()
-            ->with('flight')
-            ->whereHas('flight', function ($query) use ($day): void {
-                $start = $day->startOfDay()->utc();
-                $end = $day->endOfDay()->utc();
-
-                $query->whereBetween('scheduled_departure_at', [$start, $end])
-                    ->orWhereBetween('actual_departure_at', [$start, $end])
-                    ->orWhereBetween('operationally_closed_at', [$start, $end])
-                    ->orWhereBetween('administratively_closed_at', [$start, $end]);
-            })
-            ->get();
-    }
-
-    private function collectionsForDay(CarbonImmutable $day): int
-    {
-        return CollectionPayment::query()->where('status', 'valid')->whereDate('paid_on', $day->toDateString())->get()
+        return CollectionPayment::query()
+            ->where('status', 'valid')
+            ->whereNull('voided_at')
+            ->whereBetween('paid_on', [$period->startsAt->toDateString(), $period->endsAt->toDateString()])
+            ->get()
             ->sum(fn (CollectionPayment $payment): int => $this->money->centsFromDecimal((string) $payment->amount));
     }
 
-    /**
-     * @param  EloquentCollection<int, FlightFinancialEntry>  $entries
-     */
-    private function sumCategory(EloquentCollection $entries, FinancialCategory $category): int
-    {
-        return $entries
-            ->where('category', $category)
-            ->sum(fn (FlightFinancialEntry $entry): int => $this->money->centsFromDecimal((string) $entry->amount));
-    }
-
-    /**
-     * @param  EloquentCollection<int, FlightFinancialEntry>  $entries
-     */
-    private function sumFuelCosts(EloquentCollection $entries): int
-    {
-        return $entries
-            ->where('category', FinancialCategory::DirectCost)
-            ->where('source', FinancialEntrySource::FuelConsumption)
-            ->sum(fn (FlightFinancialEntry $entry): int => $this->money->centsFromDecimal((string) $entry->amount));
-    }
-
-    private function activeFlightsToday(): int
+    private function activeFlightsForPeriod(DashboardPeriod $period): int
     {
         return Flight::query()
-            ->whereDate('scheduled_departure_at', now(config('app.timezone'))->toDateString())
+            ->whereBetween('scheduled_departure_at', [$period->startsAt->utc(), $period->endsAt->utc()])
             ->whereIn('status', [
                 FlightStatus::Scheduled->value,
                 FlightStatus::PreFlight->value,
@@ -151,17 +128,17 @@ final readonly class ManagementDashboardQuery
             ->count();
     }
 
-    private function scheduledToday(): int
+    private function scheduledForPeriod(DashboardPeriod $period): int
     {
         return Flight::query()
-            ->whereDate('scheduled_departure_at', now(config('app.timezone'))->toDateString())
+            ->whereBetween('scheduled_departure_at', [$period->startsAt->utc(), $period->endsAt->utc()])
             ->count();
     }
 
-    private function pendingClosureToday(): int
+    private function pendingClosureForPeriod(DashboardPeriod $period): int
     {
         return Flight::query()
-            ->whereDate('scheduled_departure_at', now(config('app.timezone'))->toDateString())
+            ->whereBetween('scheduled_departure_at', [$period->startsAt->utc(), $period->endsAt->utc()])
             ->whereIn('status', [
                 FlightStatus::PostFlight->value,
                 FlightStatus::OperationallyClosed->value,

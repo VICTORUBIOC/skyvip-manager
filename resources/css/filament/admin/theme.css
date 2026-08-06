@@ -68,3 +68,47 @@
 .fi-badge-color-danger {
     color: var(--skyvip-danger);
 }
+
+.skyvip-request-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    background: rgb(248 250 252 / 58%);
+    opacity: 0;
+    transition: opacity 150ms ease;
+}
+
+.skyvip-request-loader[data-active='true'] {
+    pointer-events: auto;
+    opacity: 1;
+}
+
+.skyvip-request-loader__content {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    border: 1px solid var(--skyvip-border);
+    border-radius: 0.75rem;
+    background: var(--skyvip-surface);
+    padding: 0.75rem 1rem;
+    color: var(--skyvip-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgb(15 23 42 / 14%);
+}
+
+.skyvip-request-loader__spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgb(8 145 178 / 22%);
+    border-top-color: var(--skyvip-primary);
+    border-radius: 9999px;
+    animation: skyvip-request-spin 700ms linear infinite;
+}
+
+@keyframes skyvip-request-spin {
+    to { transform: rotate(360deg); }
+}

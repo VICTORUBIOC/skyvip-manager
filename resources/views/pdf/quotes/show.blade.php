@@ -75,7 +75,7 @@
         }
 
         .logo {
-            width: 135px;
+            width: 180px;
             height: auto;
         }
 
@@ -510,7 +510,7 @@
             0
         );
 
-        $costs = collect(
+        $additionalCosts = collect(
             data_get($snapshot, 'costs', [])
         )->filter(function ($cost) use ($internal) {
             return $internal
@@ -521,34 +521,13 @@
                 );
         })->values();
 
-        /*
-         * Si el snapshot no contiene conceptos, se genera la línea
-         * principal del vuelo utilizando la tarifa base.
-         */
-        if ($costs->isEmpty()) {
-            $costs = collect([
-                [
-                    'quantity' => 1,
-                    'name' => 'Vuelo ' . mb_strtoupper(
-                        $route ?: 'Servicio aéreo',
-                        'UTF-8'
-                    ),
-                    'description' => $passengerCount > 0
-                        ? '(' . $passengerCount . ' PX)'
-                        : null,
-                    'unit_amount' => data_get(
-                        $snapshot,
-                        'pricing.base_amount',
-                        0
-                    ),
-                    'total_amount' => data_get(
-                        $snapshot,
-                        'pricing.base_amount',
-                        0
-                    ),
-                ],
-            ]);
-        }
+        $costs = collect([[
+            'quantity' => 1,
+            'name' => 'Vuelo ' . mb_strtoupper($route ?: 'Servicio aéreo', 'UTF-8'),
+            'description' => $passengerCount > 0 ? '(' . $passengerCount . ' PX)' : null,
+            'unit_amount' => data_get($snapshot, 'pricing.base_amount', 0),
+            'total_amount' => data_get($snapshot, 'pricing.base_amount', 0),
+        ]])->merge($additionalCosts);
 
         $logoPath = public_path(
             'images/skyvip-logo.png'
@@ -611,6 +590,19 @@
                     $aircraft,
                     'UTF-8'
                 ) }}
+            </td>
+        </tr>
+
+        <tr>
+            <td class="label">
+                Tramo:
+            </td>
+
+            <td class="value">
+                {{ $origin ?: 'Origen pendiente' }} → {{ $destination ?: 'Destino pendiente' }}
+                @if (data_get($snapshot, 'quote.is_round_trip', false))
+                    · Ida y regreso
+                @endif
             </td>
         </tr>
     </table>

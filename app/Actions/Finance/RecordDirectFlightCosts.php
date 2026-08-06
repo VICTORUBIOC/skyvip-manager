@@ -9,6 +9,7 @@ use App\Models\FlightFinancialEntry;
 use App\Models\FuelMovement;
 use App\Services\Finance\FuelCostCalculator;
 use App\ValueObjects\DecimalQuantity;
+use App\ValueObjects\AircraftHourlyCost;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -28,11 +29,6 @@ class RecordDirectFlightCosts
 
         return DB::transaction(function () use ($flight): Collection {
             $entries = new Collection;
-
-            $fuelEntry = $this->recordFuelCost($flight);
-            if ($fuelEntry instanceof FlightFinancialEntry) {
-                $entries->push($fuelEntry);
-            }
 
             $refillEntry = $this->recordInFlightRefillCost($flight);
             if ($refillEntry instanceof FlightFinancialEntry) {
@@ -54,9 +50,9 @@ class RecordDirectFlightCosts
             ->first(fn (FuelMovement $movement): bool => $movement->source === config('skyvip.fuel.flight_consumption_source', 'flight_consumption'));
         $unitCost = $movement?->unit_cost === null
             ? $this->fuelCosts->unitCost($flight->aircraft)
-            : DecimalQuantity::fromString((string) $movement->unit_cost, 'Flight fuel unit cost');
+            : $this->fuelCosts->fromUnitCost((string) $movement->unit_cost, 'Flight fuel unit cost');
 
-        if ($unitCost->minorUnits === 0) {
+        if ($unitCost->tenThousandths === 0) {
             return null;
         }
 
@@ -91,7 +87,7 @@ class RecordDirectFlightCosts
     {
         $rate = $this->aircraftHourlyCost($flight);
 
-        if ($rate->minorUnits === 0 || $flight->parameters?->flight_minutes === null) {
+        if ($rate->tenThousandths === 0 || $flight->parameters?->flight_minutes === null) {
             return null;
         }
 
@@ -176,9 +172,9 @@ class RecordDirectFlightCosts
         return DecimalQuantity::fromMinorUnits(intdiv(($quantity->minorUnits * $unitCost->minorUnits) + 50, 100))->value;
     }
 
-    private function multiplyMinutesMoney(int $minutes, DecimalQuantity $hourlyRate): string
+    private function multiplyMinutesMoney(int $minutes, AircraftHourlyCost $hourlyRate): string
     {
-        return DecimalQuantity::fromMinorUnits(intdiv(($minutes * $hourlyRate->minorUnits) + 30, 60))->value;
+        return DecimalQuantity::fromMinorUnits(intdiv(($minutes * $hourlyRate->tenThousandths) + 3000, 6000))->value;
     }
 
     private function costToMinorUnits(string $value): int
@@ -193,12 +189,11 @@ class RecordDirectFlightCosts
         return intdiv($tenThousandths + 50, 100);
     }
 
-    private function aircraftHourlyCost(Flight $flight): DecimalQuantity
+    private function aircraftHourlyCost(Flight $flight): AircraftHourlyCost
     {
-        return DecimalQuantity::fromString(
+        return AircraftHourlyCost::fromString(
             (string) ($flight->aircraft?->aircraft_hourly_cost
                 ?? config('skyvip.finance.direct_costs.maintenance_reserve_per_flight_hour_usd', '0.00')),
-            'Aircraft hourly cost',
         );
     }
 
