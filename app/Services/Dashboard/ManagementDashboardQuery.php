@@ -3,17 +3,19 @@
 namespace App\Services\Dashboard;
 
 use App\Enums\Flights\FlightStatus;
+use App\Enums\Quotes\QuoteStatus;
 use App\Models\CollectionPayment;
 use App\Models\Flight;
-use App\Services\Finance\OperationalCostPeriodQuery;
+use App\Models\FlightParameter;
+use App\Models\Quote;
 use App\ValueObjects\DashboardPeriod;
+use Illuminate\Support\Facades\DB;
 
 final readonly class ManagementDashboardQuery
 {
     public function __construct(
         private DashboardMoney $money,
-        private RevenueCostTrendQuery $trendQuery,
-        private OperationalCostPeriodQuery $operationalCosts,
+        private QuoteCollectionTrendQuery $quoteCollectionTrend,
         private FuelConsumptionTrendQuery $fuelTrendQuery,
         private FlightVariationTrendQuery $flightVariationTrendQuery,
         private DashboardListsQuery $listsQuery,
@@ -26,74 +28,16 @@ final readonly class ManagementDashboardQuery
     public function get(?DashboardPeriod $period = null): array
     {
         $period ??= DashboardPeriod::fromInput('day', DashboardPeriod::defaultInputFor('day'));
-        $previousPeriod = DashboardPeriod::fromInput(
-            $period->mode,
-            match ($period->mode) {
-                'week' => $period->startsAt->subWeek()->format('o-\\WW'),
-                'month' => $period->startsAt->subMonth()->format('Y-m'),
-                default => $period->startsAt->subDay()->toDateString(),
-            },
-        );
-
-        $periodCostRecords = $this->operationalCosts->get($period);
-        $previousPeriodCostRecords = $this->operationalCosts->get($previousPeriod);
-
-        $periodRevenue = $this->collectionsForPeriod($period);
-        $previousPeriodRevenue = $this->collectionsForPeriod($previousPeriod);
-        $periodCosts = $periodCostRecords->sum('cost_cents');
-        $previousPeriodCosts = $previousPeriodCostRecords->sum('cost_cents');
-        $periodFuelCosts = $periodCostRecords->sum('additional_fuel_cents');
-        $periodMargin = $periodRevenue - $periodCosts;
-        $previousPeriodMargin = $previousPeriodRevenue - $previousPeriodCosts;
-        $periodTitle = $period->mode === 'day' && $period->startsAt->isToday()
-            ? 'hoy'
-            : 'del período';
-
         return [
             'title' => 'Dashboard Gerencia',
-            'subtitle' => 'Cobros válidos, costo operacional real y margen del período seleccionado.',
+            'subtitle' => 'Cobros, conversión comercial y operación del período seleccionado.',
             'period_filter' => ['enabled' => true, 'label' => $period->label()],
-            'kpis' => [
-                [
-                    'label' => 'Facturación cobrada '.$periodTitle,
-                    'value' => $this->money->formatUsd($periodRevenue),
-                    'meta' => $this->money->percentChange($periodRevenue, $previousPeriodRevenue).' vs período anterior',
-                    'tone' => 'primary',
-                    'icon' => 'heroicon-o-banknotes',
-                    'trend_icon' => $periodRevenue >= $previousPeriodRevenue ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down',
-                    'trend_tone' => $periodRevenue >= $previousPeriodRevenue ? 'success' : 'danger',
-                    'tooltip' => 'Representa exclusivamente cobros válidos con fecha real de cobro.',
-                ],
-                [
-                    'label' => 'Costos operacionales '.$periodTitle,
-                    'value' => $this->money->formatUsd($periodCosts),
-                    'meta' => 'Combustible estándar incluido / '.$this->money->formatUsd($periodFuelCosts).' refills adicionales',
-                    'tone' => 'warning',
-                    'icon' => 'heroicon-o-fire',
-                    'tooltip' => 'Incluye costo por hora Flight, esperas, gastos internos y refills adicionales, sin duplicarlos.',
-                ],
-                [
-                    'label' => 'Margen operativo '.$periodTitle,
-                    'value' => $this->money->formatUsd($periodMargin),
-                    'meta' => $this->money->percentOf($periodMargin, max(1, $periodRevenue)).' margen / '.$this->money->percentChange($periodMargin, $previousPeriodMargin).' vs período anterior',
-                    'tone' => $periodMargin >= 0 ? 'success' : 'danger',
-                    'icon' => 'heroicon-o-chart-bar',
-                    'tooltip' => 'Cobros válidos menos costo operacional real del mismo período.',
-                ],
-                [
-                    'label' => 'Vuelos activos',
-                    'value' => (string) $this->activeFlightsForPeriod($period),
-                    'meta' => $this->scheduledForPeriod($period).' programados / '.$this->pendingClosureForPeriod($period).' pendientes de cierre',
-                    'tone' => 'primary',
-                    'icon' => 'heroicon-o-paper-airplane',
-                    'tooltip' => 'Usa estados operativos equivalentes del MVP: programado, autorizado, en vuelo y aterrizado.',
-                ],
-            ],
+            'kpis' => $this->managementKpis($period),
             'primary_panel' => [
-                'type' => 'trend',
-                'title' => 'Ingresos, costos y margen',
+                'type' => 'quote_collection_trend',
+                'title' => 'Cotizaciones, cobros y cartera',
                 'range' => $period->days(),
-                'trend' => $this->trendQuery->get($period),
+                'trend' => $this->quoteCollectionTrend->get($period),
             ],
             'upcoming_flights' => $this->listsQuery->upcomingFlights(),
             'alerts' => $this->listsQuery->openAlerts(),
@@ -103,46 +47,102 @@ final readonly class ManagementDashboardQuery
         ];
     }
 
-    private function collectionsForPeriod(DashboardPeriod $period): int
+    /**
+     * @return list<array{label: string, value: string, unit: string, min: int, max: int, percentage: int, tone: string, meta: string, icon: string, target: string}>
+     */
+    private function managementKpis(DashboardPeriod $period): array
     {
-        return CollectionPayment::query()
-            ->where('status', 'valid')
-            ->whereNull('voided_at')
-            ->whereBetween('paid_on', [$period->startsAt->toDateString(), $period->endsAt->toDateString()])
-            ->get()
-            ->sum(fn (CollectionPayment $payment): int => $this->money->centsFromDecimal((string) $payment->amount));
-    }
-
-    private function activeFlightsForPeriod(DashboardPeriod $period): int
-    {
-        return Flight::query()
-            ->whereBetween('scheduled_departure_at', [$period->startsAt->utc(), $period->endsAt->utc()])
+        $range = [
+            'start' => $period->startsAt,
+            'end' => $period->endsAt,
+        ];
+        $targets = config('skyvip.dashboard.management_targets', []);
+        $collectedTarget = $this->money->centsFromDecimal((string) ($targets['collected_values'] ?? '20000.00'));
+        $convertedTarget = $this->money->centsFromDecimal((string) ($targets['converted_quotes'] ?? '30000.00'));
+        $completedTarget = (int) ($targets['completed_flights'] ?? 50);
+        $flightHoursTarget = $this->money->centsFromDecimal((string) ($targets['flight_hours'] ?? '100.00'));
+        $collected = $this->money->centsFromDecimal((string) CollectionPayment::query()
+            ->valid()
+            ->whereBetween('paid_on', [$range['start']->toDateString(), $range['end']->toDateString()])
+            ->sum('amount'));
+        $converted = $this->money->centsFromDecimal((string) Quote::query()
+            ->where('status', QuoteStatus::Converted->value)
+            ->whereBetween('converted_at', [$range['start']->utc(), $range['end']->utc()])
+            ->sum('total_amount'));
+        $completedFlights = Flight::query()
             ->whereIn('status', [
-                FlightStatus::Scheduled->value,
-                FlightStatus::PreFlight->value,
-                FlightStatus::Authorized->value,
-                FlightStatus::InFlight->value,
-                FlightStatus::Landed->value,
-                FlightStatus::PostFlight->value,
-            ])
-            ->count();
-    }
-
-    private function scheduledForPeriod(DashboardPeriod $period): int
-    {
-        return Flight::query()
-            ->whereBetween('scheduled_departure_at', [$period->startsAt->utc(), $period->endsAt->utc()])
-            ->count();
-    }
-
-    private function pendingClosureForPeriod(DashboardPeriod $period): int
-    {
-        return Flight::query()
-            ->whereBetween('scheduled_departure_at', [$period->startsAt->utc(), $period->endsAt->utc()])
-            ->whereIn('status', [
-                FlightStatus::PostFlight->value,
                 FlightStatus::OperationallyClosed->value,
+                FlightStatus::Closed->value,
             ])
+            ->whereBetween(DB::raw('coalesce(operationally_closed_at, administratively_closed_at)'), [$range['start']->utc(), $range['end']->utc()])
             ->count();
+        $flightMinutes = (int) FlightParameter::query()
+            ->join('flights', 'flights.id', '=', 'flight_parameters.flight_id')
+            ->whereIn('flights.status', [
+                FlightStatus::OperationallyClosed->value,
+                FlightStatus::Closed->value,
+            ])
+            ->whereBetween(DB::raw('coalesce(flights.operationally_closed_at, flights.administratively_closed_at)'), [$range['start']->utc(), $range['end']->utc()])
+            ->whereNotNull('flight_parameters.flight_minutes')
+            ->sum('flight_parameters.flight_minutes');
+        $flightHours = intdiv($flightMinutes * 100, 60);
+
+        return [
+            $this->gaugeKpi('Valores cobrados', $this->formatMoney($collected), 'USD', $collected, $collectedTarget, intdiv($collectedTarget, 100), 'Cobros válidos recibidos en el período seleccionado', 'heroicon-o-banknotes', $this->formatMoney($collectedTarget)),
+            $this->gaugeKpi('Cotizaciones convertidas', $this->formatMoney($converted), 'USD', $converted, $convertedTarget, intdiv($convertedTarget, 100), 'Valor comercial convertido en el período seleccionado', 'heroicon-o-document-check', $this->formatMoney($convertedTarget)),
+            $this->gaugeKpi('Vuelos completados', (string) $completedFlights, 'vuelos', $completedFlights, $completedTarget, $completedTarget, 'Cierres operacionales y administrativos del período seleccionado', 'heroicon-o-paper-airplane', $completedTarget.' vuelos'),
+            $this->gaugeKpi('Horas Flight', $this->formatHours($flightHours), 'h', $flightHours, $flightHoursTarget, intdiv($flightHoursTarget, 100), 'Horas Flight reales de vuelos completados en el período seleccionado', 'heroicon-o-clock', $this->formatHours($flightHoursTarget).' h'),
+        ];
     }
+
+    /**
+     * @return array{label: string, value: string, unit: string, min: int, max: int, percentage: int, tone: string, meta: string, icon: string, target: string}
+     */
+    private function gaugeKpi(string $label, string $value, string $unit, int $actual, int $target, int $displayMax, string $meta, string $icon, string $formattedTarget): array
+    {
+        $percentage = $target === 0 ? 0 : min(100, intdiv($actual * 100, $target));
+
+        return [
+            'label' => $label,
+            'value' => $value,
+            'unit' => $unit,
+            'min' => 0,
+            'max' => $displayMax,
+            'percentage' => $percentage,
+            'tone' => match (true) {
+                $percentage >= 100 => 'success',
+                $percentage >= 75 => 'primary',
+                $percentage >= 50 => 'warning',
+                default => 'danger',
+            },
+            'meta' => $meta,
+            'icon' => $icon,
+            'target' => $formattedTarget,
+        ];
+    }
+
+    private function formatMoney(int $cents): string
+    {
+        $sign = $cents < 0 ? '-' : '';
+        $absolute = (string) abs($cents);
+        $whole = str_pad(substr($absolute, 0, -2), 1, '0', STR_PAD_LEFT);
+        $fraction = str_pad(substr($absolute, -2), 2, '0', STR_PAD_LEFT);
+
+        return '$ '.$sign.$this->groupThousands($whole).','.$fraction;
+    }
+
+    private function formatHours(int $hundredths): string
+    {
+        $tenths = intdiv($hundredths + 5, 10);
+        $whole = intdiv($tenths, 10);
+        $fraction = $tenths % 10;
+
+        return $fraction === 0 ? (string) $whole : $whole.','.$fraction;
+    }
+
+    private function groupThousands(string $value): string
+    {
+        return implode('.', array_reverse(str_split(strrev($value), 3)));
+    }
+
 }

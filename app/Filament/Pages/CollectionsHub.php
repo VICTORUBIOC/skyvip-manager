@@ -9,23 +9,23 @@ use App\Enums\Quotes\QuoteStatus;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\CollectionPayment;
 use App\Models\Customer;
+use App\Models\Flight;
 use App\Models\FlightType;
 use App\Models\Quote;
 use App\Models\TariffPaymentMethod;
 use App\Models\User;
 use App\Services\Finance\QuoteCollectionAccountQuery;
-use App\Services\Finance\QuoteCollectionBalance;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection as SupportCollection;
 use InvalidArgumentException;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
-use Illuminate\Support\Collection as SupportCollection;
 use UnitEnum;
 
 class CollectionsHub extends Page
@@ -77,6 +77,8 @@ class CollectionsHub extends Page
     public ?string $notes = null;
 
     public ?int $historyQuoteId = null;
+
+    public ?int $voidPaymentId = null;
 
     public ?string $voidNotes = null;
 
@@ -260,6 +262,7 @@ class CollectionsHub extends Page
     public function closeHistory(): void
     {
         $this->historyQuoteId = null;
+        $this->cancelVoid();
     }
 
     /**
@@ -279,14 +282,33 @@ class CollectionsHub extends Page
             ->get();
     }
 
-    public function void(int $paymentId): void
+    public function openVoid(int $paymentId): void
     {
-        $data = $this->validate(['voidNotes' => ['required', 'string', 'max:1000']]);
+        $payment = $this->historyPayment($paymentId);
+        abort_unless($this->actor()->can('void', $payment), 403);
+
+        $this->voidPaymentId = $payment->id;
+        $this->voidNotes = null;
+        $this->resetValidation('voidNotes');
+    }
+
+    public function cancelVoid(): void
+    {
+        $this->reset(['voidPaymentId', 'voidNotes']);
+        $this->resetValidation('voidNotes');
+    }
+
+    public function confirmVoid(): void
+    {
+        $data = $this->validate([
+            'voidPaymentId' => ['required', 'integer', 'exists:collection_payments,id'],
+            'voidNotes' => ['required', 'string', 'max:1000'],
+        ]);
 
         try {
             app(VoidCollectionPayment::class)->handle(
                 $this->actor(),
-                CollectionPayment::query()->when($this->historyQuoteId !== null, fn ($query) => $query->where('quote_id', $this->historyQuoteId))->findOrFail($paymentId),
+                $this->historyPayment((int) $data['voidPaymentId']),
                 $data['voidNotes'],
             );
         } catch (InvalidArgumentException $exception) {
@@ -295,7 +317,7 @@ class CollectionsHub extends Page
             return;
         }
 
-        $this->voidNotes = null;
+        $this->cancelVoid();
         Notification::make()->title('Cobro anulado y saldo actualizado.')->success()->send();
     }
 
@@ -358,6 +380,15 @@ class CollectionsHub extends Page
         ];
     }
 
+    private function historyPayment(int $paymentId): CollectionPayment
+    {
+        abort_unless($this->historyQuoteId !== null, 404);
+
+        return CollectionPayment::query()
+            ->where('quote_id', $this->historyQuoteId)
+            ->findOrFail($paymentId);
+    }
+
     private function convertedQuote(int $quoteId): ?Quote
     {
         return Quote::query()
@@ -368,7 +399,7 @@ class CollectionsHub extends Page
                     ->valid()
                     ->selectRaw('coalesce(sum(amount), 0)')
                     ->whereColumn('quote_id', 'quotes.id'),
-                'first_flight_at' => \App\Models\Flight::query()
+                'first_flight_at' => Flight::query()
                     ->select('scheduled_departure_at')
                     ->whereColumn('quote_id', 'quotes.id')
                     ->orderBy('scheduled_departure_at')

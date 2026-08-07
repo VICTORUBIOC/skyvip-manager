@@ -1,6 +1,15 @@
 <?php
 
 return [
+    'dashboard' => [
+        'management_targets' => [
+            'collected_values' => '20000.00',
+            'converted_quotes' => '30000.00',
+            'completed_flights' => 50,
+            'flight_hours' => '100.00',
+        ],
+    ],
+
     'pricing' => [
         'provisional' => true,
         'currency' => 'USD',
