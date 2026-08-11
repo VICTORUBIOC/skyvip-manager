@@ -40,6 +40,7 @@ Conflictos de agenda, piloto e instructor quedan para la gestion posterior del v
 `QUOTE-005` expone el flujo de cotizaciones en Filament sin mover reglas a la presentacion. La pantalla invoca Actions para crear, enviar, desestimar, duplicar y convertir.
 `QUOTE-ACTIONS-001` no cambia transiciones; solo restringe las acciones visibles por estado para no ofrecer operaciones invalidas. La conversion idempotente se conserva en la Action.
 `QUOTE-WIZARD-UX-001` no modifica el calculo; solo muestra el snapshot previsto y bloquea avance visual cuando faltan campos esenciales.
+El PDF comercial de cotizacion requiere cliente, tipo de vuelo, ruta con origen y destino, aeronave, al menos un pasajero, tiempo estimado, moneda, snapshot de tarifa y datos de facturacion; la generacion debe reportar los campos faltantes antes de renderizar el documento.
 
 ## Vuelos
 

@@ -26,8 +26,8 @@ use App\Models\TariffVersion;
 use App\Models\User;
 use App\Services\Pricing\QuotePricingService;
 use App\ValueObjects\Pricing\QuotePrice;
-use App\ValueObjects\Quotes\QuoteData;
 use App\ValueObjects\Quotes\QuoteAssociatedCostData;
+use App\ValueObjects\Quotes\QuoteData;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -88,7 +88,7 @@ class NewQuote extends Page
 
     public ?int $studentId = null;
 
-    public int $passengerCount = 0;
+    public int $passengerCount = 1;
 
     public bool $isRoundTrip = false;
 
@@ -709,7 +709,7 @@ class NewQuote extends Page
             'billToSameCustomer' => ['boolean'],
             'billingProfileId' => [$this->billToSameCustomer ? 'nullable' : 'required', 'nullable', 'integer', 'exists:billing_profiles,id'],
             'flightTypeId' => ['required', 'integer', 'exists:flight_types,id'],
-            'passengerCount' => ['required', 'integer', 'min:0', 'max:20'],
+            'passengerCount' => ['required', 'integer', 'min:1', 'max:20'],
             'isRoundTrip' => ['boolean'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ];
@@ -775,7 +775,7 @@ class NewQuote extends Page
             $missing[] = 'estudiante';
         }
 
-        if ($this->passengerCount < 0 || $this->passengerCount > 20) {
+        if ($this->passengerCount < 1 || $this->passengerCount > 20) {
             $missing[] = 'pasajeros válidos';
         }
 
