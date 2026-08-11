@@ -269,16 +269,36 @@
                     <!-- Acciones -->
                     <div class="relative">
                         <details class="group">
-                            <summary class="inline-flex cursor-pointer list-none items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"><x-filament::icon icon="heroicon-m-ellipsis-vertical" class="size-4" /> Acciones</summary>
-                            <div class="absolute right-0 z-20 mt-2 w-52 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
-                                <a href="{{ $this->quoteDetailUrl($quote) }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Ver detalle</a>
-                                @if (in_array('generate_commercial_pdf', $actions, true))<button wire:click="generateCommercialPdf({{ $quote->id }})" class="block w-full px-4 py-2 text-left text-sm text-cyan-700 hover:bg-cyan-50">Generar PDF comercial</button>@endif
-                                @if (in_array('edit', $actions, true))<a href="{{ $this->editQuoteUrl($quote) }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Editar</a>@endif
-                                @if (in_array('duplicate', $actions, true))<button wire:click="duplicateQuote({{ $quote->id }})" class="block w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">Duplicar</button>@endif
-                                @if (in_array('send', $actions, true))<button wire:click="sendQuote({{ $quote->id }})" class="block w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">Enviar</button>@endif
-                                @if (in_array('dismiss', $actions, true))<button wire:click="dismissQuote({{ $quote->id }})" wire:confirm="¿Desestimar esta cotización?" class="block w-full px-4 py-2 text-left text-sm text-red-700 hover:bg-red-50">Desestimar</button>@endif
-                                @if (in_array('convert', $actions, true))<button wire:click="convertQuote({{ $quote->id }})" class="block w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">Convertir</button>@endif
-                                @if (in_array('manage_flight', $actions, true))<a href="{{ $this->manageFlightUrl($quote) }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Gestionar vuelo</a>@endif
+                            <summary
+                                class="inline-flex cursor-pointer list-none items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50">
+                                <x-filament::icon icon="heroicon-m-ellipsis-vertical" class="size-4" /> Acciones
+                            </summary>
+                            <div
+                                class="absolute right-0 z-20 mt-2 w-52 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
+                                <a href="{{ $this->quoteDetailUrl($quote) }}"
+                                    class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Ver detalle</a>
+                                @if (in_array('generate_commercial_pdf', $actions, true))<button
+                                    wire:click="generateCommercialPdf({{ $quote->id }})"
+                                    class="block w-full px-4 py-2 text-left text-sm text-cyan-700 hover:bg-cyan-50">Generar
+                                    proforma</button>@endif
+                                @if (in_array('edit', $actions, true))<a href="{{ $this->editQuoteUrl($quote) }}"
+                                    class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Editar</a>@endif
+                                @if (in_array('duplicate', $actions, true))<button
+                                    wire:click="duplicateQuote({{ $quote->id }})"
+                                    class="block w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">Duplicar</button>@endif
+                                @if (in_array('send', $actions, true))<button wire:click="sendQuote({{ $quote->id }})"
+                                    class="block w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">Enviar</button>@endif
+                                @if (in_array('dismiss', $actions, true))<button
+                                    wire:click="dismissQuote({{ $quote->id }})"
+                                    wire:confirm="¿Desestimar esta cotización?"
+                                    class="block w-full px-4 py-2 text-left text-sm text-red-700 hover:bg-red-50">Desestimar</button>@endif
+                                @if (in_array('convert', $actions, true))<button
+                                    wire:click="convertQuote({{ $quote->id }})"
+                                    class="block w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">Convertir</button>@endif
+                                @if (in_array('manage_flight', $actions, true))<a
+                                    href="{{ $this->manageFlightUrl($quote) }}"
+                                    class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Gestionar
+                                    vuelo</a>@endif
                             </div>
                         </details>
                     </div>

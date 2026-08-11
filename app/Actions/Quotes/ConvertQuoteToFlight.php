@@ -81,6 +81,8 @@ class ConvertQuoteToFlight
             ]);
 
             $flights = $pattern->legs->map(function (QuoteFlightPatternLeg $leg) use ($actor, $lockedQuote, $data, $flightTypeId, $operation): Flight {
+                $scheduledDepartureAt = $this->scheduledDepartureForLeg($lockedQuote, $data, $leg);
+
                 $flight = Flight::query()->create([
                     'quote_id' => $lockedQuote->id,
                     'flight_operation_id' => $operation->id,
@@ -93,7 +95,7 @@ class ConvertQuoteToFlight
                     'pilot_id' => $leg->sequence === 1 ? $data->pilotId : null,
                     'instructor_id' => $leg->sequence === 1 ? $data->instructorId : null,
                     'status' => FlightStatus::PendingAssignment,
-                    'scheduled_departure_at' => $leg->sequence === 1 && $data->scheduledDepartureAt !== null ? $this->utc($data->scheduledDepartureAt) : null,
+                    'scheduled_departure_at' => $scheduledDepartureAt !== null ? $this->utc($scheduledDepartureAt) : null,
                     'scheduled_arrival_at' => $leg->sequence === 1 && $data->scheduledArrivalAt !== null ? $this->utc($data->scheduledArrivalAt) : null,
                     'passenger_count' => $data->passengerCount,
                     'dispatch_notes' => $data->dispatchNotes,
@@ -154,7 +156,9 @@ class ConvertQuoteToFlight
 
     private function flightData(Quote $quote, QuoteConversionData $data, int $flightTypeId): ?FlightData
     {
-        if ($data->scheduledDepartureAt === null) {
+        $scheduledDepartureAt = $data->scheduledDepartureAt ?? $quote->commercial_departure_at;
+
+        if ($scheduledDepartureAt === null) {
             return null;
         }
 
@@ -162,7 +166,7 @@ class ConvertQuoteToFlight
             customerId: $quote->customer_id,
             aircraftId: $quote->aircraft_id,
             flightTypeId: $flightTypeId,
-            scheduledDepartureAt: $data->scheduledDepartureAt,
+            scheduledDepartureAt: $scheduledDepartureAt,
             scheduledArrivalAt: $data->scheduledArrivalAt,
             quoteId: $quote->id,
             studentId: $quote->student_id,
@@ -182,6 +186,15 @@ class ConvertQuoteToFlight
         }
 
         throw new RuntimeException('La cotización convertida no tiene vuelos asociados.');
+    }
+
+    private function scheduledDepartureForLeg(Quote $quote, QuoteConversionData $data, QuoteFlightPatternLeg $leg)
+    {
+        if ($leg->sequence === 1) {
+            return $data->scheduledDepartureAt ?? $quote->commercial_departure_at;
+        }
+
+        return $quote->commercial_return_at;
     }
 
     private function markQuoteConverted(User $actor, Quote $quote, string $notes): void

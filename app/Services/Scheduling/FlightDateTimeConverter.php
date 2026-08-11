@@ -45,6 +45,11 @@ class FlightDateTimeConverter
         return $this->formatRawUtcAttribute($model, $attribute, self::LOCAL_INPUT_FORMAT, '');
     }
 
+    public function rawUtcAttributeToIso(Model $model, string $attribute): ?string
+    {
+        return $this->rawUtcAttribute($model, $attribute)?->toIso8601String();
+    }
+
     public function formatRawUtcAttribute(Model $model, string $attribute, string $format, string $fallback): string
     {
         $date = $this->rawUtcAttribute($model, $attribute);

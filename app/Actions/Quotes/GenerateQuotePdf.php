@@ -6,6 +6,7 @@ use App\Enums\Quotes\QuoteDocumentType;
 use App\Models\Quote;
 use App\Models\QuoteDocument;
 use App\Models\User;
+use App\Services\Scheduling\FlightDateTimeConverter;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -166,6 +167,8 @@ class GenerateQuotePdf
                 'aircraft_model' => $quote->aircraft?->aircraftModel?->name,
                 'flight_minutes' => $quote->quoted_flight_minutes,
                 'passenger_count' => $quote->passenger_count,
+                'commercial_departure_at' => $this->commercialDate($quote, 'commercial_departure_at'),
+                'commercial_return_at' => $this->commercialDate($quote, 'commercial_return_at'),
             ],
             'billing' => $quote->billing_snapshot,
             'pricing' => [
@@ -192,6 +195,14 @@ class GenerateQuotePdf
             + $this->cents((string) $quote->surcharge_amount);
 
         return sprintf('%d.%02d', intdiv($cents, 100), abs($cents % 100));
+    }
+
+    private function commercialDate(Quote $quote, string $attribute): ?string
+    {
+        $value = app(FlightDateTimeConverter::class)
+            ->formatRawUtcAttribute($quote, $attribute, 'd/m/Y · H:i', '');
+
+        return $value !== '' ? $value : null;
     }
 
     private function cents(string $amount): int

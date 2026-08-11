@@ -29,6 +29,8 @@ class DuplicateQuote
                 'flight_type_id' => $quote->flight_type_id,
                 'passenger_count' => $quote->passenger_count,
                 'is_round_trip' => $quote->is_round_trip,
+                'commercial_departure_at' => $quote->commercial_departure_at,
+                'commercial_return_at' => $quote->commercial_return_at,
                 'status' => QuoteStatus::Draft,
                 'quoted_flight_minutes' => $quote->quoted_flight_minutes,
                 'quoted_hobbs_minutes' => $quote->quoted_hobbs_minutes,

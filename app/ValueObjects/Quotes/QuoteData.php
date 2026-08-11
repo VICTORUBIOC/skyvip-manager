@@ -27,6 +27,8 @@ final readonly class QuoteData
         public ?array $surchargeCodes = null,
         public ?CarbonInterface $effectiveAt = null,
         public ?CarbonInterface $expiresAt = null,
+        public ?CarbonInterface $commercialDepartureAt = null,
+        public ?CarbonInterface $commercialReturnAt = null,
         public ?string $notes = null,
         public int $passengerCount = 1,
         public bool $isRoundTrip = false,
