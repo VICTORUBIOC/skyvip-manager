@@ -2,7 +2,6 @@
 
 namespace App\Services\Dashboard;
 
-use App\Enums\Access\RoleName;
 use App\Enums\Checklists\ChecklistStatus;
 use App\Models\Flight;
 use App\Models\FlightChecklist;
@@ -24,7 +23,7 @@ final readonly class PilotDashboardQuery
      */
     public function get(User $user): array
     {
-        $isInstructor = $user->hasRole(RoleName::Instructor->value);
+        $isInstructor = $this->hasInstructorAssignments($user);
         $flightIds = $this->assignedFlightIds($user);
 
         return [
@@ -143,6 +142,16 @@ final readonly class PilotDashboardQuery
                     ->orWhere('instructor_id', $pilot->id);
             })
             ->pluck('id');
+    }
+
+    private function hasInstructorAssignments(User $user): bool
+    {
+        $pilotId = Pilot::query()
+            ->where('user_id', $user->id)
+            ->value('id');
+
+        return $pilotId !== null
+            && Flight::query()->where('instructor_id', $pilotId)->exists();
     }
 
     private function nextFlightTime(User $user): string
