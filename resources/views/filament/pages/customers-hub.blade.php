@@ -12,10 +12,12 @@
                     <p class="mt-1 text-sm text-[var(--skyvip-text-muted)]">Personas, empresas y perfiles de facturacion para cotizaciones.</p>
                 </div>
 
+                @if ($this->canCreateCustomers())
                 <button type="button" wire:click="openCreateForm" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--skyvip-primary)] px-4 py-2 text-sm font-semibold text-white shadow-sm md:w-auto">
                     <x-filament::icon icon="heroicon-o-plus" class="size-4" />
                     Nuevo cliente
                 </button>
+                @endif
             </div>
 
             <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_10rem_10rem]">
@@ -141,7 +143,9 @@
                             <div class="text-sm tabular-nums text-[var(--skyvip-text)]">{{ $customer->quotes_count + $customer->flights_count }}</div>
                             <div class="flex flex-wrap gap-2 md:justify-end">
                                 <button type="button" wire:click="selectCustomer({{ $customer->id }})" class="rounded-md border border-[var(--skyvip-border)] px-3 py-1.5 text-xs font-medium">Ver</button>
+                                @if ($this->canUpdateCustomer($customer))
                                 <button type="button" wire:click="editCustomer({{ $customer->id }})" class="rounded-md bg-[var(--skyvip-primary)] px-3 py-1.5 text-xs font-semibold text-white">Editar</button>
+                                @endif
                             </div>
                         </article>
                     @empty
@@ -158,14 +162,18 @@
                         <h2 class="text-lg font-semibold text-[var(--skyvip-text)]">{{ $selectedCustomer->displayName() }}</h2>
                         <p class="mt-1 text-sm text-[var(--skyvip-text-muted)]">{{ $selectedCustomer->quotes->count() }} cotizaciones · {{ $selectedCustomer->flights->count() }} vuelos · {{ $selectedCustomer->students->count() }} estudiante(s).</p>
                     </div>
+                    @if ($this->canManageBillingProfiles())
                     <button type="button" wire:click="useCustomerAsBilling" class="rounded-lg border border-[var(--skyvip-border)] px-4 py-2 text-sm font-medium">Facturar al mismo cliente</button>
+                    @endif
                 </div>
 
                 <div class="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
                     <div class="overflow-hidden rounded-lg border border-[var(--skyvip-border)]">
                         <div class="flex items-center justify-between bg-[var(--skyvip-surface-muted)] px-4 py-3">
                             <h3 class="text-sm font-semibold text-[var(--skyvip-text)]">Perfiles de facturacion</h3>
+                            @if ($this->canManageBillingProfiles())
                             <button type="button" wire:click="openBillingForm" class="text-sm font-medium text-[var(--skyvip-primary)]">Nuevo perfil</button>
+                            @endif
                         </div>
                         <div class="divide-y divide-[var(--skyvip-border)]">
                             @forelse ($selectedCustomer->billingProfiles as $profile)
@@ -176,7 +184,9 @@
                                     </div>
                                     <div class="text-sm text-[var(--skyvip-text-muted)]">{{ $profile->is_default ? 'Predeterminado' : ($profile->is_active ? 'Activo' : 'Inactivo') }}</div>
                                     <div class="md:text-right">
+                                        @if ($this->canManageBillingProfiles())
                                         <button type="button" wire:click="openBillingForm({{ $profile->id }})" class="rounded-md border border-[var(--skyvip-border)] px-3 py-1.5 text-xs font-medium">Editar</button>
+                                        @endif
                                     </div>
                                 </div>
                             @empty
