@@ -20,6 +20,7 @@ use App\Models\User;
 use App\ValueObjects\Quotes\QuoteData;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\Storage;
 
 test('authorized users can create draft quotes with pricing snapshot and charges', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
@@ -179,6 +180,34 @@ test('quote pdf generation reports missing required commercial data', function (
 
     app(GenerateQuotePdf::class)->handle($actor, $quote, QuoteDocumentType::Commercial);
 })->throws(InvalidArgumentException::class, 'Falta en la cotización: cantidad de pasajeros, datos de facturación.');
+
+test('quote pdf generation stores a commercial document when data is complete', function () {
+    Storage::fake('local');
+
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $actor = User::factory()->create();
+    $actor->assignRole(RoleName::Management->value);
+
+    [$customer, $aircraft, $route, $flightType] = quoteActionFixture();
+
+    $quote = app(CreateQuote::class)->handle($actor, new QuoteData(
+        customerId: $customer->id,
+        aircraftId: $aircraft->id,
+        routeId: $route->id,
+        flightTypeId: $flightType->id,
+        passengerCount: 1,
+    ));
+
+    $document = app(GenerateQuotePdf::class)->handle($actor, $quote, QuoteDocumentType::Commercial);
+
+    Storage::disk('local')->assertExists($document->path);
+
+    expect($document->type)->toBe(QuoteDocumentType::Commercial->value)
+        ->and($document->version)->toBe(1)
+        ->and($document->is_current)->toBeTrue()
+        ->and($document->snapshot)->toHaveKey('pricing');
+});
 
 /**
  * @return array{0: Customer, 1: Aircraft, 2: Route, 3: FlightType}
