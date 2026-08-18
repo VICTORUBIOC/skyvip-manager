@@ -26,6 +26,7 @@ use App\Models\TariffPaymentMethod;
 use App\Models\TariffVersion;
 use App\Models\User;
 use App\Services\Pricing\QuotePricingService;
+use App\Services\Scheduling\FlightDateTimeConverter;
 use App\ValueObjects\Pricing\QuotePrice;
 use App\ValueObjects\Quotes\QuoteAssociatedCostData;
 use App\ValueObjects\Quotes\QuoteData;
@@ -90,7 +91,7 @@ class NewQuote extends Page
 
     public ?int $studentId = null;
 
-    public int $passengerCount = 0;
+    public int $passengerCount = 1;
 
     /** @var list<array{documentType: string, documentNumber: string, names: string}> */
     public array $passengers = [
@@ -98,6 +99,10 @@ class NewQuote extends Page
     ];
 
     public bool $isRoundTrip = false;
+
+    public string $commercialDepartureAt = '';
+
+    public string $commercialReturnAt = '';
 
     public ?string $notes = null;
 
@@ -117,6 +122,8 @@ class NewQuote extends Page
 
     /** @var list<array<string, mixed>> */
     public array $associatedCosts = [];
+
+    public bool $showAssociatedCosts = false;
 
     public function mount(): void
     {
@@ -410,7 +417,21 @@ class NewQuote extends Page
 
     public function updatedIsRoundTrip(): void
     {
-        $this->resetValidation('isRoundTrip');
+        if (! $this->isRoundTrip) {
+            $this->commercialReturnAt = '';
+        }
+
+        $this->resetValidation(['isRoundTrip', 'commercialReturnAt']);
+    }
+
+    public function updatedCommercialDepartureAt(): void
+    {
+        $this->resetValidation(['commercialDepartureAt', 'commercialReturnAt']);
+    }
+
+    public function updatedCommercialReturnAt(): void
+    {
+        $this->resetValidation('commercialReturnAt');
     }
 
     public function updatedRouteId(): void
@@ -663,6 +684,8 @@ class NewQuote extends Page
             paymentMethod: $this->paymentMethod,
             discountAmount: (string) $this->discountAmount,
             taxPercentage: $this->taxPercentage ?? $this->defaultTaxPercentage(),
+            commercialDepartureAt: $this->filledLocalInputToUtc($this->commercialDepartureAt),
+            commercialReturnAt: $this->isRoundTrip ? $this->filledLocalInputToUtc($this->commercialReturnAt) : null,
             notes: $this->notes,
             passengerCount: count($this->passengers),
             isRoundTrip: $this->isRoundTrip,
@@ -747,7 +770,10 @@ class NewQuote extends Page
             'passengers.*.documentType' => ['required', 'in:'.implode(',', PassengerDocumentType::values())],
             'passengers.*.documentNumber' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9-]+$/'],
             'passengers.*.names' => ['required', 'string', 'max:255'],
+            'passengerCount' => ['required', 'integer', 'min:1', 'max:20'],
             'isRoundTrip' => ['boolean'],
+            'commercialDepartureAt' => ['required', 'date_format:Y-m-d\TH:i'],
+            'commercialReturnAt' => [$this->isRoundTrip ? 'required' : 'nullable', 'nullable', 'date_format:Y-m-d\TH:i', 'after:commercialDepartureAt'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ];
 
@@ -814,6 +840,18 @@ class NewQuote extends Page
 
         if ($this->passengers === [] || collect($this->passengers)->contains(fn (array $passenger): bool => blank($passenger['documentType'] ?? null) || blank($passenger['documentNumber'] ?? null) || blank($passenger['names'] ?? null))) {
             $missing[] = 'manifiesto de pasajeros';
+        }
+
+        if (blank($this->commercialDepartureAt)) {
+            $missing[] = 'fecha y hora de salida';
+        }
+
+        if ($this->isRoundTrip && blank($this->commercialReturnAt)) {
+            $missing[] = 'fecha y hora de regreso';
+        }
+
+        if ($this->passengerCount < 1 || $this->passengerCount > 20) {
+            $missing[] = 'pasajeros válidos';
         }
 
         if (! $this->billToSameCustomer && $this->billingProfileId === null) {
@@ -941,6 +979,20 @@ class NewQuote extends Page
             'No hourly rate is configured for the selected aircraft.' => 'La aeronave seleccionada no tiene una tarifa base vigente configurada.',
             default => $exception->getMessage(),
         };
+    }
+
+    protected function localInputFromQuote(Quote $quote, string $attribute): string
+    {
+        return app(FlightDateTimeConverter::class)->rawUtcAttributeToLocalInput($quote, $attribute);
+    }
+
+    private function filledLocalInputToUtc(string $value)
+    {
+        if (blank($value)) {
+            return null;
+        }
+
+        return app(FlightDateTimeConverter::class)->localInputToUtc($value);
     }
 
     private function actor(): User

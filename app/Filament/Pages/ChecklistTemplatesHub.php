@@ -132,7 +132,6 @@ class ChecklistTemplatesHub extends Page
         return [
             RoleName::Operations->value => 'Operaciones',
             RoleName::Pilot->value => 'Piloto',
-            RoleName::Instructor->value => 'Instructor',
             RoleName::Maintenance->value => 'Mantenimiento',
         ];
     }

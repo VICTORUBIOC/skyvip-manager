@@ -2,14 +2,17 @@
 
 use App\Actions\Quotes\CreateQuote;
 use App\Actions\Quotes\DuplicateQuote;
+use App\Actions\Quotes\GenerateQuotePdf;
 use App\Actions\Quotes\UpdateQuote;
 use App\Enums\Access\RoleName;
+use App\Enums\Quotes\QuoteDocumentType;
 use App\Enums\Quotes\QuoteStatus;
 use App\Models\Aircraft;
 use App\Models\AircraftHourlyRate;
 use App\Models\AircraftRouteEstimate;
 use App\Models\Customer;
 use App\Models\FlightType;
+use App\Models\Quote;
 use App\Models\Route;
 use App\Models\TariffSurcharge;
 use App\Models\TariffVersion;
@@ -17,6 +20,7 @@ use App\Models\User;
 use App\ValueObjects\Quotes\QuoteData;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\Storage;
 
 test('authorized users can create draft quotes with pricing snapshot and charges', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
@@ -146,6 +150,63 @@ test('quotes can be duplicated into a new draft without history or flight links'
     expect($duplicate->statusHistory)->toHaveCount(0);
     expect($duplicate->flight)->toBeNull();
     expect($duplicate->total_amount)->toBe($quote->total_amount);
+});
+
+test('quote pdf generation reports missing required commercial data', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $actor = User::factory()->create();
+    $actor->assignRole(RoleName::Management->value);
+
+    [$customer, $aircraft, $route, $flightType] = quoteActionFixture();
+
+    $quote = Quote::query()->create([
+        'customer_id' => $customer->id,
+        'aircraft_id' => $aircraft->id,
+        'route_id' => $route->id,
+        'flight_type_id' => $flightType->id,
+        'status' => QuoteStatus::Draft,
+        'passenger_count' => 0,
+        'quoted_flight_minutes' => 60,
+        'base_amount' => '100.00',
+        'discount_amount' => '0.00',
+        'tax_amount' => '0.00',
+        'surcharge_amount' => '0.00',
+        'total_amount' => '100.00',
+        'currency' => 'USD',
+        'pricing_snapshot' => ['rate' => ['amount' => '100.00']],
+        'billing_snapshot' => null,
+    ]);
+
+    app(GenerateQuotePdf::class)->handle($actor, $quote, QuoteDocumentType::Commercial);
+})->throws(InvalidArgumentException::class, 'Falta en la cotización: cantidad de pasajeros, datos de facturación.');
+
+test('quote pdf generation stores a commercial document when data is complete', function () {
+    Storage::fake('local');
+
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $actor = User::factory()->create();
+    $actor->assignRole(RoleName::Management->value);
+
+    [$customer, $aircraft, $route, $flightType] = quoteActionFixture();
+
+    $quote = app(CreateQuote::class)->handle($actor, new QuoteData(
+        customerId: $customer->id,
+        aircraftId: $aircraft->id,
+        routeId: $route->id,
+        flightTypeId: $flightType->id,
+        passengerCount: 1,
+    ));
+
+    $document = app(GenerateQuotePdf::class)->handle($actor, $quote, QuoteDocumentType::Commercial);
+
+    Storage::disk('local')->assertExists($document->path);
+
+    expect($document->type)->toBe(QuoteDocumentType::Commercial->value)
+        ->and($document->version)->toBe(1)
+        ->and($document->is_current)->toBeTrue()
+        ->and($document->snapshot)->toHaveKey('pricing');
 });
 
 /**

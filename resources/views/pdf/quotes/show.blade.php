@@ -529,6 +529,16 @@
             0
         );
 
+        $commercialDeparture = data_get(
+            $snapshot,
+            'service.commercial_departure_at'
+        );
+
+        $commercialReturn = data_get(
+            $snapshot,
+            'service.commercial_return_at'
+        );
+
         $additionalCosts = collect(
             data_get($snapshot, 'costs', [])
         )->filter(function ($cost) use ($internal) {
@@ -624,6 +634,30 @@
                 @endif
             </td>
         </tr>
+
+        @if($commercialDeparture)
+            <tr>
+                <td class="label">
+                    {{ data_get($snapshot, 'quote.is_round_trip', false) ? 'Ida:' : 'Salida:' }}
+                </td>
+
+                <td class="value">
+                    {{ $commercialDeparture }}
+                </td>
+            </tr>
+        @endif
+
+        @if(data_get($snapshot, 'quote.is_round_trip', false) && $commercialReturn)
+            <tr>
+                <td class="label">
+                    Regreso:
+                </td>
+
+                <td class="value">
+                    {{ $commercialReturn }}
+                </td>
+            </tr>
+        @endif
     </table>
 
     @if (data_get($snapshot, 'service.passengers', []) !== [])

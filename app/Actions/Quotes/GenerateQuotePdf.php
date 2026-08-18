@@ -6,10 +6,12 @@ use App\Enums\Quotes\QuoteDocumentType;
 use App\Models\Quote;
 use App\Models\QuoteDocument;
 use App\Models\User;
+use App\Services\Scheduling\FlightDateTimeConverter;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use InvalidArgumentException;
 use RuntimeException;
 
 class GenerateQuotePdf
@@ -25,6 +27,8 @@ class GenerateQuotePdf
                 ->whereKey($quote->id)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            $this->validateQuoteIsReady($lockedQuote);
 
             $version = ((int) QuoteDocument::query()
                 ->where('quote_id', $lockedQuote->id)
@@ -72,6 +76,59 @@ class GenerateQuotePdf
         ];
     }
 
+    private function validateQuoteIsReady(Quote $quote): void
+    {
+        $missing = [];
+
+        if ($quote->customer === null || blank($quote->customer->name)) {
+            $missing[] = 'cliente';
+        }
+
+        if ($quote->flightType === null || blank($quote->flightType->name)) {
+            $missing[] = 'tipo de vuelo';
+        }
+
+        if ($quote->route === null || blank($quote->route->name)) {
+            $missing[] = 'ruta';
+        }
+
+        if ($quote->route?->originAirport === null) {
+            $missing[] = 'origen de ruta';
+        }
+
+        if ($quote->route?->destinationAirport === null) {
+            $missing[] = 'destino de ruta';
+        }
+
+        if ($quote->aircraft === null || blank($quote->aircraft->registration)) {
+            $missing[] = 'aeronave';
+        }
+
+        if ((int) $quote->passenger_count < 1) {
+            $missing[] = 'cantidad de pasajeros';
+        }
+
+        if ((int) $quote->quoted_flight_minutes < 1) {
+            $missing[] = 'tiempo estimado';
+        }
+
+        if (blank($quote->currency)) {
+            $missing[] = 'moneda';
+        }
+
+        if ($quote->pricing_snapshot === null) {
+            $missing[] = 'snapshot de tarifa';
+        }
+
+        if ($quote->billing_snapshot === null) {
+            $missing[] = 'datos de facturación';
+        }
+
+        if ($missing !== []) {
+            throw new InvalidArgumentException('Falta en la cotización: '.implode(', ', $missing).'.');
+        }
+    }
+
     /** @return array<string, mixed> */
     private function snapshot(Quote $quote, QuoteDocumentType $type): array
     {
@@ -115,6 +172,8 @@ class GenerateQuotePdf
                     'document_number' => $passenger->document_number,
                     'names' => $passenger->names,
                 ])->all(),
+                'commercial_departure_at' => $this->commercialDate($quote, 'commercial_departure_at'),
+                'commercial_return_at' => $this->commercialDate($quote, 'commercial_return_at'),
             ],
             'billing' => $quote->billing_snapshot,
             'pricing' => [
@@ -141,6 +200,14 @@ class GenerateQuotePdf
             + $this->cents((string) $quote->surcharge_amount);
 
         return sprintf('%d.%02d', intdiv($cents, 100), abs($cents % 100));
+    }
+
+    private function commercialDate(Quote $quote, string $attribute): ?string
+    {
+        $value = app(FlightDateTimeConverter::class)
+            ->formatRawUtcAttribute($quote, $attribute, 'd/m/Y · H:i', '');
+
+        return $value !== '' ? $value : null;
     }
 
     private function cents(string $amount): int

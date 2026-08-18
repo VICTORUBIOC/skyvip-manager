@@ -32,6 +32,8 @@ class EditQuote extends NewQuote
             ->all();
         $this->passengerCount = count($this->passengers);
         $this->isRoundTrip = $quote->is_round_trip;
+        $this->commercialDepartureAt = $this->localInputFromQuote($quote, 'commercial_departure_at');
+        $this->commercialReturnAt = $this->localInputFromQuote($quote, 'commercial_return_at');
         $this->notes = $quote->notes;
         $this->routeId = $quote->route_id;
         $this->aircraftId = $quote->aircraft_id;

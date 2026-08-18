@@ -154,20 +154,24 @@ test('quote row actions follow the allowed state matrix', function () {
         'send',
         'dismiss',
         'convert',
+        'generate_commercial_pdf',
     ]);
     expect($component->instance()->visibleQuoteActions($sent))->toBe([
         'view',
         'duplicate',
         'dismiss',
         'convert',
+        'generate_commercial_pdf',
     ]);
     expect($component->instance()->visibleQuoteActions($dismissed))->toBe([
         'view',
         'duplicate',
+        'generate_commercial_pdf',
     ]);
     expect($component->instance()->visibleQuoteActions($converted))->toBe([
         'view',
         'duplicate',
+        'generate_commercial_pdf',
         'manage_flight',
     ]);
 });
@@ -195,6 +199,26 @@ test('new quote wizard shows calculation summary and disables incomplete steps',
         ->assertSet('step', 3)
         ->assertSee('100.00')
         ->assertSee('Total');
+});
+
+test('new quote wizard requires at least one passenger', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $manager = User::factory()->create();
+    $manager->assignRole(RoleName::Management->value);
+
+    [$customer, $aircraft, $route, $flightType] = quoteHubFixture();
+
+    Livewire::actingAs($manager)
+        ->test(NewQuote::class)
+        ->set('customerId', $customer->id)
+        ->set('flightTypeId', $flightType->id)
+        ->set('passengerCount', 0)
+        ->set('routeId', $route->id)
+        ->set('aircraftId', $aircraft->id)
+        ->call('nextStep')
+        ->assertSet('step', 1)
+        ->assertHasErrors(['passengerCount']);
 });
 
 /**

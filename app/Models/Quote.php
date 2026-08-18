@@ -26,6 +26,8 @@ class Quote extends Model
             'approved_at' => 'datetime',
             'converted_at' => 'datetime',
             'expires_at' => 'datetime',
+            'commercial_departure_at' => 'datetime',
+            'commercial_return_at' => 'datetime',
             'is_round_trip' => 'boolean',
             'passenger_count' => 'integer',
         ];
@@ -94,6 +96,11 @@ class Quote extends Model
     public function statusHistory()
     {
         return $this->hasMany(QuoteStatusHistory::class);
+    }
+
+    public function reschedules()
+    {
+        return $this->hasMany(QuoteReschedule::class)->latest('rescheduled_at');
     }
 
     public function flight()

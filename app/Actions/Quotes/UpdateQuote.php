@@ -39,6 +39,8 @@ class UpdateQuote
                 'flight_type_id' => $data->flightTypeId,
                 'passenger_count' => count($data->passengers),
                 'is_round_trip' => $data->isRoundTrip,
+                'commercial_departure_at' => $data->commercialDepartureAt,
+                'commercial_return_at' => $data->isRoundTrip ? $data->commercialReturnAt : null,
                 'expires_at' => $data->expiresAt,
                 'notes' => $data->notes,
             ]);

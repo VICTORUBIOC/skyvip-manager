@@ -21,7 +21,12 @@ class FlightPolicy
             return false;
         }
 
-        if ($user->hasAnyRole([RoleName::Administrator->value, RoleName::Management->value, RoleName::Operations->value])) {
+        if ($user->hasAnyRole([
+            RoleName::Administrator->value,
+            RoleName::Management->value,
+            RoleName::Operations->value,
+            RoleName::Commercial->value,
+        ])) {
             return true;
         }
 
@@ -62,6 +67,7 @@ class FlightPolicy
 
         return $user->hasRole(RoleName::Administrator->value)
             || $user->hasRole(RoleName::Operations->value)
+            || $user->hasRole(RoleName::Commercial->value)
             || $this->assignedCrew($user, $flight);
     }
 
@@ -71,7 +77,11 @@ class FlightPolicy
             return false;
         }
 
-        return $user->hasAnyRole([RoleName::Administrator->value, RoleName::Operations->value]);
+        return $user->hasAnyRole([
+            RoleName::Administrator->value,
+            RoleName::Operations->value,
+            RoleName::Commercial->value,
+        ]);
     }
 
     private function assignedCrew(User $user, Flight $flight): bool

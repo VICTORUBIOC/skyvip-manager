@@ -131,13 +131,21 @@ class CustomersHub extends Page
             return null;
         }
 
-        return Customer::query()
+        $customer = Customer::query()
             ->with(['billingProfiles', 'quotes', 'flights', 'students'])
             ->find($this->selectedCustomerId);
+
+        if ($customer instanceof Customer) {
+            abort_unless($this->actor()->can('view', $customer), 403);
+        }
+
+        return $customer;
     }
 
     public function openCreateForm(): void
     {
+        abort_unless($this->canCreateCustomers(), 403);
+
         $this->resetCustomerForm();
         $this->showCustomerForm = true;
     }
@@ -145,6 +153,8 @@ class CustomersHub extends Page
     public function editCustomer(int $customerId): void
     {
         $customer = Customer::query()->findOrFail($customerId);
+
+        abort_unless($this->actor()->can('update', $customer), 403);
 
         $this->editingCustomerId = $customer->id;
         $this->selectedCustomerId = $customer->id;
@@ -165,6 +175,10 @@ class CustomersHub extends Page
 
     public function selectCustomer(int $customerId): void
     {
+        $customer = Customer::query()->findOrFail($customerId);
+
+        abort_unless($this->actor()->can('view', $customer), 403);
+
         $this->selectedCustomerId = $customerId;
         $this->showCustomerForm = false;
         $this->showBillingForm = false;
@@ -176,10 +190,13 @@ class CustomersHub extends Page
         $actor = $this->actor();
 
         if ($this->editingCustomerId === null) {
+            abort_unless($actor->can('create', Customer::class), 403);
             $customer = $createCustomer->handle($actor, $data);
             $message = 'Cliente creado.';
         } else {
-            $customer = $updateCustomer->handle($actor, Customer::query()->findOrFail($this->editingCustomerId), $data);
+            $customer = Customer::query()->findOrFail($this->editingCustomerId);
+            abort_unless($actor->can('update', $customer), 403);
+            $customer = $updateCustomer->handle($actor, $customer, $data);
             $message = 'Cliente actualizado.';
         }
 
@@ -191,8 +208,13 @@ class CustomersHub extends Page
 
     public function openBillingForm(?int $profileId = null): void
     {
+        abort_unless($this->canManageBillingProfiles(), 403);
+
         $this->resetBillingForm();
-        $profile = $profileId === null ? null : BillingProfile::query()->findOrFail($profileId);
+        $customer = $this->selectedCustomer();
+        $profile = $profileId === null || ! $customer instanceof Customer
+            ? null
+            : BillingProfile::query()->where('customer_id', $customer->id)->findOrFail($profileId);
 
         if ($profile instanceof BillingProfile) {
             $this->editingBillingProfileId = $profile->id;
@@ -213,6 +235,8 @@ class CustomersHub extends Page
 
     public function saveBillingProfile(SaveBillingProfile $saveBillingProfile): void
     {
+        abort_unless($this->canManageBillingProfiles(), 403);
+
         $customer = $this->selectedCustomer();
 
         if (! $customer instanceof Customer) {
@@ -231,6 +255,8 @@ class CustomersHub extends Page
 
     public function useCustomerAsBilling(SaveBillingProfile $saveBillingProfile): void
     {
+        abort_unless($this->canManageBillingProfiles(), 403);
+
         $customer = $this->selectedCustomer();
 
         if (! $customer instanceof Customer) {
@@ -240,6 +266,21 @@ class CustomersHub extends Page
         $saveBillingProfile->sameAsCustomer($this->actor(), $customer);
 
         Notification::make()->title('Perfil predeterminado actualizado desde cliente.')->success()->send();
+    }
+
+    public function canCreateCustomers(): bool
+    {
+        return auth()->user()?->can('create', Customer::class) ?? false;
+    }
+
+    public function canUpdateCustomer(Customer $customer): bool
+    {
+        return auth()->user()?->can('update', $customer) ?? false;
+    }
+
+    public function canManageBillingProfiles(): bool
+    {
+        return auth()->user()?->can(PermissionName::ManageBillingProfiles->value) ?? false;
     }
 
     /**

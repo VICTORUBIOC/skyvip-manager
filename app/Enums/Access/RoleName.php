@@ -7,8 +7,8 @@ enum RoleName: string
     case Administrator = 'Administrador';
     case Management = 'Gerencia';
     case Operations = 'Operaciones';
+    case Commercial = 'Comercial';
     case Pilot = 'Piloto';
-    case Instructor = 'Instructor';
     case Maintenance = 'Mantenimiento';
 
     /**

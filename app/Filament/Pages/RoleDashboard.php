@@ -33,7 +33,7 @@ class RoleDashboard extends Dashboard
             return ManagementDashboard::getUrl(panel: 'admin', isAbsolute: false);
         }
 
-        if ($user->hasAnyRole([RoleName::Pilot->value, RoleName::Instructor->value])) {
+        if ($user->hasRole(RoleName::Pilot->value)) {
             return CrewDashboard::getUrl(panel: 'admin', isAbsolute: false);
         }
 
