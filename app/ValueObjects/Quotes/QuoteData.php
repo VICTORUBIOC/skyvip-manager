@@ -10,6 +10,7 @@ final readonly class QuoteData
     /**
      * @param  list<string>|null  $surchargeCodes
      * @param  list<QuoteAssociatedCostData>  $associatedCosts
+     * @param  list<QuotePassengerData>  $passengers
      */
     public function __construct(
         public int $customerId,
@@ -31,6 +32,7 @@ final readonly class QuoteData
         public int $passengerCount = 0,
         public bool $isRoundTrip = false,
         public array $associatedCosts = [],
+        public array $passengers = [],
     ) {}
 
     public function pricingInput(): QuotePricingInput

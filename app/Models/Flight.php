@@ -91,6 +91,11 @@ class Flight extends Model
         return $this->hasMany(FuelMovement::class);
     }
 
+    public function passengers()
+    {
+        return $this->hasMany(FlightPassenger::class)->orderBy('id');
+    }
+
     public function fuelSupplies()
     {
         return $this->hasMany(FuelMovement::class)

@@ -41,6 +41,8 @@ Conflictos de agenda, piloto e instructor quedan para la gestion posterior del v
 `QUOTE-ACTIONS-001` no cambia transiciones; solo restringe las acciones visibles por estado para no ofrecer operaciones invalidas. La conversion idempotente se conserva en la Action.
 `QUOTE-WIZARD-UX-001` no modifica el calculo; solo muestra el snapshot previsto y bloquea avance visual cuando faltan campos esenciales.
 
+`MANIFEST-001` exige al menos un pasajero por cotización. Cada pasajero guarda tipo y número de documento (`cédula` o `pasaporte`) y nombres; la validación también se realiza en la Action de persistencia. Al convertir, cada vuelo creado recibe un snapshot del manifiesto de la cotización para conservar trazabilidad. El PDF comercial usa el snapshot de pasajeros del documento generado.
+
 ## Vuelos
 
 - Controlar conflictos de aeronave, piloto e instructor.
@@ -58,6 +60,8 @@ La migracion incremental `2026_07_19_230000_align_flight_status_flow.php` usa es
 
 `FLIGHT-003` valida solapamientos en `FlightConflictDetector` antes de crear o editar vuelos.
 Se bloquean conflictos por aeronave, piloto e instructor en vuelos no cancelados ni administrativamente cerrados.
+
+`FLIGHT-CORR-001` limita la cancelación a vuelos `pending_assignment`, antes de que se gestione programación, tripulación u operación. La cancelación cambia el estado del mismo vuelo a `cancelled`, conserva su historial y lo bloquea para cualquier avance posterior. Reprogramar no crea vuelos ni usa el estado `rescheduled`: actualiza solo la salida y llegada programadas del mismo vuelo `scheduled`, mediante el detector de conflictos vigente. Los registros históricos con estado `rescheduled` conservan compatibilidad para avanzar a pre-vuelo, pero no se generan nuevos con ese estado.
 
 `FLIGHT-004` muestra agenda diaria/semanal sin introducir nuevas reglas de programacion. La consulta filtra por salida programada.
 
@@ -100,6 +104,8 @@ Cuando una regla real falte, usar una configuración provisional claramente marc
 
 `FUEL-001` registra movimientos del libro de combustible desde `RecordFuelMovement`. Esta tarea no calcula inventario final ni vincula consumo de vuelo; `FUEL-002` se encarga de relacionar el vuelo con el movimiento derivado.
 `FUEL-002` emite automaticamente el consumo calculado del vuelo al cierre operacional mediante `IssueFuelForFlight`. La ubicacion de combustible se resuelve con la primera ubicacion activa como criterio demo provisional configurable; no representa una regla operacional definitiva. La emision es idempotente por vuelo y fuente derivada.
+
+`FUEL-CORR-001` inicia cada refill con `aircraft.fuel_unit_cost` y guarda el costo unitario elegido junto con los galones y total del movimiento. Editar el refill no modifica la configuración de la aeronave. El consumo valida en backend que el combustible de llegada no supere el combustible de salida más los refills registrados, con un mensaje claro para operación.
 
 ## Mantenimiento
 

@@ -20,6 +20,7 @@ class CreateQuote
     public function __construct(
         private readonly QuotePricingService $pricing,
         private readonly SyncQuoteAssociatedCosts $syncAssociatedCosts,
+        private readonly SyncQuotePassengers $syncQuotePassengers,
     ) {}
 
     public function handle(User $actor, QuoteData $data): Quote
@@ -37,7 +38,7 @@ class CreateQuote
                 'billing_snapshot' => $billingProfile->snapshot(),
                 'student_id' => $data->studentId,
                 'flight_type_id' => $data->flightTypeId,
-                'passenger_count' => $data->passengerCount,
+                'passenger_count' => count($data->passengers),
                 'is_round_trip' => $data->isRoundTrip,
                 'status' => QuoteStatus::Draft,
                 'expires_at' => $data->expiresAt,
@@ -46,8 +47,9 @@ class CreateQuote
 
             $this->createQuoteCharges($quote, $price);
             $this->syncAssociatedCosts->handle($quote, $data->associatedCosts, $price);
+            $this->syncQuotePassengers->handle($quote, $data->passengers);
 
-            return $quote->refresh()->load(['charges', 'associatedCosts']);
+            return $quote->refresh()->load(['charges', 'associatedCosts', 'passengers']);
         });
     }
 }

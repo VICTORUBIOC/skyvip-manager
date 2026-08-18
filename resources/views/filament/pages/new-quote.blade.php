@@ -357,17 +357,53 @@
                         </div>
                         @endif
 
-                        <!-- Pasajeros -->
-                        <div class="space-y-2">
-                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
-                                <x-filament::icon icon="heroicon-m-users" class="size-4 text-slate-400" />Pasajeros
-                            </label>
-                            <input wire:model.live="passengerCount" type="number" min="0" max="20"
-                                class="w-full rounded-lg border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm"
-                                placeholder="Número de pasajeros" />
-                            @error('passengerCount')<p class="text-sm text-red-500 flex items-center gap-1 mt-1">
+                        <!-- Manifiesto -->
+                        <div class="space-y-3 md:col-span-2">
+                            <div class="flex items-center justify-between gap-3">
+                                <div>
+                                    <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                        <x-filament::icon icon="heroicon-m-users" class="size-4 text-slate-400" />Manifiesto de pasajeros
+                                    </label>
+                                    <p class="mt-1 text-xs text-slate-500">Registra documento y nombres de cada pasajero.</p>
+                                </div>
+                                <button type="button" wire:click="addPassenger"
+                                    class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100">
+                                    <x-filament::icon icon="heroicon-m-plus" class="size-4" />Agregar pasajero
+                                </button>
+                            </div>
+
+                            @error('passengers')<p class="text-sm text-red-500 flex items-center gap-1">
                                 <x-filament::icon icon="heroicon-m-exclamation-circle" class="size-4" />{{ $message }}
                             </p>@enderror
+
+                            <div class="space-y-3">
+                                @foreach ($passengers as $index => $passenger)
+                                    <div wire:key="passenger-{{ $index }}" class="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-12">
+                                        <div class="sm:col-span-3">
+                                            <label class="text-xs font-medium text-slate-600">Documento</label>
+                                            <select wire:model.live="passengers.{{ $index }}.documentType" class="mt-1 w-full rounded-lg border-slate-300 bg-white py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-indigo-500">
+                                                <option value="national_id">Cédula</option>
+                                                <option value="passport">Pasaporte</option>
+                                            </select>
+                                            @error("passengers.$index.documentType")<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                                        </div>
+                                        <div class="sm:col-span-3">
+                                            <label class="text-xs font-medium text-slate-600">Número</label>
+                                            <input wire:model.live="passengers.{{ $index }}.documentNumber" class="mt-1 w-full rounded-lg border-slate-300 bg-white py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-indigo-500" />
+                                            @error("passengers.$index.documentNumber")<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                                        </div>
+                                        <div class="sm:col-span-5">
+                                            <label class="text-xs font-medium text-slate-600">Nombres</label>
+                                            <input wire:model.live="passengers.{{ $index }}.names" class="mt-1 w-full rounded-lg border-slate-300 bg-white py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-indigo-500" />
+                                            @error("passengers.$index.names")<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                                        </div>
+                                        <div class="flex items-end sm:col-span-1">
+                                            <button type="button" wire:click="removePassenger({{ $index }})" @disabled(count($passengers) === 1)
+                                                class="w-full rounded-lg border border-red-200 bg-white py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40">Quitar</button>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
 
                         <!-- Observaciones -->

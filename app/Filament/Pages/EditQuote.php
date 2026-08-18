@@ -14,7 +14,7 @@ class EditQuote extends NewQuote
 
     public function mount(int|string|null $record = null): void
     {
-        $quote = Quote::query()->with('associatedCosts')->findOrFail($record);
+        $quote = Quote::query()->with(['associatedCosts', 'passengers'])->findOrFail($record);
 
         abort_unless(auth()->user()?->can('update', $quote), 403);
         abort_unless($quote->status === QuoteStatus::Draft, 403);
@@ -23,7 +23,14 @@ class EditQuote extends NewQuote
         $this->customerId = $quote->customer_id;
         $this->studentId = $quote->student_id;
         $this->flightTypeId = $quote->flight_type_id;
-        $this->passengerCount = $quote->passenger_count;
+        $this->passengers = $quote->passengers
+            ->map(fn ($passenger): array => [
+                'documentType' => $passenger->document_type->value,
+                'documentNumber' => $passenger->document_number,
+                'names' => $passenger->names,
+            ])
+            ->all();
+        $this->passengerCount = count($this->passengers);
         $this->isRoundTrip = $quote->is_round_trip;
         $this->notes = $quote->notes;
         $this->routeId = $quote->route_id;

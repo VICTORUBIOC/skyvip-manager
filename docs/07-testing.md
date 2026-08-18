@@ -12,13 +12,14 @@ npm run build
 
 ## Base de pruebas
 
-No usar `skyvip` para pruebas destructivas. El entorno de pruebas debe estar separado antes de introducir migraciones o flujos que puedan modificar datos reales.
+No usar `skyvip` para pruebas destructivas. El entorno de pruebas debe conservar MySQL como motor real del proyecto y usar una base aislada antes de introducir migraciones o flujos que puedan modificar datos reales.
 
 Configuracion actual:
 
 - `APP_ENV=testing`.
-- `DB_CONNECTION=sqlite`.
-- `DB_DATABASE=:memory:`.
+- `DB_CONNECTION=mysql`.
+- `DB_DATABASE=skyvip_testing`.
+- Host, puerto y credenciales se heredan del entorno local, sin versionarlos ni mostrarlos.
 - La suite no usa la base local `skyvip`.
 
 ## Cobertura crítica

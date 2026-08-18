@@ -173,6 +173,16 @@
                             {{ $primaryActionLabel }}
                         </button>
                     @endif
+
+                    @if ($this->canCancelFlight())
+                        <button type="button"
+                            wire:click="cancelFlight"
+                            wire:confirm="¿Cancelar este vuelo antes de gestionarlo? Se conservará su historial y no podrá continuar el flujo operativo."
+                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-100">
+                            <x-heroicon-m-x-circle class="h-5 w-5" />
+                            Cancelar vuelo
+                        </button>
+                    @endif
                 </div>
             </div>
 
@@ -452,7 +462,7 @@
         @endif
 
         <!-- Flight Management Form -->
-        @if ($this->canManageFlightAssignment())
+        @if ($this->canManageFlightAssignment() || $this->canRescheduleFlight())
             <section id="programacion-tripulacion" class="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50 to-white shadow-sm overflow-hidden scroll-mt-6">
                 <div class="border-b border-cyan-100 px-6 py-4">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -461,8 +471,8 @@
                                 <x-heroicon-m-cog-6-tooth class="h-5 w-5" />
                             </div>
                             <div>
-                                <h2 class="text-lg font-semibold text-slate-900">Gestión de Vuelo</h2>
-                                <p class="text-sm text-slate-500">Aeronave heredada: {{ $flight->aircraft?->registration }}</p>
+                                <h2 class="text-lg font-semibold text-slate-900">{{ $this->canManageFlightAssignment() ? 'Gestión de Vuelo' : 'Reprogramar vuelo' }}</h2>
+                                <p class="text-sm text-slate-500">{{ $this->canManageFlightAssignment() ? 'Aeronave heredada: '.$flight->aircraft?->registration : 'Modifica únicamente fecha y hora; se conserva la misma programación.' }}</p>
                             </div>
                         </div>
                         <span class="inline-flex items-center rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-700">
@@ -472,6 +482,7 @@
                 </div>
 
                 <div class="p-6">
+                    @if ($this->canManageFlightAssignment())
                     <form wire:submit="manageFlight" class="grid gap-4 md:grid-cols-3">
                         <div class="space-y-2">
                             <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
@@ -497,16 +508,23 @@
                             @enderror
                         </div>
                         
-                        <div class="space-y-2">
-                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                        <div class="space-y-2 md:col-span-3">
+                            <div class="flex items-center gap-2 text-sm font-medium text-slate-700">
                                 <x-heroicon-m-users class="h-4 w-4 text-slate-400" />
-                                Pasajeros
-                            </label>
-                            <input wire:model="managePassengerCount" type="number" min="0" max="20" 
-                                class="w-full rounded-lg border-slate-300 shadow-sm focus:border-cyan-500 focus:ring-cyan-500" />
-                            @error('managePassengerCount') 
-                                <p class="text-sm text-red-500 flex items-center gap-1"><x-heroicon-m-exclamation-circle class="h-4 w-4" />{{ $message }}</p>
-                            @enderror
+                                Manifiesto heredado ({{ $flight->passengers->count() }} pasajeros)
+                            </div>
+                            <div class="overflow-x-auto rounded-lg border border-slate-200 bg-slate-50">
+                                <table class="min-w-full text-sm">
+                                    <thead class="border-b border-slate-200 text-left text-xs uppercase text-slate-500"><tr><th class="px-3 py-2">Documento</th><th class="px-3 py-2">Número</th><th class="px-3 py-2">Nombres</th></tr></thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        @forelse ($flight->passengers as $passenger)
+                                            <tr><td class="px-3 py-2">{{ $passenger->document_type->label() }}</td><td class="px-3 py-2 font-medium">{{ $passenger->document_number }}</td><td class="px-3 py-2">{{ $passenger->names }}</td></tr>
+                                        @empty
+                                            <tr><td colspan="3" class="px-3 py-3 text-slate-500">El vuelo aún no tiene un manifiesto heredado.</td></tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                         
                         <div class="space-y-2">
@@ -554,6 +572,42 @@
                             </button>
                         </div>
                     </form>
+                    @else
+                    <form wire:submit="rescheduleFlight" class="grid gap-4 md:grid-cols-2">
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                <x-heroicon-m-calendar-days class="h-4 w-4 text-slate-400" />
+                                Nueva salida programada
+                            </label>
+                            <input wire:model="rescheduleScheduledDepartureAt" type="datetime-local"
+                                class="w-full rounded-lg border-slate-300 shadow-sm focus:border-cyan-500 focus:ring-cyan-500" />
+                            @error('rescheduleScheduledDepartureAt')
+                                <p class="text-sm text-red-500 flex items-center gap-1"><x-heroicon-m-exclamation-circle class="h-4 w-4" />{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                <x-heroicon-m-calendar-days class="h-4 w-4 text-slate-400" />
+                                Nueva llegada programada
+                            </label>
+                            <input wire:model="rescheduleScheduledArrivalAt" type="datetime-local"
+                                class="w-full rounded-lg border-slate-300 shadow-sm focus:border-cyan-500 focus:ring-cyan-500" />
+                            @error('rescheduleScheduledArrivalAt')
+                                <p class="text-sm text-red-500 flex items-center gap-1"><x-heroicon-m-exclamation-circle class="h-4 w-4" />{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <button type="submit" wire:loading.attr="disabled"
+                                class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-cyan-500/25 hover:shadow-xl hover:from-cyan-600 hover:to-blue-700 transition-all duration-200 disabled:opacity-60">
+                                <x-heroicon-m-calendar-days class="h-5 w-5" />
+                                <span wire:loading.remove>Guardar reprogramación</span>
+                                <span wire:loading>Guardando...</span>
+                            </button>
+                        </div>
+                    </form>
+                    @endif
                 </div>
             </section>
         @endif

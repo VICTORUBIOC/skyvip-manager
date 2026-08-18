@@ -9,6 +9,7 @@ use App\Actions\Quotes\CreateQuote;
 use App\Actions\Quotes\UpdateQuote;
 use App\Enums\Access\PermissionName;
 use App\Enums\Customers\CustomerType;
+use App\Enums\Passengers\PassengerDocumentType;
 use App\Enums\Quotes\QuoteStatus;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\Aircraft;
@@ -26,8 +27,9 @@ use App\Models\TariffVersion;
 use App\Models\User;
 use App\Services\Pricing\QuotePricingService;
 use App\ValueObjects\Pricing\QuotePrice;
-use App\ValueObjects\Quotes\QuoteData;
 use App\ValueObjects\Quotes\QuoteAssociatedCostData;
+use App\ValueObjects\Quotes\QuoteData;
+use App\ValueObjects\Quotes\QuotePassengerData;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -89,6 +91,11 @@ class NewQuote extends Page
     public ?int $studentId = null;
 
     public int $passengerCount = 0;
+
+    /** @var list<array{documentType: string, documentNumber: string, names: string}> */
+    public array $passengers = [
+        ['documentType' => 'national_id', 'documentNumber' => '', 'names' => ''],
+    ];
 
     public bool $isRoundTrip = false;
 
@@ -382,6 +389,25 @@ class NewQuote extends Page
         $this->resetValidation('passengerCount');
     }
 
+    public function addPassenger(): void
+    {
+        $this->passengers[] = [
+            'documentType' => PassengerDocumentType::NationalId->value,
+            'documentNumber' => '',
+            'names' => '',
+        ];
+        $this->passengerCount = count($this->passengers);
+        $this->resetValidation('passengers');
+    }
+
+    public function removePassenger(int $index): void
+    {
+        unset($this->passengers[$index]);
+        $this->passengers = array_values($this->passengers);
+        $this->passengerCount = count($this->passengers);
+        $this->resetValidation('passengers');
+    }
+
     public function updatedIsRoundTrip(): void
     {
         $this->resetValidation('isRoundTrip');
@@ -638,7 +664,7 @@ class NewQuote extends Page
             discountAmount: (string) $this->discountAmount,
             taxPercentage: $this->taxPercentage ?? $this->defaultTaxPercentage(),
             notes: $this->notes,
-            passengerCount: $this->passengerCount,
+            passengerCount: count($this->passengers),
             isRoundTrip: $this->isRoundTrip,
             associatedCosts: array_map(
                 fn (array $cost, int $index): QuoteAssociatedCostData => new QuoteAssociatedCostData(
@@ -654,6 +680,14 @@ class NewQuote extends Page
                 ),
                 $this->associatedCosts,
                 array_keys($this->associatedCosts),
+            ),
+            passengers: array_map(
+                fn (array $passenger): QuotePassengerData => new QuotePassengerData(
+                    documentType: (string) ($passenger['documentType'] ?? ''),
+                    documentNumber: (string) ($passenger['documentNumber'] ?? ''),
+                    names: (string) ($passenger['names'] ?? ''),
+                ),
+                $this->passengers,
             ),
         );
     }
@@ -709,7 +743,10 @@ class NewQuote extends Page
             'billToSameCustomer' => ['boolean'],
             'billingProfileId' => [$this->billToSameCustomer ? 'nullable' : 'required', 'nullable', 'integer', 'exists:billing_profiles,id'],
             'flightTypeId' => ['required', 'integer', 'exists:flight_types,id'],
-            'passengerCount' => ['required', 'integer', 'min:0', 'max:20'],
+            'passengers' => ['required', 'array', 'min:1', 'max:20'],
+            'passengers.*.documentType' => ['required', 'in:'.implode(',', PassengerDocumentType::values())],
+            'passengers.*.documentNumber' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9-]+$/'],
+            'passengers.*.names' => ['required', 'string', 'max:255'],
             'isRoundTrip' => ['boolean'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ];
@@ -775,8 +812,8 @@ class NewQuote extends Page
             $missing[] = 'estudiante';
         }
 
-        if ($this->passengerCount < 0 || $this->passengerCount > 20) {
-            $missing[] = 'pasajeros válidos';
+        if ($this->passengers === [] || collect($this->passengers)->contains(fn (array $passenger): bool => blank($passenger['documentType'] ?? null) || blank($passenger['documentNumber'] ?? null) || blank($passenger['names'] ?? null))) {
+            $missing[] = 'manifiesto de pasajeros';
         }
 
         if (! $this->billToSameCustomer && $this->billingProfileId === null) {

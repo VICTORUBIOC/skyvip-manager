@@ -71,6 +71,11 @@ class Quote extends Model
         return $this->hasMany(QuoteCharge::class);
     }
 
+    public function passengers()
+    {
+        return $this->hasMany(QuotePassenger::class)->orderBy('id');
+    }
+
     public function associatedCosts()
     {
         return $this->hasMany(QuoteAssociatedCost::class)->orderBy('sort_order');

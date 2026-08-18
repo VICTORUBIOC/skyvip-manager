@@ -6,16 +6,18 @@ use App\Actions\Checklists\BlockFlightChecklistItem;
 use App\Actions\Checklists\CompleteFlightChecklistItem;
 use App\Actions\Checklists\GenerateFlightChecklist;
 use App\Actions\Checklists\StartFlightChecklist;
+use App\Actions\Finance\SaveFlightOperationalExpense;
 use App\Actions\Flights\AdministrativelyCloseFlight;
 use App\Actions\Flights\CalculateFlightParameters;
+use App\Actions\Flights\CancelFlight;
 use App\Actions\Flights\ChangeFlightStatus;
 use App\Actions\Flights\ManageConvertedFlight;
 use App\Actions\Flights\OperationallyCloseFlight;
 use App\Actions\Flights\RecordFlightParameters;
+use App\Actions\Flights\RescheduleFlight;
+use App\Actions\Flights\SaveFlightWaitingTime;
 use App\Actions\Fuel\DeleteFuelMovement;
 use App\Actions\Fuel\SaveFuelMovement;
-use App\Actions\Flights\SaveFlightWaitingTime;
-use App\Actions\Finance\SaveFlightOperationalExpense;
 use App\Enums\Access\PermissionName;
 use App\Enums\Checklists\ChecklistStatus;
 use App\Enums\Flights\FlightStatus;
@@ -23,17 +25,17 @@ use App\Enums\Fuel\FuelMovementType;
 use App\Exceptions\FlightConflictException;
 use App\Filament\Pages\Concerns\NotifiesFlightConflicts;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
-use App\Models\Flight;
 use App\Models\Airport;
+use App\Models\Flight;
 use App\Models\FlightChecklist;
 use App\Models\FlightChecklistItem;
 use App\Models\FuelLocation;
 use App\Models\FuelMovement;
 use App\Models\Pilot;
 use App\Models\User;
+use App\Services\Finance\FlightCostingService;
 use App\Services\Scheduling\FlightDateTimeConverter;
 use App\Services\Scheduling\FlightTransitionRequirements;
-use App\Services\Finance\FlightCostingService;
 use App\ValueObjects\Flights\FlightData;
 use App\ValueObjects\Flights\FlightParameterData;
 use App\ValueObjects\Fuel\FuelMovementData;
@@ -42,6 +44,7 @@ use Carbon\CarbonImmutable;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -90,6 +93,10 @@ class FlightDetail extends Page
 
     public ?string $manageDispatchNotes = null;
 
+    public string $rescheduleScheduledDepartureAt = '';
+
+    public string $rescheduleScheduledArrivalAt = '';
+
     public ?int $supplyId = null;
 
     public ?int $supplyLocationId = null;
@@ -117,19 +124,33 @@ class FlightDetail extends Page
     public ?string $refillNotes = null;
 
     public string $waitingStartedAt = '';
+
     public string $waitingEndedAt = '';
+
     public ?string $waitingNotes = null;
+
     public ?int $expenseAirportId = null;
+
     public string $expenseCategory = 'per_diem';
+
     public string $expenseDescription = '';
+
     public string $expenseDate = '';
+
     public string $expenseQuantity = '1.00';
+
     public string $expenseUnitAmount = '0.0000';
+
     public bool $expenseBillable = false;
+
     public bool $expenseInternal = true;
+
     public bool $expenseIncluded = false;
+
     public bool $expenseTaxable = false;
+
     public ?string $expenseReference = null;
+
     public ?string $expenseNotes = null;
 
     public function mount(int|string $record): void
@@ -154,7 +175,6 @@ class FlightDetail extends Page
             'manageScheduledArrivalAt' => ['nullable', 'date', 'after_or_equal:manageScheduledDepartureAt'],
             'managePilotId' => ['nullable', 'integer', 'exists:pilots,id'],
             'manageInstructorId' => ['nullable', 'integer', 'exists:pilots,id', 'different:managePilotId'],
-            'managePassengerCount' => ['required', 'integer', 'min:0', 'max:20'],
             'manageDispatchNotes' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -174,7 +194,7 @@ class FlightDetail extends Page
                 routeId: $this->flight->route_id,
                 pilotId: $validated['managePilotId'] ?? null,
                 instructorId: $validated['manageInstructorId'] ?? null,
-                passengerCount: $validated['managePassengerCount'],
+                passengerCount: $this->flight->passenger_count,
                 dispatchNotes: $validated['manageDispatchNotes'] ?? null,
             ));
         } catch (FlightConflictException $exception) {
@@ -184,6 +204,56 @@ class FlightDetail extends Page
         }
 
         $this->reloadFlight();
+    }
+
+    public function rescheduleFlight(): void
+    {
+        $validated = $this->validate([
+            'rescheduleScheduledDepartureAt' => ['required', 'date'],
+            'rescheduleScheduledArrivalAt' => ['nullable', 'date', 'after_or_equal:rescheduleScheduledDepartureAt'],
+        ]);
+
+        $dates = app(FlightDateTimeConverter::class);
+
+        try {
+            app(RescheduleFlight::class)->handle(
+                actor: $this->actor(),
+                flight: $this->flight,
+                scheduledDepartureAt: $dates->localInputToUtc($validated['rescheduleScheduledDepartureAt']),
+                scheduledArrivalAt: filled($validated['rescheduleScheduledArrivalAt'] ?? null)
+                    ? $dates->localInputToUtc($validated['rescheduleScheduledArrivalAt'])
+                    : null,
+            );
+        } catch (FlightConflictException $exception) {
+            $this->notifyFlightConflict($exception);
+
+            return;
+        } catch (InvalidArgumentException $exception) {
+            Notification::make()->title('No se pudo reprogramar el vuelo.')->body($exception->getMessage())->danger()->send();
+
+            return;
+        }
+
+        $this->reloadFlight();
+        Notification::make()->title('Vuelo reprogramado.')->success()->send();
+    }
+
+    public function cancelFlight(): void
+    {
+        try {
+            app(CancelFlight::class)->handle(
+                actor: $this->actor(),
+                flight: $this->flight,
+                notes: 'Cancelado antes de la gestión inicial desde detalle de vuelo.',
+            );
+        } catch (InvalidArgumentException $exception) {
+            Notification::make()->title('No se pudo cancelar el vuelo.')->body($exception->getMessage())->danger()->send();
+
+            return;
+        }
+
+        $this->reloadFlight();
+        Notification::make()->title('Vuelo cancelado.')->success()->send();
     }
 
     public function recordParameters(): void
@@ -268,18 +338,35 @@ class FlightDetail extends Page
     public function saveWaitingTime(): void
     {
         $data = $this->validate(['waitingStartedAt' => ['required', 'date'], 'waitingEndedAt' => ['required', 'date'], 'waitingNotes' => ['nullable', 'string', 'max:1000']]);
-        try { app(SaveFlightWaitingTime::class)->handle($this->actor(), $this->flight, CarbonImmutable::parse($data['waitingStartedAt'], 'America/Guayaquil'), CarbonImmutable::parse($data['waitingEndedAt'], 'America/Guayaquil'), $data['waitingNotes'] ?? null); } catch (InvalidArgumentException $exception) { Notification::make()->title('No se pudo registrar la espera.')->body($exception->getMessage())->danger()->send(); return; }
-        $this->reloadFlight(); Notification::make()->title('Espera registrada por tramo.')->success()->send();
+        try {
+            app(SaveFlightWaitingTime::class)->handle($this->actor(), $this->flight, CarbonImmutable::parse($data['waitingStartedAt'], 'America/Guayaquil'), CarbonImmutable::parse($data['waitingEndedAt'], 'America/Guayaquil'), $data['waitingNotes'] ?? null);
+        } catch (InvalidArgumentException $exception) {
+            Notification::make()->title('No se pudo registrar la espera.')->body($exception->getMessage())->danger()->send();
+
+            return;
+        }
+        $this->reloadFlight();
+        Notification::make()->title('Espera registrada por tramo.')->success()->send();
     }
 
     public function saveOperationalExpense(): void
     {
         $data = $this->validate(['expenseAirportId' => ['nullable', 'integer', 'exists:airports,id'], 'expenseCategory' => ['required', 'in:per_diem,miscellaneous,airport_fee,waiting,other'], 'expenseDescription' => ['required', 'string', 'max:255'], 'expenseDate' => ['required', 'date_format:Y-m-d'], 'expenseQuantity' => ['required', 'regex:/^\d{1,8}(\.\d{1,2})?$/'], 'expenseUnitAmount' => ['required', 'regex:/^\d{1,8}(\.\d{1,4})?$/'], 'expenseReference' => ['nullable', 'string', 'max:128'], 'expenseNotes' => ['nullable', 'string', 'max:1000']]);
-        try { app(SaveFlightOperationalExpense::class)->handle($this->actor(), $this->flight, ['airport_id' => $data['expenseAirportId'] ?? null, 'category' => $data['expenseCategory'], 'description' => $data['expenseDescription'], 'expense_date' => $data['expenseDate'], 'quantity' => $data['expenseQuantity'], 'unit_amount' => $data['expenseUnitAmount'], 'is_billable' => $this->expenseBillable, 'is_internal_cost' => $this->expenseInternal, 'is_included' => $this->expenseIncluded, 'is_taxable' => $this->expenseTaxable, 'reference_number' => $data['expenseReference'] ?? null, 'notes' => $data['expenseNotes'] ?? null]); } catch (InvalidArgumentException $exception) { Notification::make()->title('No se pudo registrar el gasto.')->body($exception->getMessage())->danger()->send(); return; }
-        $this->reloadFlight(); Notification::make()->title('Gasto operativo registrado.')->success()->send();
+        try {
+            app(SaveFlightOperationalExpense::class)->handle($this->actor(), $this->flight, ['airport_id' => $data['expenseAirportId'] ?? null, 'category' => $data['expenseCategory'], 'description' => $data['expenseDescription'], 'expense_date' => $data['expenseDate'], 'quantity' => $data['expenseQuantity'], 'unit_amount' => $data['expenseUnitAmount'], 'is_billable' => $this->expenseBillable, 'is_internal_cost' => $this->expenseInternal, 'is_included' => $this->expenseIncluded, 'is_taxable' => $this->expenseTaxable, 'reference_number' => $data['expenseReference'] ?? null, 'notes' => $data['expenseNotes'] ?? null]);
+        } catch (InvalidArgumentException $exception) {
+            Notification::make()->title('No se pudo registrar el gasto.')->body($exception->getMessage())->danger()->send();
+
+            return;
+        }
+        $this->reloadFlight();
+        Notification::make()->title('Gasto operativo registrado.')->success()->send();
     }
 
-    public function airports(): \Illuminate\Database\Eloquent\Collection { return Airport::query()->orderBy('name')->get(); }
+    public function airports(): Collection
+    {
+        return Airport::query()->orderBy('name')->get();
+    }
 
     public function completeChecklistItem(int $itemId): void
     {
@@ -576,7 +663,20 @@ class FlightDetail extends Page
 
     public function canManageFlightAssignment(): bool
     {
-        return auth()->user()?->can('update', $this->flight) ?? false;
+        return $this->flight->status === FlightStatus::PendingAssignment
+            && (auth()->user()?->can('update', $this->flight) ?? false);
+    }
+
+    public function canRescheduleFlight(): bool
+    {
+        return in_array($this->flight->status, [FlightStatus::Scheduled, FlightStatus::Rescheduled], true)
+            && (auth()->user()?->can('update', $this->flight) ?? false);
+    }
+
+    public function canCancelFlight(): bool
+    {
+        return $this->flight->status === FlightStatus::PendingAssignment
+            && (auth()->user()?->can('changeStatus', $this->flight) ?? false);
     }
 
     public function pilotOptions()
@@ -787,6 +887,7 @@ class FlightDetail extends Page
             'operationalExpenses.airport',
             'collectionPayments',
             'operation.flights.route',
+            'passengers',
             'checklists' => fn ($query) => $query->orderBy('id'),
             'checklists.items' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
             'statusHistory',
@@ -858,6 +959,8 @@ class FlightDetail extends Page
         $this->manageInstructorId = $this->flight->instructor_id;
         $this->managePassengerCount = $this->flight->passenger_count;
         $this->manageDispatchNotes = $this->flight->dispatch_notes;
+        $this->rescheduleScheduledDepartureAt = $this->manageScheduledDepartureAt;
+        $this->rescheduleScheduledArrivalAt = $this->manageScheduledArrivalAt;
     }
 
     private function resetSupplyForm(): void
@@ -876,7 +979,7 @@ class FlightDetail extends Page
         $this->refillLocationId = null;
         $this->refillOccurredAt = now('America/Guayaquil')->format('Y-m-d\TH:i');
         $this->refillGallons = '0';
-        $this->refillUnitCost = '0';
+        $this->refillUnitCost = (string) ($this->flight->aircraft?->fuel_unit_cost ?? '0.0000');
         $this->refillReferenceNumber = null;
         $this->refillNotes = null;
     }
@@ -884,8 +987,21 @@ class FlightDetail extends Page
     private function resetCostForms(): void
     {
         $now = now('America/Guayaquil');
-        $this->waitingStartedAt = $now->format('Y-m-d\\TH:i'); $this->waitingEndedAt = $this->waitingStartedAt; $this->waitingNotes = null;
-        $this->expenseAirportId = null; $this->expenseCategory = 'per_diem'; $this->expenseDescription = ''; $this->expenseDate = $now->toDateString(); $this->expenseQuantity = '1.00'; $this->expenseUnitAmount = '0.0000'; $this->expenseBillable = false; $this->expenseInternal = true; $this->expenseIncluded = false; $this->expenseTaxable = false; $this->expenseReference = null; $this->expenseNotes = null;
+        $this->waitingStartedAt = $now->format('Y-m-d\\TH:i');
+        $this->waitingEndedAt = $this->waitingStartedAt;
+        $this->waitingNotes = null;
+        $this->expenseAirportId = null;
+        $this->expenseCategory = 'per_diem';
+        $this->expenseDescription = '';
+        $this->expenseDate = $now->toDateString();
+        $this->expenseQuantity = '1.00';
+        $this->expenseUnitAmount = '0.0000';
+        $this->expenseBillable = false;
+        $this->expenseInternal = true;
+        $this->expenseIncluded = false;
+        $this->expenseTaxable = false;
+        $this->expenseReference = null;
+        $this->expenseNotes = null;
     }
 
     private function parameterFormMode(): string

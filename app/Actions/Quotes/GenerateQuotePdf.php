@@ -68,7 +68,7 @@ class GenerateQuotePdf
     {
         return [
             'customer', 'student', 'aircraft.aircraftModel', 'route.originAirport', 'route.destinationAirport',
-            'flightType', 'associatedCosts',
+            'flightType', 'associatedCosts', 'passengers',
         ];
     }
 
@@ -110,6 +110,11 @@ class GenerateQuotePdf
                 'aircraft_model' => $quote->aircraft?->aircraftModel?->name,
                 'flight_minutes' => $quote->quoted_flight_minutes,
                 'passenger_count' => $quote->passenger_count,
+                'passengers' => $quote->passengers->map(fn ($passenger): array => [
+                    'document_type' => $passenger->document_type->label(),
+                    'document_number' => $passenger->document_number,
+                    'names' => $passenger->names,
+                ])->all(),
             ],
             'billing' => $quote->billing_snapshot,
             'pricing' => [

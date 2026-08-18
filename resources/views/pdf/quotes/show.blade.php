@@ -129,6 +129,25 @@
             font-size: 10px;
         }
 
+        .passengers-table {
+            width: 72%;
+            margin-top: 18px;
+            border: 1px solid #000000;
+            border-collapse: collapse;
+        }
+
+        .passengers-table th,
+        .passengers-table td {
+            padding: 4px 6px;
+            border: 1px solid #000000;
+            font-size: 9px;
+            text-align: left;
+        }
+
+        .passengers-table th {
+            font-weight: bold;
+        }
+
         /*
         |--------------------------------------------------------------------------
         | Información del cliente y empresa
@@ -606,6 +625,27 @@
             </td>
         </tr>
     </table>
+
+    @if (data_get($snapshot, 'service.passengers', []) !== [])
+        <table class="passengers-table">
+            <thead>
+                <tr>
+                    <th>Documento</th>
+                    <th>Número</th>
+                    <th>Nombres</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (data_get($snapshot, 'service.passengers', []) as $passenger)
+                    <tr>
+                        <td>{{ data_get($passenger, 'document_type') }}</td>
+                        <td>{{ data_get($passenger, 'document_number') }}</td>
+                        <td>{{ data_get($passenger, 'names') }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
 
     {{-- Datos del cliente y de la empresa --}}
     <table class="information-box">

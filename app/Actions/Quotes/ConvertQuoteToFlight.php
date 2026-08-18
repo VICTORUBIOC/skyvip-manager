@@ -4,6 +4,7 @@ namespace App\Actions\Quotes;
 
 use App\Actions\Alerts\EvaluateFlightAlertsAction;
 use App\Actions\Checklists\GenerateFlightChecklist;
+use App\Actions\Flights\CopyQuoteManifestToFlight;
 use App\Enums\Flights\FlightStatus;
 use App\Enums\Quotes\QuoteStatus;
 use App\Models\Flight;
@@ -28,6 +29,7 @@ class ConvertQuoteToFlight
         private readonly GenerateFlightChecklist $generateFlightChecklist,
         private readonly EvaluateFlightAlertsAction $evaluateFlightAlerts,
         private readonly FlightConflictDetector $conflicts,
+        private readonly CopyQuoteManifestToFlight $copyQuoteManifest,
     ) {}
 
     public function handle(User $actor, Quote $quote, QuoteConversionData $data): Flight
@@ -45,7 +47,7 @@ class ConvertQuoteToFlight
         return DB::transaction(function () use ($actor, $quote, $data): Flight {
             /** @var Quote $lockedQuote */
             $lockedQuote = Quote::query()
-                ->with(['flights', 'operation.flights'])
+                ->with(['flights', 'operation.flights', 'passengers'])
                 ->whereKey($quote->id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -67,6 +69,10 @@ class ConvertQuoteToFlight
             $flightTypeId = $data->flightTypeId ?? $lockedQuote->flight_type_id;
             if ($lockedQuote->aircraft_id === null || $flightTypeId === null || $lockedQuote->route_id === null) {
                 throw new RuntimeException('La cotización requiere aeronave, ruta y tipo de vuelo antes de convertirse.');
+            }
+
+            if ($lockedQuote->passengers->isEmpty()) {
+                throw new RuntimeException('La cotización debe tener al menos un pasajero válido antes de convertirse.');
             }
 
             $flightData = $this->flightData($lockedQuote, $data, $flightTypeId);
@@ -95,7 +101,7 @@ class ConvertQuoteToFlight
                     'status' => FlightStatus::PendingAssignment,
                     'scheduled_departure_at' => $leg->sequence === 1 && $data->scheduledDepartureAt !== null ? $this->utc($data->scheduledDepartureAt) : null,
                     'scheduled_arrival_at' => $leg->sequence === 1 && $data->scheduledArrivalAt !== null ? $this->utc($data->scheduledArrivalAt) : null,
-                    'passenger_count' => $data->passengerCount,
+                    'passenger_count' => $lockedQuote->passengers->count(),
                     'dispatch_notes' => $data->dispatchNotes,
                 ]);
 
@@ -106,6 +112,8 @@ class ConvertQuoteToFlight
                     'notes' => 'Tramo '.$leg->sequence.' creado desde cotización convertida.',
                 ]);
 
+                $this->copyQuoteManifest->handle($flight, $lockedQuote->passengers);
+
                 $this->generateFlightChecklist->handle($flight);
                 $this->evaluateFlightAlerts->handle($flight->refresh());
 
@@ -114,7 +122,7 @@ class ConvertQuoteToFlight
 
             $this->markQuoteConverted($actor, $lockedQuote, 'Cotización convertida a operación de vuelos.');
 
-            return $flights->first()->refresh()->load(['quote', 'statusHistory', 'operation.flights']);
+            return $flights->first()->refresh()->load(['quote.passengers', 'passengers', 'statusHistory', 'operation.flights']);
         });
     }
 

@@ -23,7 +23,7 @@ test('authorized users can change flight status with history', function () {
     ]);
     FlightChecklist::query()->create([
         'flight_id' => $flight->id,
-        'status' => ChecklistStatus::Pending,
+        'status' => ChecklistStatus::Completed,
         'name_snapshot' => 'Checklist estado demo',
         'phase_snapshot' => 'preflight',
         'version_snapshot' => 1,

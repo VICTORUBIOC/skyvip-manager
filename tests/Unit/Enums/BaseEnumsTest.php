@@ -36,7 +36,7 @@ test('base enums expose stable string values', function (string $enum, array $va
     ],
     'fuel movement types' => [
         FuelMovementType::class,
-        ['receipt', 'issue', 'adjustment'],
+        ['accreditation', 'supply', 'in_flight_refill', 'receipt', 'issue', 'adjustment'],
     ],
     'alert severities' => [
         AlertSeverity::class,

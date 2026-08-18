@@ -239,6 +239,16 @@ class DemoDataSeeder extends Seeder
             ],
         );
 
+        $quote->passengers()->updateOrCreate(
+            ['document_type' => 'national_id', 'document_number' => 'DEMO-PAX-001'],
+            ['names' => 'Pasajero Demo Uno'],
+        );
+        $quote->passengers()->updateOrCreate(
+            ['document_type' => 'passport', 'document_number' => 'DEMO-PAX-002'],
+            ['names' => 'Pasajero Demo Dos'],
+        );
+        $quote->update(['passenger_count' => $quote->passengers()->count()]);
+
         $flightOne = $this->flight(
             quote: $quote,
             customer: $customer,
@@ -251,6 +261,13 @@ class DemoDataSeeder extends Seeder
             departure: CarbonImmutable::parse('2026-07-15 14:00:00', 'America/Guayaquil'),
             arrival: CarbonImmutable::parse('2026-07-15 15:20:00', 'America/Guayaquil'),
         );
+
+        $quote->passengers()->get()->each(function ($passenger) use ($flightOne): void {
+            $flightOne->passengers()->updateOrCreate(
+                ['document_type' => $passenger->document_type->value, 'document_number' => $passenger->document_number],
+                ['quote_passenger_id' => $passenger->id, 'names' => $passenger->names],
+            );
+        });
 
         $flightTwo = $this->flight(
             quote: null,

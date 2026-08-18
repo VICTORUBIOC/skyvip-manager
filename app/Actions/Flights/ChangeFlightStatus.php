@@ -47,15 +47,14 @@ class ChangeFlightStatus
     {
         $allowed = match ($fromStatus) {
             FlightStatus::PendingAssignment => [FlightStatus::Scheduled, FlightStatus::Cancelled],
-            FlightStatus::Scheduled => [FlightStatus::PreFlight, FlightStatus::Rescheduled, FlightStatus::Cancelled],
-            FlightStatus::PreFlight => [FlightStatus::Authorized, FlightStatus::Cancelled],
-            FlightStatus::Authorized => [FlightStatus::InFlight, FlightStatus::Cancelled],
-            FlightStatus::InFlight => [FlightStatus::Landed, FlightStatus::Cancelled],
-            FlightStatus::Landed => [FlightStatus::PostFlight, FlightStatus::Cancelled],
+            FlightStatus::Scheduled, FlightStatus::Rescheduled => [FlightStatus::PreFlight],
+            FlightStatus::PreFlight => [FlightStatus::Authorized],
+            FlightStatus::Authorized => [FlightStatus::InFlight],
+            FlightStatus::InFlight => [FlightStatus::Landed],
+            FlightStatus::Landed => [FlightStatus::PostFlight],
             FlightStatus::PostFlight,
             FlightStatus::OperationallyClosed,
             FlightStatus::Closed,
-            FlightStatus::Rescheduled,
             FlightStatus::Cancelled => [],
         };
 
@@ -66,7 +65,7 @@ class ChangeFlightStatus
 
     private function assertActorCanTransition(User $actor, Flight $flight, FlightStatus $toStatus): void
     {
-        if ($actor->hasRole(RoleName::Administrator->value)) {
+        if ($actor->hasAnyRole([RoleName::Administrator->value, RoleName::Management->value])) {
             return;
         }
 
@@ -75,7 +74,6 @@ class ChangeFlightStatus
             FlightStatus::PreFlight,
             FlightStatus::Authorized,
             FlightStatus::PostFlight,
-            FlightStatus::Rescheduled,
             FlightStatus::Cancelled,
         ];
 

@@ -10,7 +10,7 @@ MySQL.
 
 ## Base de pruebas
 
-La suite automatizada usa SQLite en memoria (`DB_DATABASE=:memory:`) definida en `phpunit.xml`, separada de `skyvip`.
+La suite automatizada usa MySQL en la base exclusiva `skyvip_testing`, definida en `phpunit.xml` y separada de `skyvip`. Las migraciones de prueba solo se aplican a esa base aislada.
 
 ## Tipos
 
@@ -78,6 +78,7 @@ Los estados versionados para la demo son `draft`, `sent`, `dismissed` y `convert
 `QUOTE-003` usa `quote_status_history` como tabla singular explicita en el modelo `QuoteStatusHistory`. El historial conserva trazabilidad de transiciones y usuario que ejecuta el cambio.
 
 `QUOTE-004` usa la restriccion unica `flights.quote_id` para reforzar que una cotizacion no cree mas de un vuelo. La conversion bloquea o consulta la cotizacion dentro de una transaccion, reusa el vuelo existente si ya fue convertido y mantiene `FlightStatusHistory` con tabla singular explicita `flight_status_history`.
+`MANIFEST-001` agrega `quote_passengers` y `flight_passengers`. El segundo conserva un snapshot vinculado opcionalmente al pasajero origen de la cotización; ambas tablas restringen borrado para preservar trazabilidad.
 
 ## Vuelos y parámetros
 
@@ -133,6 +134,7 @@ Los campos de mantenimiento y finanzas permiten datos demo/provisionales. Esta t
 
 `FUEL-001` escribe `fuel_movements` como libro de movimientos autorizado. La tabla conserva ubicacion, aeronave opcional, vuelo opcional, tipo, cantidad, costo unitario demo, moneda y fecha del movimiento.
 `FUEL-002` agrega `fuel_movements.source` para identificar movimientos derivados. La combinacion `flight_id` y `source` es unica para evitar duplicar consumo de combustible cuando el cierre operacional se reintenta.
+Los refills usan `fuel_movements.unit_cost` y `fuel_movements.total_cost` como snapshot histórico del valor aplicado.
 
 `MAINT-001` actualiza `aircraft.current_hobbs_hours` y `aircraft.current_flight_hours` desde `flight_parameters.hobbs_end` y `flight_parameters.flight_end`. No agrega una tabla de movimientos de contador en el MVP; la trazabilidad del valor aplicado permanece en los parametros del vuelo cerrado.
 `MAINT-002` escribe o actualiza un evento abierto en `maintenance_events` por regla activa y aeronave. La idempotencia se mantiene en la Action buscando `maintenance_rule_id`, `aircraft_id` y estado `open`; no se agrega una restriccion nueva porque la tabla demo ya existe y puede recibir reglas reales despues.

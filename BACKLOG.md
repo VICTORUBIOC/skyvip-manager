@@ -372,6 +372,51 @@ Dashboard de Operaciones obligatorio para la demo.
 | ALERT-LIFECYCLE-001 | DONE | CHECKLIST-AUTO-001 | Completar ciclo de alertas operacionales |
 | PLATFORM-COVERAGE-001 | DONE | ALERT-LIFECYCLE-001 | Cubrir clientes, checklists y alertas con pruebas finales |
 
+---
+
+## Ciclo 11 — Correcciones operacionales, manifiesto y combustible
+
+| ID | Estado | Dependencias | Tarea |
+|---|---|---|---|
+| FLIGHT-CORR-001 | DONE | PLATFORM-COVERAGE-001 | Restringir cancelación y reprogramar el mismo vuelo |
+| MANIFEST-001 | DONE | FLIGHT-CORR-001 | Registrar y conservar manifiesto nominal en cotización y vuelo |
+| FUEL-CORR-001 | DONE | MANIFEST-001 | Completar costos de refill y reporte de combustible |
+
+### FLIGHT-CORR-001 — Cancelación y reprogramación
+
+**Plan:** centralizar la cancelación antes de la gestión inicial y reutilizar la actualización del mismo vuelo con su detector de conflictos para reprogramar fecha y hora.
+
+**Criterios:**
+
+- Solo un vuelo `pending_assignment` puede cancelarse.
+- La cancelación preserva el vuelo y su historial; no crea registros alternos.
+- Un vuelo cancelado no puede continuar el flujo operativo ni gestionarse.
+- Reprogramar modifica exclusivamente fecha y hora del mismo vuelo programado y conserva su estado.
+- La reprogramación usa las validaciones vigentes de aeronave, piloto e instructor.
+- Acciones, Policy y pruebas cubren acceso directo y UI.
+
+### MANIFEST-001 — Manifiesto nominal
+
+**Plan:** persistir pasajeros nominales con documento y nombres desde la cotización, copiarlos al vuelo al convertir y reutilizar esas relaciones en gestión y PDF.
+
+**Criterios:**
+
+- Cotizaciones y vuelos conservan pasajeros con documento de identidad y nombres.
+- Una cotización requiere al menos un pasajero válido en validación de servidor.
+- La conversión conserva el manifiesto en el mismo vuelo creado.
+- El PDF comercial lista los pasajeros.
+
+### FUEL-CORR-001 — Refill y reporte de combustible
+
+**Plan:** inicializar el costo unitario del refill desde la aeronave, conservar su snapshot en el movimiento y completar las columnas del reporte existente sin consultas por fila.
+
+**Criterios:**
+
+- El refill inicia con el costo por galón configurado en la aeronave y conserva su snapshot editable.
+- El total de refill se calcula como galones por costo unitario sin modificar la aeronave.
+- La llegada no supera salida más refills en backend.
+- El reporte existente muestra fecha, aeronave, galones, valores unitario y total, y vuelo relacionado sin N+1.
+
 ### NAV-001 — Filament canónico
 
 **Criterios:**

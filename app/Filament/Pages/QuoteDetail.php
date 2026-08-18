@@ -8,8 +8,8 @@ use App\Enums\Quotes\QuoteDocumentType;
 use App\Filament\Pages\Concerns\RequiresPanelPermission;
 use App\Models\Quote;
 use BackedEnum;
-use Filament\Pages\Page;
 use Filament\Notifications\Notification;
+use Filament\Pages\Page;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use Throwable;
@@ -29,7 +29,7 @@ class QuoteDetail extends Page
     public function mount(int|string $record): void
     {
         $this->quote = Quote::query()
-            ->with(['customer', 'student', 'aircraft.aircraftModel', 'route.originAirport', 'route.destinationAirport', 'flightType', 'charges', 'associatedCosts', 'documents.generatedBy', 'flights.route.originAirport', 'flights.route.destinationAirport', 'operation.flights'])
+            ->with(['customer', 'student', 'aircraft.aircraftModel', 'route.originAirport', 'route.destinationAirport', 'flightType', 'charges', 'associatedCosts', 'passengers', 'documents.generatedBy', 'flights.route.originAirport', 'flights.route.destinationAirport', 'operation.flights'])
             ->findOrFail($record);
 
         abort_unless(auth()->user()?->can('view', $this->quote), 403);

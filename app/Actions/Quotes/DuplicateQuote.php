@@ -16,7 +16,7 @@ class DuplicateQuote
         Gate::forUser($actor)->authorize('view', $quote);
 
         return DB::transaction(function () use ($quote): Quote {
-            $quote->loadMissing(['charges', 'associatedCosts']);
+            $quote->loadMissing(['charges', 'associatedCosts', 'passengers']);
 
             $duplicate = Quote::query()->create([
                 'customer_id' => $quote->customer_id,
@@ -27,7 +27,7 @@ class DuplicateQuote
                 'aircraft_id' => $quote->aircraft_id,
                 'route_id' => $quote->route_id,
                 'flight_type_id' => $quote->flight_type_id,
-                'passenger_count' => $quote->passenger_count,
+                'passenger_count' => $quote->passengers->count(),
                 'is_round_trip' => $quote->is_round_trip,
                 'status' => QuoteStatus::Draft,
                 'quoted_flight_minutes' => $quote->quoted_flight_minutes,
@@ -73,7 +73,15 @@ class DuplicateQuote
                 ]);
             });
 
-            return $duplicate->refresh()->load(['charges', 'associatedCosts']);
+            $quote->passengers->each(function ($passenger) use ($duplicate): void {
+                $duplicate->passengers()->create([
+                    'document_type' => $passenger->document_type->value,
+                    'document_number' => $passenger->document_number,
+                    'names' => $passenger->names,
+                ]);
+            });
+
+            return $duplicate->refresh()->load(['charges', 'associatedCosts', 'passengers']);
         });
     }
 }
