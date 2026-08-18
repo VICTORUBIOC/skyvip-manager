@@ -12,6 +12,25 @@ trait InteractsWithDashboardPeriod
 
     public ?string $dashboardPeriodValue = null;
 
+    public ?int $flightVariationAircraftId = null;
+
+    public ?int $flightVariationFlightId = null;
+
+    public function filterFlightVariations(?int $aircraftId = null): void
+    {
+        if ($this->flightVariationAircraftId === $aircraftId) {
+            return;
+        }
+
+        $this->flightVariationAircraftId = $aircraftId;
+        $this->flightVariationFlightId = null;
+    }
+
+    public function selectFlightVariation(int $flightId): void
+    {
+        $this->flightVariationFlightId = $flightId;
+    }
+
     public function applyDashboardPeriod(string $mode, string $value): void
     {
         try {
@@ -28,6 +47,7 @@ trait InteractsWithDashboardPeriod
 
         $this->dashboardPeriodMode = $period->mode;
         $this->dashboardPeriodValue = $period->input;
+        $this->flightVariationFlightId = null;
     }
 
     public function dashboardPeriod(): DashboardPeriod

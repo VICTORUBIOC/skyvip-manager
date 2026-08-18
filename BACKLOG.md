@@ -417,6 +417,29 @@ Dashboard de Operaciones obligatorio para la demo.
 - La llegada no supera salida más refills en backend.
 - El reporte existente muestra fecha, aeronave, galones, valores unitario y total, y vuelo relacionado sin N+1.
 
+---
+
+## Registro de implementación — Dashboard y formato horario
+
+| ID | Estado | Módulos afectados | Resultado |
+|---|---|---|---|
+| DASH-PERIOD-HOUR-001 | DONE | Dashboard, cotizaciones y detalle de vuelo | Actualización automática de período, rangos reales de fecha y normalización horaria a 24 horas. |
+| DASH-FLIGHT-VARIATION-001 | DONE | Dashboard Gerencia y consultas de variación | Filtro reactivo de variación por vuelo mediante aeronave. |
+| DASH-FLIGHT-VARIATION-DETAIL-001 | DONE | Dashboard Gerencia y consulta de costos operativos | Detalle reactivo del vuelo al seleccionar un punto de variación. |
+| HISTORICAL-FLIGHTS-2026-001 | DONE | Seeder de vuelos históricos, cotizaciones, manifiestos, combustible y reportes operacionales | Seeder independiente de 30 vuelos cerrados de junio a agosto de 2026, con distribución round-robin y costos obtenidos de la configuración vigente de la aeronave. |
+
+**Funcionalidad implementada:** al elegir día, semana o mes, el dashboard actualiza el período con la acción reactiva existente; se eliminó el botón manual. El selector muestra el rango real y ya no presenta semanas como `Semana N`.
+
+**Archivos o módulos afectados:** `DashboardPeriod`, partial compartido de dashboard y campos de fecha/hora de gestión de vuelo. Las visualizaciones del cotizador ya estaban en formato `H:i` y no requerían cambio funcional.
+
+**Limitaciones o pendientes reales:** ninguno identificado durante la inspección. No se ejecutaron suites automatizadas por instrucción expresa.
+
+**Variación por vuelo:** se añadieron botones `Todos` y uno por cada matrícula disponible. La selección filtra los registros ya obtenidos para el período y conserva la fórmula de variación vigente.
+
+**Detalle de variación por vuelo:** cada punto identifica su vuelo y muestra bajo la gráfica fecha, horas, piloto, ruta y costos. La selección se limpia al cambiar el período o la aeronave.
+
+**Vuelos históricos 2026:** se agregó `HistoricalFlights2026Seeder`, no incluido en `DatabaseSeeder`. Resuelve en ejecución aeronaves, pilotos, clientes, tipos, rutas y ubicación de combustible existentes; conserva los contadores maestros, crea manifiestos válidos y registra consumo (sin refills) con el costo unitario configurado por aeronave. La variación conserva visibles los vuelos cuyo costo operativo maestro sea cero y presenta la ruta fuente cuando no existe una ruta maestra equivalente. `HistoricalFlights2026FinancialSeeder` completa las cotizaciones convertidas, tasas, cobros simulados y cartera mediante la referencia histórica, sin crear vuelos adicionales; para los vuelos de junio que requieren tarifario enlaza una ruta maestra existente por destino o por estimación de duración compatible con la aeronave. Genera para estos registros desviaciones pseudoaleatorias reproducibles entre −3% y +3%, marcadas dentro del margen, y el costo real incorpora el consumo de combustible registrado. No se ejecutaron el seeder ni suites automatizadas por instrucción expresa.
+
 ### NAV-001 — Filament canónico
 
 **Criterios:**

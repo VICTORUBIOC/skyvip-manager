@@ -48,6 +48,10 @@ final class FleetSummaryQuery
             'donut' => $segments,
             'donut_gradient' => $this->donutGradient($segments),
             'aircraft' => $this->aircraftRows($aircraft, $inFlightIds, $blockedIds, $maintenanceIds),
+            'filters' => $aircraft->map(fn (Aircraft $aircraft): array => [
+                'id' => $aircraft->id,
+                'registration' => $aircraft->registration,
+            ])->values()->all(),
         ];
     }
 

@@ -45,11 +45,10 @@ final readonly class DashboardPeriod
 
     public function label(): string
     {
-        return match ($this->mode) {
-            'week' => 'Semana '.$this->startsAt->format('W').' · '.$this->startsAt->format('Y'),
-            'month' => $this->startsAt->translatedFormat('F Y'),
-            default => $this->startsAt->format('d/m/Y'),
-        };
+        $startsAt = $this->startsAt->format('d/m/Y');
+        $endsAt = $this->endsAt->format('d/m/Y');
+
+        return $startsAt === $endsAt ? $startsAt : $startsAt.' - '.$endsAt;
     }
 
     public function days(): int

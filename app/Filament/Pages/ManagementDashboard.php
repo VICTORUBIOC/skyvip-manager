@@ -40,6 +40,9 @@ class ManagementDashboard extends Page
      */
     public function dashboardData(): array
     {
-        return app(ManagementDashboardQuery::class)->get($this->dashboardPeriod());
+        return app(ManagementDashboardQuery::class)->get(
+            $this->dashboardPeriod(),
+            $this->flightVariationAircraftId,
+        );
     }
 }

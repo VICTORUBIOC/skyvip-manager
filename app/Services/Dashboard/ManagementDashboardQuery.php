@@ -25,9 +25,11 @@ final readonly class ManagementDashboardQuery
     /**
      * @return array<string, mixed>
      */
-    public function get(?DashboardPeriod $period = null): array
+    public function get(?DashboardPeriod $period = null, ?int $flightVariationAircraftId = null): array
     {
         $period ??= DashboardPeriod::fromInput('day', DashboardPeriod::defaultInputFor('day'));
+        $fleet = $this->fleetSummaryQuery->get();
+
         return [
             'title' => 'Dashboard Gerencia',
             'subtitle' => 'Cobros, conversión comercial y operación del período seleccionado.',
@@ -42,8 +44,9 @@ final readonly class ManagementDashboardQuery
             'upcoming_flights' => $this->listsQuery->upcomingFlights(),
             'alerts' => $this->listsQuery->openAlerts(),
             'fuel_consumption' => $this->fuelTrendQuery->get($period),
-            'flight_variations' => $this->flightVariationTrendQuery->get($period),
-            'fleet' => $this->fleetSummaryQuery->get(),
+            'flight_variations' => $this->flightVariationTrendQuery->get($period, $flightVariationAircraftId),
+            'flight_variation_aircraft' => $fleet['filters'],
+            'fleet' => $fleet,
         ];
     }
 
@@ -88,9 +91,9 @@ final readonly class ManagementDashboardQuery
         $flightHours = intdiv($flightMinutes * 100, 60);
 
         return [
+            $this->gaugeKpi('Vuelos completados', (string) $completedFlights, 'vuelos', $completedFlights, $completedTarget, $completedTarget, 'Cierres operacionales y administrativos del período seleccionado', 'heroicon-o-paper-airplane', $completedTarget.' vuelos'),
             $this->gaugeKpi('Valores cobrados', $this->formatMoney($collected), 'USD', $collected, $collectedTarget, intdiv($collectedTarget, 100), 'Cobros válidos recibidos en el período seleccionado', 'heroicon-o-banknotes', $this->formatMoney($collectedTarget)),
             $this->gaugeKpi('Cotizaciones convertidas', $this->formatMoney($converted), 'USD', $converted, $convertedTarget, intdiv($convertedTarget, 100), 'Valor comercial convertido en el período seleccionado', 'heroicon-o-document-check', $this->formatMoney($convertedTarget)),
-            $this->gaugeKpi('Vuelos completados', (string) $completedFlights, 'vuelos', $completedFlights, $completedTarget, $completedTarget, 'Cierres operacionales y administrativos del período seleccionado', 'heroicon-o-paper-airplane', $completedTarget.' vuelos'),
             $this->gaugeKpi('Horas Flight', $this->formatHours($flightHours), 'h', $flightHours, $flightHoursTarget, intdiv($flightHoursTarget, 100), 'Horas Flight reales de vuelos completados en el período seleccionado', 'heroicon-o-clock', $this->formatHours($flightHoursTarget).' h'),
         ];
     }

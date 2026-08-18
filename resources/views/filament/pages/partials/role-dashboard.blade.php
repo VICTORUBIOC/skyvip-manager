@@ -24,9 +24,6 @@
     $fleetUnavailable = max(0, $fleetTotal - $fleetAvailable);
     $fleetAvailability = $fleetTotal > 0 ? round(($fleetAvailable / $fleetTotal) * 100) : 0;
 
-    $status = $dashboard['status'] ?? null;
-    $statusLabel = is_array($status) ? ($status['label'] ?? 'Operaciones normales') : ($status ?: 'Operaciones normales');
-
     $operationalSummary = $dashboard['operational_summary'] ?? [
         ['label' => 'Próximos vuelos', 'value' => count($upcomingFlights), 'icon' => 'heroicon-m-paper-airplane', 'tone' => 'primary'],
         ['label' => 'Alertas activas', 'value' => count($alerts), 'icon' => 'heroicon-m-exclamation-triangle', 'tone' => count($alerts) > 0 ? 'warning' : 'success'],
@@ -37,6 +34,9 @@
     $quickActions = $dashboard['quick_actions'] ?? [];
     $fuelConsumption = $dashboard['fuel_consumption'] ?? null;
     $flightVariations = $dashboard['flight_variations'] ?? null;
+    $flightVariationAircraft = $dashboard['flight_variation_aircraft'] ?? [];
+    $selectedFlightVariation = collect(is_array($flightVariations) ? ($flightVariations['items'] ?? []) : [])
+        ->first(fn (array $point): bool => $point['flight_id'] === $this->flightVariationFlightId);
 
     $periodFilter = $dashboard['period_filter'] ?? [];
     $periodFilterState = ($periodFilter['enabled'] ?? false) ? $this->dashboardPeriodFilter() : null;
@@ -69,48 +69,65 @@
                     </div>
 
                     {{-- Controles de período y reloj --}}
-                    <div class="grid w-full min-w-0 grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start lg:w-auto lg:grid-cols-[auto_auto] lg:items-center sm:gap-3">
+                    <div class="w-full min-w-0 lg:w-auto">
                         @if ($periodFilterState)
-                            <div wire:key="dashboard-period-{{ $periodFilterState['mode'] }}-{{ $periodFilterState['value'] }}" x-data="{ mode: @js($periodFilterState['mode']), values: @js($periodFilterState['values']) }" class="min-w-0 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2">
+                            <div
+                                wire:key="dashboard-period-{{ $periodFilterState['mode'] }}-{{ $periodFilterState['value'] }}"
+                                x-data="{
+                                    mode: @js($periodFilterState['mode']),
+                                    values: @js($periodFilterState['values']),
+                                    weekDate(value) {
+                                        const [year, week] = value.match(/^(\d{4})-W(\d{2})$/).slice(1).map(Number)
+                                        const date = new Date(Date.UTC(year, 0, 4))
+                                        const day = date.getUTCDay() || 7
+
+                                        date.setUTCDate(date.getUTCDate() - day + 1 + ((week - 1) * 7))
+
+                                        return date.toISOString().slice(0, 10)
+                                    },
+                                    isoWeek(value) {
+                                        const date = new Date(`${value}T00:00:00`)
+                                        const day = date.getDay() || 7
+
+                                        date.setDate(date.getDate() + 4 - day)
+
+                                        const yearStart = new Date(date.getFullYear(), 0, 1)
+                                        const week = Math.ceil((((date - yearStart) / 86400000) + 1) / 7)
+
+                                        return `${date.getFullYear()}-W${String(week).padStart(2, '0')}`
+                                    },
+                                    apply(mode, value) {
+                                        if (mode === @js($periodFilterState['mode']) && value === @js($periodFilterState['value'])) {
+                                            return
+                                        }
+
+                                        this.mode = mode
+                                        this.$wire.applyDashboardPeriod(mode, value)
+                                    },
+                                }"
+                                class="min-w-0 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2"
+                            >
                                 <div class="flex items-center justify-between gap-2 sm:gap-4">
                                     <span class="text-[9px] font-semibold uppercase tracking-widest text-slate-500">Período</span>
                                     <div class="inline-flex rounded-md border border-slate-700 bg-slate-950 p-0.5">
                                         @foreach (['day' => 'Día', 'week' => 'Semana', 'month' => 'Mes'] as $period => $label)
-                                            <button type="button" x-on:click="mode = '{{ $period }}'" x-bind:class="mode === '{{ $period }}' ? 'bg-sky-500 text-white shadow-sm' : 'text-slate-500 hover:text-slate-200'" class="rounded px-1.5 py-1 text-[9px] font-semibold transition sm:px-2">{{ $label }}</button>
+                                            <button type="button" x-on:click="apply('{{ $period }}', values['{{ $period }}'])" x-bind:class="mode === '{{ $period }}' ? 'bg-sky-500 text-white shadow-sm' : 'text-slate-500 hover:text-slate-200'" class="rounded px-1.5 py-1 text-[9px] font-semibold transition sm:px-2">{{ $label }}</button>
                                         @endforeach
                                     </div>
                                 </div>
                                 <div class="mt-2 space-y-2">
-                                    <input x-show="mode === 'day'" x-model="values.day" type="date" aria-label="Seleccionar día" class="w-full border-0 bg-transparent p-0 text-xs font-medium text-slate-200 [color-scheme:dark] focus:ring-0" />
-                                    <input x-cloak x-show="mode === 'week'" x-model="values.week" type="week" aria-label="Seleccionar semana" class="w-full border-0 bg-transparent p-0 text-xs font-medium text-slate-200 [color-scheme:dark] focus:ring-0" />
-                                    <input x-cloak x-show="mode === 'month'" x-model="values.month" type="month" aria-label="Seleccionar mes" class="w-full border-0 bg-transparent p-0 text-xs font-medium text-slate-200 [color-scheme:dark] focus:ring-0" />
-                                    <button type="button" x-on:click.prevent="$wire.applyDashboardPeriod(mode, values[mode])" wire:loading.attr="disabled" wire:target="applyDashboardPeriod" class="w-full rounded bg-sky-500 px-2 py-1 text-[9px] font-semibold text-white transition hover:bg-sky-400 disabled:cursor-wait disabled:opacity-60">
-                                        <span wire:loading.remove wire:target="applyDashboardPeriod">Aplicar período</span>
-                                        <span wire:loading wire:target="applyDashboardPeriod">Actualizando…</span>
-                                    </button>
+                                    <input x-show="mode === 'day'" x-model="values.day" x-on:change="apply('day', $event.target.value)" type="date" aria-label="Seleccionar día" class="w-full border-0 bg-transparent p-0 text-xs font-medium text-slate-200 [color-scheme:dark] focus:ring-0" />
+                                    <input x-cloak x-show="mode === 'week'" x-bind:value="weekDate(values.week)" x-on:change="apply('week', isoWeek($event.target.value))" type="date" aria-label="Seleccionar fecha de la semana" class="w-full border-0 bg-transparent p-0 text-xs font-medium text-slate-200 [color-scheme:dark] focus:ring-0" />
+                                    <input x-cloak x-show="mode === 'month'" x-model="values.month" x-on:change="apply('month', $event.target.value)" type="month" aria-label="Seleccionar mes" class="w-full border-0 bg-transparent p-0 text-xs font-medium text-slate-200 [color-scheme:dark] focus:ring-0" />
+                                    <p class="text-[10px] font-medium tabular-nums text-slate-300">{{ $periodFilterState['label'] }}</p>
+                                    <span wire:loading wire:target="applyDashboardPeriod" class="block text-[9px] font-medium text-sky-300">Actualizando…</span>
                                 </div>
                             </div>
                         @endif
-
-                        <div class="rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-left sm:text-right">
-                            <div class="text-[9px] font-semibold uppercase tracking-widest text-slate-500">Hora local</div>
-                            <div class="mt-0.5 font-mono text-sm font-semibold tabular-nums text-white">{{ now()->timezone('America/Guayaquil')->format('H:i') }} <span class="text-[10px] font-normal text-slate-500">UTC-5</span></div>
-                        </div>
                     </div>
                 </div>
             </div>
 
-            {{-- Barra de estado --}}
-            <div class="relative flex flex-col gap-1.5 border-t border-slate-700/80 bg-slate-800/70 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                <div class="flex items-center gap-2">
-                    <span class="relative flex size-2.5 shrink-0"><span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-40"></span><span class="relative inline-flex size-2.5 rounded-full bg-emerald-400"></span></span>
-                    <span class="text-xs font-medium text-slate-200">{{ $statusLabel }}</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-[10px] text-slate-500">
-                    <x-filament::icon icon="heroicon-m-arrow-path" class="size-3.5" />
-                    Actualizado {{ now()->timezone('America/Guayaquil')->format('H:i') }}
-                </div>
-            </div>
         </header>
 
         {{-- ========== INDICADORES (GAUGES) ========== --}}
@@ -337,7 +354,15 @@
                                 <p class="mt-0.5 text-[9px] text-slate-500">Costo real menos costo estimado · línea central: USD 0.00</p>
                             </div>
                         </div>
-                        <span class="font-mono text-[10px] text-slate-500">± {{ $flightVariations['maximum'] ?? 'USD 0.00' }}</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="inline-flex max-w-full overflow-x-auto rounded-md border border-slate-700 bg-slate-950 p-0.5">
+                                <button type="button" wire:click="filterFlightVariations" wire:loading.attr="disabled" wire:target="filterFlightVariations" @class(['shrink-0 rounded px-2 py-1 text-[9px] font-semibold transition', 'bg-violet-500 text-white shadow-sm' => $this->flightVariationAircraftId === null, 'text-slate-500 hover:text-slate-200' => $this->flightVariationAircraftId !== null])>Todos</button>
+                                @foreach ($flightVariationAircraft as $aircraft)
+                                    <button type="button" wire:key="flight-variation-aircraft-{{ $aircraft['id'] }}" wire:click="filterFlightVariations({{ $aircraft['id'] }})" wire:loading.attr="disabled" wire:target="filterFlightVariations" @class(['shrink-0 rounded px-2 py-1 text-[9px] font-semibold transition', 'bg-violet-500 text-white shadow-sm' => $this->flightVariationAircraftId === $aircraft['id'], 'text-slate-500 hover:text-slate-200' => $this->flightVariationAircraftId !== $aircraft['id']])>{{ $aircraft['registration'] }}</button>
+                                @endforeach
+                            </div>
+                            <span class="font-mono text-[10px] text-slate-500">± {{ $flightVariations['maximum'] ?? 'USD 0.00' }}</span>
+                        </div>
                     </div>
                     @if (!empty($flightVariations['items']))
                         <div class="p-3">
@@ -348,8 +373,8 @@
                                     <path d="M 0 240 H 1000" class="stroke-slate-800" stroke-width="1" />
                                     <polyline points="{{ $flightVariations['line_points'] }}" fill="none" class="stroke-violet-300" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" />
                                     @foreach ($flightVariations['items'] as $point)
-                                        <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="10" class="fill-slate-950 {{ $point['tone'] === 'danger' ? 'stroke-red-400' : ($point['tone'] === 'success' ? 'stroke-emerald-400' : 'stroke-slate-400') }}" stroke-width="5">
-                                            <title>{{ $point['label'] }} · {{ $point['variation'] }} · {{ $point['status'] }}</title>
+                                        <circle wire:key="flight-variation-point-{{ $point['flight_id'] }}" wire:click="selectFlightVariation({{ $point['flight_id'] }})" cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="10" class="cursor-pointer fill-slate-950 {{ $point['tone'] === 'danger' ? 'stroke-red-400' : ($point['tone'] === 'success' ? 'stroke-emerald-400' : 'stroke-slate-400') }}" stroke-width="5">
+                                            <title>{{ $point['label'] }} · {{ $point['variation'] }} · {{ $point['status'] }} · Ver detalle</title>
                                         </circle>
                                     @endforeach
                                 </svg>
@@ -363,6 +388,33 @@
                                     </div>
                                 @endforeach
                             </div>
+                            @if ($selectedFlightVariation)
+                                @php
+                                    $selectedFlight = $selectedFlightVariation['detail'];
+                                @endphp
+                                <div wire:key="flight-variation-detail-{{ $selectedFlightVariation['flight_id'] }}" class="mt-3 grid gap-3 rounded-md border border-slate-700 bg-slate-950/60 p-3 lg:grid-cols-[1.4fr_1fr]">
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <span class="font-mono text-[10px] font-semibold text-violet-300">Vuelo #{{ $selectedFlightVariation['flight_id'] }}</span>
+                                            <span class="font-mono text-[10px] text-slate-400">{{ $selectedFlight['date'] }} · {{ $selectedFlight['time'] }}</span>
+                                        </div>
+                                        <dl class="mt-2 grid gap-x-4 gap-y-2 text-[10px] sm:grid-cols-2">
+                                            <div><dt class="text-slate-500">Piloto</dt><dd class="mt-0.5 truncate font-medium text-slate-200">{{ $selectedFlight['pilot'] }}</dd></div>
+                                            <div><dt class="text-slate-500">Ruta</dt><dd class="mt-0.5 truncate font-medium text-slate-200">{{ $selectedFlight['route'] }}</dd></div>
+                                            <div><dt class="text-slate-500">Salida</dt><dd class="mt-0.5 font-mono font-medium text-slate-200">{{ $selectedFlight['departure_time'] }}</dd></div>
+                                            <div><dt class="text-slate-500">Llegada</dt><dd class="mt-0.5 font-mono font-medium text-slate-200">{{ $selectedFlight['arrival_time'] }}</dd></div>
+                                        </dl>
+                                    </div>
+                                    <div class="border-t border-slate-700 pt-3 lg:border-l lg:border-t-0 lg:pl-3 lg:pt-0">
+                                        <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Costos</div>
+                                        <dl class="mt-2 grid grid-cols-3 gap-2 text-[10px]">
+                                            <div><dt class="text-slate-500">Estimado</dt><dd class="mt-0.5 font-mono font-semibold text-slate-200">{{ $selectedFlight['estimated_cost'] }}</dd></div>
+                                            <div><dt class="text-slate-500">Real</dt><dd class="mt-0.5 font-mono font-semibold text-slate-200">{{ $selectedFlight['real_cost'] }}</dd></div>
+                                            <div><dt class="text-slate-500">Desviación</dt><dd class="mt-0.5 font-mono font-semibold {{ $selectedFlightVariation['tone'] === 'danger' ? 'text-red-300' : ($selectedFlightVariation['tone'] === 'success' ? 'text-emerald-300' : 'text-slate-300') }}">{{ $selectedFlight['variation'] }}</dd></div>
+                                        </dl>
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     @else
                         <div class="grid min-h-44 place-items-center px-6 text-center">

@@ -35,6 +35,10 @@
     background-color: var(--skyvip-bg);
 }
 
+.fi-page.skyvip-dashboard-page > .fi-page-header-main-ctn {
+    padding-top: 0;
+}
+
 .fi-section,
 .fi-ta,
 .fi-wi-widget,

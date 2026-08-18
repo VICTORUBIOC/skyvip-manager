@@ -14,14 +14,16 @@ class FlightCostingService
     /** @return array<string, string|bool|null> */
     public function summary(Flight $flight): array
     {
-        $flight->loadMissing(['aircraft', 'parameters', 'quote.associatedCosts', 'quote.collectionPayments', 'waitingTimes', 'operationalExpenses', 'inFlightRefills', 'collectionPayments']);
+        $flight->loadMissing(['aircraft', 'parameters', 'quote.associatedCosts', 'quote.collectionPayments', 'waitingTimes', 'operationalExpenses', 'inFlightRefills', 'fuelMovements', 'collectionPayments']);
         $hourlyRate = (string) data_get($flight->quote?->pricing_snapshot, 'operational_costing.hourly_cost', $flight->aircraft?->aircraft_hourly_cost ?? '0.0000');
         $estimatedMinutes = (int) ($flight->quote?->quoted_flight_minutes ?? 0);
         $realMinutes = (int) ($flight->parameters?->flight_minutes ?? 0);
         $estimatedAdditional = $this->quoteInternalCosts($flight);
         $refillCosts = $this->inFlightRefillCosts($flight);
-        $realAdditional = $this->realAdditionalCosts($flight, $refillCosts);
-        $estimated = $this->minutesAtRate($estimatedMinutes, $hourlyRate) + $estimatedAdditional;
+        $fuelConsumptionCost = $this->fuelConsumptionCost($flight);
+        $realAdditional = $this->realAdditionalCosts($flight, $refillCosts) + $fuelConsumptionCost;
+        $estimated = $this->historicalEstimatedCost($flight)
+            ?? ($this->minutesAtRate($estimatedMinutes, $hourlyRate) + $estimatedAdditional);
         $real = $this->minutesAtRate($realMinutes, $hourlyRate) + $realAdditional;
         $deviation = $real - $estimated;
         $payments = $flight->collectionPayments->merge($flight->quote?->collectionPayments ?? collect())->unique('id')->where('status', 'valid')
@@ -70,6 +72,27 @@ class FlightCostingService
     {
         return $flight->inFlightRefills
             ->sum(fn (FuelMovement $item): int => $this->costToCents((string) ($item->total_cost ?? '0.0000')));
+    }
+
+    private function fuelConsumptionCost(Flight $flight): int
+    {
+        $movement = $flight->fuelMovements
+            ->first(fn (FuelMovement $item): bool => $item->source === config('skyvip.fuel.flight_consumption_source', 'flight_consumption'));
+
+        return $movement instanceof FuelMovement
+            ? $this->costToCents((string) ($movement->total_cost ?? '0.0000'))
+            : 0;
+    }
+
+    private function historicalEstimatedCost(Flight $flight): ?int
+    {
+        $value = data_get($flight->quote?->pricing_snapshot, 'historical_cost_variation.estimated_cost');
+
+        if (! is_string($value) || preg_match('/^\d{1,8}(?:\.\d{1,4})?$/', $value) !== 1) {
+            return null;
+        }
+
+        return $this->costToCents($value);
     }
 
     private function minutesAtRate(int $minutes, string $rate): int
